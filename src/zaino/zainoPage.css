@@ -323,6 +323,16 @@
   user-select: all;
 }
 
+.zaino-siti {
+  margin: 12px 0;
+  padding-inline-start: 20px;
+  line-height: 1.5;
+}
+
+.zaino-siti li + li {
+  margin-top: 6px;
+}
+
 .zaino-mondi {
   margin: 12px 0;
   padding: 0;

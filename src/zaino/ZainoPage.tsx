@@ -114,6 +114,23 @@ function Effetti() {
   );
 }
 
+/** Lo zaino è uno solo per tutti i siti che lo usano: qui si dice quali e che cosa ci tiene ciascuno. */
+function DoveSiUsa() {
+  return (
+    <section className="zaino-scheda" aria-labelledby="zaino-dove" data-zaino-dove="">
+      <h2 id="zaino-dove">Uno zaino per tutti i siti</h2>
+      <p>Lo zaino è uno solo: le stesse quattro parole lo aprono in tutti i siti Rainbow Bits che lo usano, e ogni sito ci tiene la sua parte.</p>
+      <ul className="zaino-siti">
+        <li><strong>SQL Academy</strong>, questo portale: i progressi nei mondi, cioè esercizi risolti, punti, suggerimenti aperti e l’ultima query di ogni esercizio.</li>
+        <li><strong><a href={ZAINO_DEL_LIBRO}><cite>Python Doesn’t Byte</cite></a></strong>, il libro: il quaderno, cioè le evidenziazioni e le note delle lezioni.</li>
+      </ul>
+      <p className="zaino-nota">
+        Ogni sito ricorda per conto suo se lo zaino è aperto: aprilo una volta in ciascun sito, ed esci da ciascuno quando lasci un computer non tuo. Il codice si cambia e lo zaino si cancella dalla pagina dello zaino nel libro, e la modifica vale per tutti i siti.
+      </p>
+    </section>
+  );
+}
+
 function haProgressi(progress: ThemeProgress) {
   return Object.keys(progress.exercises).length > 0 || progress.freeHintUsed;
 }
@@ -266,12 +283,14 @@ export function ZainoPage({ themes }: { themes: Theme[] }) {
             <section className="zaino-scheda zaino-invito" aria-labelledby="zaino-crea">
               <h2 id="zaino-crea">Non hai ancora uno zaino?</h2>
               <p>Crea uno zaino per i progressi che hai già in questo browser. Ti servirà una copia delle quattro parole del codice.</p>
+              <p>Se ne hai già creato uno nel libro, non crearne un altro: aprilo qui con le stesse parole.</p>
               <button type="button" ref={entra} onClick={() => setCreazione(true)}>Crea uno zaino</button>
             </section>
           </div>
           <Effetti />
         </>
       )}
+      {!creazione && stato.supportato && <DoveSiUsa />}
       {!creazione && <p className="zaino-nota zaino-informativa">
         Il browser cifra il contenuto dello zaino con il tuo codice. Nell’<a href={formatRoute({ page: 'informativa' })}>informativa</a> trovi che cosa salva il sito e dove lo conserva.
       </p>}
