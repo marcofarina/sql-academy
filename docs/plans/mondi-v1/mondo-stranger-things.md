@@ -141,13 +141,47 @@ Specifico di questa fase:
 
 #### Decisioni ed esito
 
+Completata il 2026-12-02. Specifica in `docs/design/stranger-things.md`, palette `stranger-things-chiaro` e `stranger-things-scuro` in `docs/design/contrasto.mjs`. Tavole nell’Artifact «Design» [SQL Academy — veste Stranger Things](https://claude.ai/artifact/8eNRTd5AfxbGHTSr3GdTfN), privato.
+
+Decisioni di Marco (2026-12-02):
+
+- **Due schemi**, con il selettore.
+- **Direzione:** fra le due proposte (A «quaderno di Hawkins / Sottosopra», B «club di audiovisivi / schermo ambra») Marco ha scelto il chiaro di B, da rendere più «club anni Ottanta», lo scuro di A e la locandina di A. Palette rossa e blu, come le locandine della serie. Nello scuro spore che cadono visibili sullo sfondo e lampadina accesa che tremola ogni tanto, non di continuo. Sulla locandina il mago disegnato a pastelli da Will.
+- **Tavole approvate** il 2026-12-02, pagina «Veste scelta»: `V-chiaro-1280`, `V-scuro-1280`, `V-chiaro-375`, `V-scuro-375`, `V-stati-chiaro`, `V-stati-scuro`, `V-locandina`.
+
+Icone tematiche proposte per F05 (da confermare con Marco): `walkie-talkie` (emblema chiaro), `christmas-light` (emblema scuro), `bicycle` (sessione), `cassette-tape` (azzeramento), `d20` (risolto o sezione Sandbox), `flashlight` (stati vuoti).
+
+Lacune del contratto: nessuna. Lampadine, tasti premuti e spore usano selettori già permessi (`.sections a`, `a[aria-current="page"]`, `.sections-indicator::after`, `.theme[…]::before`).
+
 #### Scostamenti dal dettaglio
+
+- **Una direzione per schema invece di due direzioni complete:** Marco ha combinato le proposte (chiaro da B, scuro e locandina da A).
+- **Mago a pastelli originale.** La ricerca (subagent Haiku) non ha trovato una descrizione affidabile del disegno di Will, e la regola sulle opere protette esclude di riprodurlo: il mago della locandina è un disegno da bambino originale che richiama l’idea. Annotato nella specifica.
+- **Permanent Marker è sotto Apache 2.0**, non SIL OFL: licenza libera equivalente, ammessa dalla ricetta.
+- **Tre caratteri di titolo in un tema:** VT323 per il chiaro, Permanent Marker per lo scuro, per la locandina e per l’etichetta del risultato nel chiaro, che lega i due schemi.
+- Ricetta, attività 1: gli screenshot di pagina iniziale e di un tema esistente sono stati fatti nel browser integrato con `npm run dev`, non allegati.
+- I design system dell’account (Atmospheric, Marginalia, Oracolo, Turn One Ready) non sono stati usati: il sito ha il proprio sistema di variabili.
 
 #### Verifiche
 
+Superate:
+
+- `node docs/design/contrasto.mjs stranger-things-chiaro` e `… stranger-things-scuro`: uscita 0, tutte le coppie sopra soglia (la più stretta: testo del pulsante primario scuro, 4,62:1).
+- `node docs/design/contrasto.mjs` su tutte le palette: uscita 0.
+- Licenze dei caratteri verificate sui file del repository `google/fonts`.
+- La specifica ha tutte le sezioni del modello `docs/design/lotr.md`.
+
+Non eseguite: `npm test`, `lint` e `build` non servono, perché la fase non tocca codice. L’unico file eseguibile cambiato è `contrasto.mjs`, provato con i comandi sopra.
+
 #### Limiti e lavoro residuo
 
+- Le tavole non mostrano le altre cinque sezioni; F05 le rivede nei due schemi.
+- Le spore con tre velocità potrebbero chiedere due pseudo-elementi; prestazioni da provare su telefono (vedi «Punti aperti per F05» nella specifica).
+- Le tavole sono file `.dc.html` nell’Artifact, non nel repository: il link nella specifica è l’unico riferimento.
+
 #### Strumento e modello
+
+Claude Code, Opus (modello principale); ricerca dei riferimenti delegata a un subagent Haiku. Consumo reale non misurato.
 
 ## F04 — Stranger Things: esercizi
 
