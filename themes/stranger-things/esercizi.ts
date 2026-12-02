@@ -811,6 +811,373 @@ const exercises: Exercise[] = [
     ],
     tables: ['personaggi', 'episodi', 'stagioni'],
   },
+
+  // Aggregazioni
+  {
+    id: 'ex-045',
+    chapter: 'aggregazioni',
+    difficulty: 'facile',
+    keywords: ['SELECT', 'COUNT', 'FROM'],
+    title: 'Quanti episodi',
+    prompt: 'Mostra quanti episodi ha la serie in tutto.',
+    expectedQuery: `
+      SELECT COUNT(*)
+      FROM episodi`,
+    hints: [
+      'Non ti servono le righe, ma quante sono: è il lavoro di una funzione di aggregazione.',
+      'COUNT(*) conta le righe della tabella indicata in FROM.',
+    ],
+    tables: ['episodi'],
+  },
+  {
+    id: 'ex-046',
+    chapter: 'aggregazioni',
+    difficulty: 'facile',
+    keywords: ['SELECT', 'SUM', 'FROM'],
+    title: 'Tutta la serie di fila',
+    prompt: 'Mostra quanti minuti servono per guardare tutti gli episodi della serie, uno dopo l’altro.',
+    expectedQuery: `
+      SELECT SUM(durata)
+      FROM episodi`,
+    hints: [
+      'Bisogna sommare le durate di tutti gli episodi.',
+      'La funzione SUM somma i valori di una colonna su tutte le righe.',
+    ],
+    tables: ['episodi'],
+  },
+  {
+    id: 'ex-047',
+    chapter: 'aggregazioni',
+    difficulty: 'facile',
+    keywords: ['SELECT', 'MAX', 'MIN', 'FROM'],
+    title: 'Il più lungo e il più corto',
+    prompt: 'Mostra in una sola riga la durata dell’episodio più lungo e quella dell’episodio più corto.',
+    expectedQuery: `
+      SELECT MAX(durata), MIN(durata)
+      FROM episodi`,
+    hints: [
+      'Ti servono due valori calcolati sulla stessa colonna durata.',
+      'MAX restituisce il valore più grande di una colonna, MIN il più piccolo: scrivili entrambi dopo SELECT.',
+    ],
+    tables: ['episodi'],
+  },
+  {
+    id: 'ex-048',
+    chapter: 'aggregazioni',
+    difficulty: 'facile',
+    keywords: ['SELECT', 'COUNT', 'FROM', 'GROUP BY'],
+    title: 'Quanti per gruppo',
+    prompt: 'Per ogni gruppo, mostra il nome del gruppo e quanti personaggi gli appartengono.',
+    expectedQuery: `
+      SELECT gruppo, COUNT(*)
+      FROM personaggi
+      GROUP BY gruppo`,
+    hints: [
+      'Il conteggio va fatto separatamente per ciascun gruppo: serve GROUP BY.',
+      'Con GROUP BY gruppo, COUNT(*) conta le righe di ogni gruppo invece che di tutta la tabella.',
+    ],
+    tables: ['personaggi'],
+  },
+  {
+    id: 'ex-049',
+    chapter: 'aggregazioni',
+    difficulty: 'facile',
+    keywords: ['SELECT', 'AVG', 'FROM', 'WHERE'],
+    title: 'La media della prima stagione',
+    prompt: 'Mostra la durata media degli episodi della prima stagione, che nella tabella stagioni ha id 1.',
+    expectedQuery: `
+      SELECT AVG(durata)
+      FROM episodi
+      WHERE stagione_id = 1`,
+    hints: [
+      'La media di una colonna si calcola con la funzione AVG.',
+      'Prima WHERE sceglie gli episodi della stagione, poi AVG fa la media solo su quelli.',
+    ],
+    tables: ['episodi'],
+  },
+  {
+    id: 'ex-050',
+    chapter: 'aggregazioni',
+    difficulty: 'facile',
+    keywords: ['SELECT', 'COUNT', 'FROM', 'WHERE'],
+    title: 'Quanti con i poteri',
+    prompt: 'Mostra quanti personaggi mostrano dei poteri nel corso della serie.',
+    expectedQuery: `
+      SELECT COUNT(*)
+      FROM personaggi
+      WHERE poteri = 1`,
+    hints: [
+      'Prima scegli i personaggi con i poteri, poi contali.',
+      'COUNT(*) conta solo le righe che restano dopo il filtro di WHERE.',
+    ],
+    tables: ['personaggi'],
+  },
+  {
+    id: 'ex-051',
+    chapter: 'aggregazioni',
+    difficulty: 'facile',
+    keywords: ['SELECT', 'COUNT', 'FROM', 'GROUP BY'],
+    title: 'Stagioni per periodo',
+    prompt: 'Per ogni periodo dell’anno in cui è ambientata almeno una stagione, mostra il periodo e quante stagioni vi sono ambientate.',
+    expectedQuery: `
+      SELECT periodo, COUNT(*)
+      FROM stagioni
+      GROUP BY periodo`,
+    hints: [
+      'Le stagioni vanno divise secondo la colonna periodo, e contate in ciascuna parte.',
+      'GROUP BY periodo forma un gruppo per ogni periodo presente; COUNT(*) conta le stagioni del gruppo.',
+    ],
+    tables: ['stagioni'],
+  },
+  {
+    id: 'ex-052',
+    chapter: 'aggregazioni',
+    difficulty: 'medio',
+    keywords: ['SELECT', 'COUNT', 'FROM'],
+    title: 'Cognomi contati',
+    prompt: 'Mostra in una sola riga quanti personaggi ci sono in tutto e di quanti si conosce il cognome.',
+    expectedQuery: `
+      SELECT COUNT(*), COUNT(cognome)
+      FROM personaggi`,
+    hints: [
+      'Basta una sola funzione, usata in due modi diversi.',
+      'COUNT(*) conta tutte le righe; COUNT con il nome di una colonna conta solo le righe in cui quella colonna non è NULL.',
+    ],
+    tables: ['personaggi'],
+  },
+  {
+    id: 'ex-053',
+    chapter: 'aggregazioni',
+    difficulty: 'medio',
+    keywords: ['SELECT', 'COUNT', 'DISTINCT', 'FROM'],
+    title: 'Quante regie diverse',
+    prompt:
+      'Mostra quanti valori diversi compaiono nella colonna della regia degli episodi, contando una volta sola ogni regia che si ripete.',
+    expectedQuery: `
+      SELECT COUNT(DISTINCT regia)
+      FROM episodi`,
+    hints: [
+      'COUNT(regia) conterebbe tutti gli episodi, anche quelli con la stessa regia.',
+      'Dentro le parentesi di COUNT puoi scrivere DISTINCT prima della colonna: così ogni valore conta una volta.',
+    ],
+    tables: ['episodi'],
+  },
+  {
+    id: 'ex-054',
+    chapter: 'aggregazioni',
+    difficulty: 'medio',
+    keywords: ['SELECT', 'ROUND', 'AVG', 'FROM', 'JOIN', 'GROUP BY', 'ORDER BY'],
+    title: 'Durata media per stagione',
+    prompt:
+      'Per ogni stagione, mostra il numero della stagione e la durata media dei suoi episodi arrotondata a un decimale, in ordine di numero della stagione.',
+    expectedQuery: `
+      SELECT stagioni.numero, ROUND(AVG(episodi.durata), 1)
+      FROM episodi
+      JOIN stagioni ON episodi.stagione_id = stagioni.id
+      GROUP BY stagioni.numero
+      ORDER BY stagioni.numero`,
+    hints: [
+      'Il numero della stagione è nella tabella stagioni: unisci episodi e stagioni, poi raggruppa per stagioni.numero.',
+      'ROUND(valore, 1) arrotonda a un decimale: scrivilo attorno a AVG(episodi.durata).',
+    ],
+    tables: ['episodi', 'stagioni'],
+  },
+  {
+    id: 'ex-055',
+    chapter: 'aggregazioni',
+    difficulty: 'medio',
+    keywords: ['SELECT', 'COUNT', 'FROM', 'GROUP BY', 'HAVING', 'ORDER BY', 'DESC'],
+    title: 'Le firme più frequenti',
+    prompt:
+      'Mostra la sceneggiatura e il numero di episodi per ogni sceneggiatura che compare in almeno tre episodi, dalla più frequente. A parità di numero, in ordine alfabetico di sceneggiatura.',
+    expectedQuery: `
+      SELECT sceneggiatura, COUNT(*)
+      FROM episodi
+      GROUP BY sceneggiatura
+      HAVING COUNT(*) >= 3
+      ORDER BY COUNT(*) DESC, sceneggiatura`,
+    hints: [
+      'Raggruppa gli episodi per sceneggiatura e contali; la condizione «almeno tre» riguarda il conteggio di un gruppo.',
+      'WHERE filtra le righe prima di raggruppare e non può usare COUNT: le condizioni sui gruppi vanno in HAVING, dopo GROUP BY.',
+    ],
+    tables: ['episodi'],
+  },
+  {
+    id: 'ex-056',
+    chapter: 'aggregazioni',
+    difficulty: 'medio',
+    keywords: ['SELECT', 'COUNT', 'FROM', 'JOIN', 'GROUP BY', 'ORDER BY'],
+    title: 'Debutti per stagione',
+    prompt:
+      'Per ogni stagione in cui debutta almeno un personaggio, mostra il numero della stagione e quanti personaggi vi debuttano, in ordine di numero della stagione.',
+    expectedQuery: `
+      SELECT stagioni.numero, COUNT(*)
+      FROM personaggi
+      JOIN episodi ON personaggi.episodio_id = episodi.id
+      JOIN stagioni ON episodi.stagione_id = stagioni.id
+      GROUP BY stagioni.numero
+      ORDER BY stagioni.numero`,
+    hints: [
+      'Dal personaggio alla stagione servono due JOIN, passando per l’episodio del debutto.',
+      'Raggruppa per stagioni.numero e conta le righe di ogni gruppo: ognuna è un personaggio.',
+    ],
+    tables: ['personaggi', 'episodi', 'stagioni'],
+  },
+  {
+    id: 'ex-057',
+    chapter: 'aggregazioni',
+    difficulty: 'medio',
+    keywords: ['SELECT', 'STRFTIME', 'AS', 'COUNT', 'FROM', 'GROUP BY', 'ORDER BY'],
+    title: 'Episodi per anno di uscita',
+    prompt: 'Per ogni anno in cui è uscito almeno un episodio, mostra l’anno e quanti episodi sono usciti, in ordine di anno.',
+    expectedQuery: `
+      SELECT strftime('%Y', data_uscita) AS anno, COUNT(*)
+      FROM episodi
+      GROUP BY anno
+      ORDER BY anno`,
+    hints: [
+      'L’anno si estrae dalla data di uscita con strftime(\'%Y\', data_uscita).',
+      'Dai un nome all’anno con AS e usa quel nome sia in GROUP BY sia in ORDER BY.',
+    ],
+    tables: ['episodi'],
+  },
+  {
+    id: 'ex-058',
+    chapter: 'aggregazioni',
+    difficulty: 'medio',
+    keywords: ['SELECT', 'COUNT', 'FROM', 'WHERE', 'GROUP BY'],
+    title: 'Poteri per gruppo',
+    prompt: 'Per ogni gruppo con almeno un personaggio che mostra dei poteri, mostra il gruppo e quanti personaggi con i poteri contiene.',
+    expectedQuery: `
+      SELECT gruppo, COUNT(*)
+      FROM personaggi
+      WHERE poteri = 1
+      GROUP BY gruppo`,
+    hints: [
+      'Prima tieni solo i personaggi con i poteri, poi raggruppali.',
+      'WHERE viene prima di GROUP BY: i gruppi si formano solo con le righe rimaste, quindi i gruppi senza poteri spariscono da soli.',
+    ],
+    tables: ['personaggi'],
+  },
+  {
+    id: 'ex-059',
+    chapter: 'aggregazioni',
+    difficulty: 'medio',
+    keywords: ['SELECT', 'SUM', 'FROM', 'GROUP BY', 'ORDER BY', 'DESC'],
+    title: 'Minuti per regia',
+    prompt:
+      'Per ogni regia, mostra la regia e il totale dei minuti degli episodi che ha diretto, dal totale più alto. A parità di totale, in ordine alfabetico di regia.',
+    expectedQuery: `
+      SELECT regia, SUM(durata)
+      FROM episodi
+      GROUP BY regia
+      ORDER BY SUM(durata) DESC, regia`,
+    hints: [
+      'Raggruppa gli episodi per regia e somma la durata in ogni gruppo.',
+      'In ORDER BY puoi scrivere anche una funzione di aggregazione, come SUM(durata), seguita da DESC.',
+    ],
+    tables: ['episodi'],
+  },
+  {
+    id: 'ex-060',
+    chapter: 'aggregazioni',
+    difficulty: 'medio',
+    keywords: ['SELECT', 'ROUND', 'SUM', 'FROM'],
+    title: 'La serie in ore',
+    prompt: 'Mostra la durata complessiva della serie espressa in ore, arrotondata a un decimale.',
+    expectedQuery: `
+      SELECT ROUND(SUM(durata) / 60.0, 1)
+      FROM episodi`,
+    hints: [
+      'Somma le durate in minuti, poi dividi per 60 e arrotonda con ROUND(valore, 1).',
+      'Fra due numeri interi la divisione di SQLite scarta i decimali: dividi per 60.0, non per 60.',
+    ],
+    tables: ['episodi'],
+  },
+  {
+    id: 'ex-061',
+    chapter: 'aggregazioni',
+    difficulty: 'difficile',
+    keywords: ['SELECT', 'COUNT', 'FROM', 'JOIN', 'GROUP BY', 'HAVING', 'ORDER BY', 'DESC'],
+    title: 'Episodi affollati',
+    prompt:
+      'Mostra il titolo degli episodi in cui debuttano almeno cinque personaggi, con il numero dei debutti, dal numero più alto.',
+    expectedQuery: `
+      SELECT episodi.titolo, COUNT(*)
+      FROM episodi
+      JOIN personaggi ON personaggi.episodio_id = episodi.id
+      GROUP BY episodi.id
+      HAVING COUNT(*) >= 5
+      ORDER BY COUNT(*) DESC`,
+    hints: [
+      'Unisci episodi e personaggi, poi raggruppa per episodio e conta i personaggi di ogni gruppo.',
+      'Raggruppa per episodi.id, che identifica un episodio senza ambiguità; la soglia sui conteggi va in HAVING.',
+    ],
+    tables: ['episodi', 'personaggi'],
+  },
+  {
+    id: 'ex-062',
+    chapter: 'aggregazioni',
+    difficulty: 'difficile',
+    keywords: ['SELECT', 'COUNT', 'FROM', 'JOIN', 'LEFT JOIN', 'WHERE', 'GROUP BY', 'ORDER BY'],
+    title: 'Debutti della terza stagione',
+    prompt:
+      'Per ogni episodio della stagione numero 3, mostra il numero dell’episodio e quanti personaggi vi debuttano, con 0 per gli episodi senza debutti, in ordine di numero dell’episodio.',
+    expectedQuery: `
+      SELECT episodi.numero, COUNT(personaggi.id)
+      FROM episodi
+      JOIN stagioni ON episodi.stagione_id = stagioni.id
+      LEFT JOIN personaggi ON personaggi.episodio_id = episodi.id
+      WHERE stagioni.numero = 3
+      GROUP BY episodi.id
+      ORDER BY episodi.numero`,
+    hints: [
+      'Per tenere anche gli episodi senza debutti serve LEFT JOIN verso personaggi; la stagione si trova con un JOIN normale.',
+      'COUNT(*) conterebbe 1 anche per un episodio senza debutti, perché la sua riga c’è: conta invece personaggi.id, che lì è NULL.',
+    ],
+    tables: ['episodi', 'stagioni', 'personaggi'],
+  },
+  {
+    id: 'ex-063',
+    chapter: 'aggregazioni',
+    difficulty: 'difficile',
+    keywords: ['SELECT', 'ROUND', 'AVG', 'FROM', 'JOIN', 'GROUP BY', 'HAVING', 'ORDER BY'],
+    title: 'Stagioni da più di un’ora',
+    prompt:
+      'Mostra il numero delle stagioni i cui episodi durano in media più di 60 minuti, con la durata media arrotondata a un decimale, in ordine di numero della stagione.',
+    expectedQuery: `
+      SELECT stagioni.numero, ROUND(AVG(episodi.durata), 1)
+      FROM episodi
+      JOIN stagioni ON episodi.stagione_id = stagioni.id
+      GROUP BY stagioni.numero
+      HAVING AVG(episodi.durata) > 60
+      ORDER BY stagioni.numero`,
+    hints: [
+      'Calcola la media per stagione come in un raggruppamento qualunque; la soglia sulla media riguarda il gruppo.',
+      'In HAVING confronta la media vera, AVG(episodi.durata), non quella arrotondata: per una media vicina a 60 l’arrotondamento potrebbe cambiare l’esito.',
+    ],
+    tables: ['episodi', 'stagioni'],
+  },
+  {
+    id: 'ex-064',
+    chapter: 'aggregazioni',
+    difficulty: 'difficile',
+    keywords: ['SELECT', 'MIN', 'MAX', 'FROM', 'JOIN', 'GROUP BY', 'ORDER BY'],
+    title: 'Primo e ultimo arrivo di ogni gruppo',
+    prompt:
+      'Per ogni gruppo, mostra il gruppo, la data di uscita del primo episodio in cui debutta un suo personaggio e quella dell’ultimo, in ordine alfabetico di gruppo.',
+    expectedQuery: `
+      SELECT personaggi.gruppo, MIN(episodi.data_uscita), MAX(episodi.data_uscita)
+      FROM personaggi
+      JOIN episodi ON personaggi.episodio_id = episodi.id
+      GROUP BY personaggi.gruppo
+      ORDER BY personaggi.gruppo`,
+    hints: [
+      'Unisci personaggi ed episodi e raggruppa per gruppo.',
+      'MIN e MAX funzionano anche sulle date scritte come anno-mese-giorno: la più piccola è la più vecchia.',
+    ],
+    tables: ['personaggi', 'episodi'],
+  },
 ];
 
 export default exercises;
