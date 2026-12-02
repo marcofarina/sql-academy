@@ -15,7 +15,7 @@
 import { CHAPTERS, DIFFICULTIES, EXERCISE_ID_PATTERN, type Exercise } from '../themes/contract.ts';
 import { SqlError, SqlTimeoutError, type ResultSet, type SqlDatabase, type SqlEngine } from '../sql/engine.ts';
 import { compareResults, hasOuterOrderBy } from './compare.ts';
-import { asksForMany, missingKeywords, tieBreakVariants, undeclaredKeywords } from './quality.ts';
+import { asksForMany, missingKeywords, tieBreakVariants, undeclaredKeywords, unstatedIds } from './quality.ts';
 import { ExerciseError, runExpected } from './verify.ts';
 import { CONSEGNA_ITEM, SESSION_ITEM } from '../routing/route.ts';
 
@@ -122,6 +122,10 @@ export async function checkTheme(engine: SqlEngine, theme: ThemeToCheck): Promis
         if (missing.length > 0) report(`parole chiave assenti dalla query attesa: ${missing.join(', ')}`);
         const undeclared = undeclaredKeywords(exercise.keywords, exercise.expectedQuery);
         if (undeclared.length > 0) warn(`la query attesa usa parole chiave non dichiarate: ${undeclared.join(', ')}`);
+      }
+      if (isText(exercise.prompt)) {
+        const unstated = unstatedIds(exercise.prompt, exercise.expectedQuery);
+        if (unstated.length > 0) report(`la query attesa usa id che la consegna non scrive: ${unstated.join(', ')}`);
       }
       try {
         const { rowsModified } = await db.run(exercise.expectedQuery, { maxRows: 0 });

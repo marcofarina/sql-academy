@@ -68,6 +68,23 @@ export function undeclaredKeywords(keywords: string[], sql: string): string[] {
   );
 }
 
+/** Confronti di una colonna `…id` con numeri: `fazione_id = 1`, `p.id <> 4`, `popolo_id IN (1, 2)`. */
+const FIXED_ID = /\b\w*id\s*(?:=|<>|!=)\s*(\d+)\b|\b\w*id\s+(?:NOT\s+)?IN\s*\(\s*(\d+(?:\s*,\s*\d+)*)\s*\)/gi;
+
+/**
+ * Id fissi della query attesa che la consegna non scrive. Lo studente vede
+ * solo la consegna e le tabelle del pannello: un id che non sta nella
+ * consegna si trova solo pagando un suggerimento. Un numero conta come
+ * scritto se compare nella consegna non attaccato ad altre cifre.
+ */
+export function unstatedIds(prompt: string, sql: string): string[] {
+  const ids = new Set<string>();
+  for (const match of bareSql(sql).matchAll(FIXED_ID)) {
+    for (const id of (match[1] ?? match[2]).split(/\s*,\s*/)) ids.add(id);
+  }
+  return [...ids].filter((id) => !new RegExp(`(?<![\\d.])${id}(?!\\d)`).test(prompt));
+}
+
 /**
  * Indizi di una consegna che chiede più righe: «tutti», «quali», «elenca», o
  * il verbo iniziale seguito da un articolo plurale («Mostra i…», «Trova le…»).

@@ -489,14 +489,14 @@ const exercises: Exercise[] = [
     difficulty: 'facile',
     keywords: ['SELECT', 'FROM', 'WHERE'],
     title: 'Personaggi dell’Alleanza Ribelle',
-    prompt: 'Mostra il nome e il ruolo dei personaggi che militano nell’Alleanza Ribelle.',
+    prompt: 'Mostra il nome e il ruolo dei personaggi che militano nell’Alleanza Ribelle, che nella tabella fazioni ha id 1.',
     expectedQuery: `
       SELECT nome, ruolo
       FROM personaggi
       WHERE fazione_id = 1`,
     hints: [
       'Nella tabella personaggi la fazione è indicata dal suo identificativo, nella colonna fazione_id, non dal nome.',
-      'L’identificativo dell’Alleanza Ribelle si legge nella tabella fazioni: è 1.',
+      'Filtra con WHERE: la colonna fazione_id deve valere 1, l’identificativo dell’Alleanza Ribelle.',
     ],
     tables: ['personaggi'],
   },
@@ -557,14 +557,14 @@ const exercises: Exercise[] = [
     difficulty: 'facile',
     keywords: ['SELECT', 'FROM', 'WHERE'],
     title: 'Personaggi droidi',
-    prompt: 'Mostra il nome e il ruolo dei personaggi che sono droidi.',
+    prompt: 'Mostra il nome e il ruolo dei personaggi che sono droidi, cioè della specie «Droide», che nella tabella specie ha id 3.',
     expectedQuery: `
       SELECT nome, ruolo
       FROM personaggi
       WHERE specie_id = 3`,
     hints: [
       'Nella tabella personaggi la specie è indicata dal suo identificativo, nella colonna specie_id.',
-      'L’identificativo della specie «Droide» si legge nella tabella specie: è 3.',
+      'Filtra con WHERE: la colonna specie_id deve valere 3, l’identificativo della specie «Droide».',
     ],
     tables: ['personaggi'],
   },
@@ -1218,14 +1218,14 @@ const exercises: Exercise[] = [
     difficulty: 'medio',
     keywords: ['SELECT', 'FROM', 'WHERE', 'GROUP BY', 'COUNT'],
     title: 'Umani per pianeta natale',
-    prompt: 'Per ogni pianeta natale mostra l’identificativo del pianeta e il numero di personaggi umani nati lì. Gli umani con il pianeta sconosciuto formano un gruppo a parte, con l’identificativo vuoto.',
+    prompt: 'Per ogni pianeta natale mostra l’identificativo del pianeta e il numero di personaggi umani nati lì. Gli umani con il pianeta sconosciuto formano un gruppo a parte, con l’identificativo vuoto. Gli umani sono la specie con id 1 nella tabella specie.',
     expectedQuery: `
       SELECT pianeta_origine_id, COUNT(*) AS numero_umani
       FROM personaggi
       WHERE specie_id = 1
       GROUP BY pianeta_origine_id`,
     hints: [
-      'Gli umani sono i personaggi della specie «Umano», che ha identificativo 1: filtrali con WHERE.',
+      'Gli umani sono i personaggi con specie_id uguale a 1: filtrali con WHERE.',
       'Poi raggruppa per pianeta_origine_id. GROUP BY mette i valori vuoti, NULL, in un gruppo tutto loro.',
     ],
     tables: ['personaggi'],
@@ -1994,14 +1994,14 @@ const exercises: Exercise[] = [
     difficulty: 'difficile',
     keywords: ['SELECT', 'FROM', 'WHERE'],
     title: 'Il lato oscuro della Forza',
-    prompt: 'Mostra il nome, il ruolo e la fazione dei personaggi sensibili alla Forza che militano nell’Impero Galattico oppure nell’Ordine Sith.',
+    prompt: 'Mostra il nome, il ruolo e la fazione dei personaggi sensibili alla Forza che militano nell’Impero Galattico (id 2 nella tabella fazioni) oppure nell’Ordine Sith (id 5).',
     expectedQuery: `
       SELECT nome, ruolo, fazione_id
       FROM personaggi
       WHERE (fazione_id = 2 OR fazione_id = 5)
         AND sensibile_alla_forza = 1`,
     hints: [
-      'Nella tabella fazioni l’Impero Galattico ha id 2 e l’Ordine Sith id 5. Se nel risultato compare Grand Moff Tarkin, che non è sensibile alla Forza, controlla come si combinano AND e OR.',
+      'Se nel risultato compare Grand Moff Tarkin, che non è sensibile alla Forza, controlla come si combinano AND e OR.',
       'AND si applica prima di OR: senza parentesi la condizione sulla Forza vale solo per l’Ordine Sith. Racchiudi fra parentesi i due confronti uniti da OR.',
     ],
     tables: ['personaggi'],
@@ -2012,14 +2012,14 @@ const exercises: Exercise[] = [
     difficulty: 'difficile',
     keywords: ['SELECT', 'FROM', 'WHERE'],
     title: 'Quanti anni avevano a Hoth',
-    prompt: 'La battaglia di Hoth è dell’anno −3. Mostra il nome dei personaggi dell’Alleanza Ribelle sensibili alla Forza e l’età che avevano in quella battaglia.',
+    prompt: 'La battaglia di Hoth è dell’anno −3. Mostra il nome dei personaggi dell’Alleanza Ribelle (id 1 nella tabella fazioni) sensibili alla Forza e l’età che avevano in quella battaglia.',
     expectedQuery: `
       SELECT nome, anno_nascita_bby + 3 AS eta_a_hoth
       FROM personaggi
       WHERE fazione_id = 1
         AND sensibile_alla_forza = 1`,
     hints: [
-      'La «Traccia» spiega come l’archivio conta gli anni: chi è nato nell’anno 19 a Yavin aveva 19 anni, e tre anni dopo ne aveva 22. L’Alleanza Ribelle ha id 1.',
+      'La «Traccia» spiega come l’archivio conta gli anni: chi è nato nell’anno 19 a Yavin aveva 19 anni, e tre anni dopo ne aveva 22.',
       'L’età si ottiene dalla differenza fra l’anno di nascita e l’anno della battaglia: anno_nascita_bby − (−3), cioè anno_nascita_bby + 3.',
     ],
     tables: ['personaggi'],
@@ -2596,7 +2596,7 @@ const exercises: Exercise[] = [
     difficulty: 'medio',
     keywords: ['SELECT', 'FROM', 'WHERE', 'UNION'],
     title: 'L’appello dei Ribelli',
-    prompt: 'In un’unica colonna mostra i nomi dei personaggi e i nomi delle astronavi dell’Alleanza Ribelle.',
+    prompt: 'In un’unica colonna mostra i nomi dei personaggi e i nomi delle astronavi dell’Alleanza Ribelle, che nella tabella fazioni ha id 1.',
     expectedQuery: `
       SELECT nome
       FROM personaggi
@@ -2606,7 +2606,7 @@ const exercises: Exercise[] = [
       FROM astronavi
       WHERE fazione_id = 1`,
     hints: [
-      'Ti servono due query, una sui personaggi e una sulle astronavi, entrambe con fazione_id = 1, e i loro risultati uno sotto l’altro.',
+      'Ti servono due query, una sui personaggi e una sulle astronavi, entrambe filtrate sulla colonna fazione_id, e i loro risultati uno sotto l’altro.',
       'UNION accoda il risultato della seconda query alla prima; le due query devono restituire lo stesso numero di colonne.',
     ],
     tables: ['personaggi', 'astronavi'],
