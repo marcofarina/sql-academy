@@ -465,6 +465,352 @@ const exercises: Exercise[] = [
     ],
     tables: ['episodi'],
   },
+
+  // Join
+  {
+    id: 'ex-027',
+    chapter: 'join',
+    difficulty: 'facile',
+    keywords: ['SELECT', 'FROM', 'JOIN', 'WHERE'],
+    title: 'Il debutto delle creature',
+    prompt:
+      'Mostra il nome dei personaggi del gruppo «creature» insieme al titolo dell’episodio in cui compaiono per la prima volta.',
+    expectedQuery: `
+      SELECT personaggi.nome, episodi.titolo
+      FROM personaggi
+      JOIN episodi ON personaggi.episodio_id = episodi.id
+      WHERE personaggi.gruppo = 'creature'`,
+    hints: [
+      'Il titolo è nella tabella episodi; la tabella personaggi contiene solo l’identificativo dell’episodio del debutto, in episodio_id.',
+      'Unisci le due tabelle con JOIN … ON personaggi.episodio_id = episodi.id, poi filtra il gruppo con WHERE.',
+    ],
+    tables: ['personaggi', 'episodi'],
+  },
+  {
+    id: 'ex-028',
+    chapter: 'join',
+    difficulty: 'facile',
+    keywords: ['SELECT', 'FROM', 'JOIN', 'WHERE'],
+    title: 'La terza stagione',
+    prompt: 'Mostra il titolo degli episodi della stagione numero 3, ciascuno con l’anno in cui è ambientata la storia.',
+    expectedQuery: `
+      SELECT episodi.titolo, stagioni.anno_storia
+      FROM episodi
+      JOIN stagioni ON episodi.stagione_id = stagioni.id
+      WHERE stagioni.numero = 3`,
+    hints: [
+      'Il numero della stagione e l’anno della storia sono nella tabella stagioni, collegata agli episodi da episodi.stagione_id.',
+      'Dopo il JOIN la condizione va sulla colonna numero della tabella stagioni: scrivi stagioni.numero, perché anche episodi ha una colonna numero.',
+    ],
+    tables: ['episodi', 'stagioni'],
+  },
+  {
+    id: 'ex-029',
+    chapter: 'join',
+    difficulty: 'facile',
+    keywords: ['SELECT', 'FROM', 'JOIN', 'WHERE'],
+    title: 'Tutti nel primo episodio',
+    prompt:
+      'Mostra il nome e il cognome dei personaggi che debuttano nell’episodio «Capitolo primo: La scomparsa di Will Byers».',
+    expectedQuery: `
+      SELECT personaggi.nome, personaggi.cognome
+      FROM personaggi
+      JOIN episodi ON personaggi.episodio_id = episodi.id
+      WHERE episodi.titolo = 'Capitolo primo: La scomparsa di Will Byers'`,
+    hints: [
+      'Il titolo dell’episodio non è nella tabella personaggi: unisci la tabella episodi.',
+      'Il filtro va sulla colonna titolo di episodi, con il titolo scritto per intero fra apici.',
+    ],
+    tables: ['personaggi', 'episodi'],
+  },
+  {
+    id: 'ex-030',
+    chapter: 'join',
+    difficulty: 'facile',
+    keywords: ['SELECT', 'FROM', 'JOIN', 'WHERE'],
+    title: 'Episodi d’estate',
+    prompt: 'Mostra il titolo degli episodi delle stagioni la cui storia si svolge in estate.',
+    expectedQuery: `
+      SELECT episodi.titolo
+      FROM episodi
+      JOIN stagioni ON episodi.stagione_id = stagioni.id
+      WHERE stagioni.periodo = 'estate'`,
+    hints: [
+      'Il periodo dell’anno è una colonna della tabella stagioni, non di episodi.',
+      'Collega episodi.stagione_id a stagioni.id e filtra con stagioni.periodo.',
+    ],
+    tables: ['episodi', 'stagioni'],
+  },
+  {
+    id: 'ex-031',
+    chapter: 'join',
+    difficulty: 'facile',
+    keywords: ['SELECT', 'FROM', 'JOIN', 'WHERE'],
+    title: 'Le prime volte di Shawn Levy',
+    prompt: 'Mostra il nome dei personaggi che debuttano in un episodio diretto da Shawn Levy da solo, cioè con regia «Shawn Levy».',
+    expectedQuery: `
+      SELECT personaggi.nome
+      FROM personaggi
+      JOIN episodi ON personaggi.episodio_id = episodi.id
+      WHERE episodi.regia = 'Shawn Levy'`,
+    hints: [
+      'La regia è un’informazione dell’episodio, quindi serve unire personaggi ed episodi.',
+      'Dopo il JOIN filtra con episodi.regia = \'Shawn Levy\'.',
+    ],
+    tables: ['personaggi', 'episodi'],
+  },
+  {
+    id: 'ex-032',
+    chapter: 'join',
+    difficulty: 'facile',
+    keywords: ['SELECT', 'FROM', 'JOIN', 'WHERE'],
+    title: 'Quando arriva Max',
+    prompt: 'Mostra il titolo e la data di uscita dell’episodio in cui debutta il personaggio di nome Max.',
+    expectedQuery: `
+      SELECT episodi.titolo, episodi.data_uscita
+      FROM personaggi
+      JOIN episodi ON personaggi.episodio_id = episodi.id
+      WHERE personaggi.nome = 'Max'`,
+    hints: [
+      'Parti dalla tabella personaggi, dove trovi Max, e uniscila agli episodi.',
+      'Le colonne da mostrare sono di episodi, la condizione è su personaggi.nome.',
+    ],
+    tables: ['personaggi', 'episodi'],
+  },
+  {
+    id: 'ex-033',
+    chapter: 'join',
+    difficulty: 'facile',
+    keywords: ['SELECT', 'FROM', 'JOIN', 'WHERE'],
+    title: 'Diretti da Frank Darabont',
+    prompt: 'Mostra il titolo degli episodi diretti da Frank Darabont, ciascuno con il numero della sua stagione.',
+    expectedQuery: `
+      SELECT episodi.titolo, stagioni.numero
+      FROM episodi
+      JOIN stagioni ON episodi.stagione_id = stagioni.id
+      WHERE episodi.regia = 'Frank Darabont'`,
+    hints: [
+      'Il numero della stagione è nella tabella stagioni: la colonna stagione_id di episodi ne contiene solo l’identificativo.',
+      'Le due tabelle hanno entrambe una colonna numero: scrivi stagioni.numero per prendere quella giusta.',
+    ],
+    tables: ['episodi', 'stagioni'],
+  },
+  {
+    id: 'ex-034',
+    chapter: 'join',
+    difficulty: 'medio',
+    keywords: ['SELECT', 'FROM', 'JOIN', 'WHERE'],
+    title: 'Volti nuovi della seconda stagione',
+    prompt: 'Mostra il nome e il gruppo dei personaggi che debuttano in un episodio della stagione numero 2.',
+    expectedQuery: `
+      SELECT personaggi.nome, personaggi.gruppo
+      FROM personaggi
+      JOIN episodi ON personaggi.episodio_id = episodi.id
+      JOIN stagioni ON episodi.stagione_id = stagioni.id
+      WHERE stagioni.numero = 2`,
+    hints: [
+      'Dal personaggio arrivi all’episodio, e dall’episodio alla stagione: servono due JOIN di seguito.',
+      'Il secondo JOIN collega episodi.stagione_id a stagioni.id; la condizione va su stagioni.numero.',
+    ],
+    tables: ['personaggi', 'episodi', 'stagioni'],
+  },
+  {
+    id: 'ex-035',
+    chapter: 'join',
+    difficulty: 'medio',
+    keywords: ['SELECT', 'FROM', 'LEFT JOIN', 'WHERE', 'IS NULL'],
+    title: 'Nessun volto nuovo',
+    prompt: 'Mostra il titolo degli episodi in cui non debutta nessun personaggio.',
+    expectedQuery: `
+      SELECT episodi.titolo
+      FROM episodi
+      LEFT JOIN personaggi ON personaggi.episodio_id = episodi.id
+      WHERE personaggi.id IS NULL`,
+    hints: [
+      'Un JOIN normale scarta gli episodi senza personaggi collegati, proprio quelli che cerchi; LEFT JOIN li tiene, con NULL nelle colonne di personaggi.',
+      'Parti da episodi, aggiungi personaggi con LEFT JOIN e tieni le righe in cui personaggi.id è NULL.',
+    ],
+    tables: ['episodi', 'personaggi'],
+  },
+  {
+    id: 'ex-036',
+    chapter: 'join',
+    difficulty: 'medio',
+    keywords: ['SELECT', 'FROM', 'JOIN', 'WHERE'],
+    title: 'Arrivati d’estate',
+    prompt: 'Mostra il nome e il gruppo dei personaggi che debuttano in una stagione la cui storia si svolge in estate.',
+    expectedQuery: `
+      SELECT personaggi.nome, personaggi.gruppo
+      FROM personaggi
+      JOIN episodi ON personaggi.episodio_id = episodi.id
+      JOIN stagioni ON episodi.stagione_id = stagioni.id
+      WHERE stagioni.periodo = 'estate'`,
+    hints: [
+      'Il periodo è nella tabella stagioni, a due passi dai personaggi: passa per gli episodi.',
+      'Due JOIN, il primo su personaggi.episodio_id e il secondo su episodi.stagione_id, poi WHERE stagioni.periodo = \'estate\'.',
+    ],
+    tables: ['personaggi', 'episodi', 'stagioni'],
+  },
+  {
+    id: 'ex-037',
+    chapter: 'join',
+    difficulty: 'medio',
+    keywords: ['SELECT', 'FROM', 'JOIN', 'WHERE', 'ORDER BY'],
+    title: 'I poteri in ordine di arrivo',
+    prompt:
+      'Mostra il nome dei personaggi che mostrano dei poteri e la data di uscita dell’episodio del loro debutto, dalla data più vecchia. A parità di data, in ordine alfabetico di nome.',
+    expectedQuery: `
+      SELECT personaggi.nome, episodi.data_uscita
+      FROM personaggi
+      JOIN episodi ON personaggi.episodio_id = episodi.id
+      WHERE personaggi.poteri = 1
+      ORDER BY episodi.data_uscita, personaggi.nome`,
+    hints: [
+      'La data di uscita è nella tabella episodi: unisci personaggi ed episodi e filtra con la colonna poteri.',
+      'Le date nel formato anno-mese-giorno si ordinano bene anche come testo: ORDER BY episodi.data_uscita, poi il nome.',
+    ],
+    tables: ['personaggi', 'episodi'],
+  },
+  {
+    id: 'ex-038',
+    chapter: 'join',
+    difficulty: 'medio',
+    keywords: ['SELECT', 'FROM', 'JOIN', 'WHERE', 'ORDER BY'],
+    title: 'Chi apre le stagioni',
+    prompt:
+      'Mostra il numero della stagione e il nome dei personaggi che debuttano nel primo episodio di una stagione, in ordine di stagione. A parità di stagione, in ordine alfabetico di nome.',
+    expectedQuery: `
+      SELECT stagioni.numero, personaggi.nome
+      FROM personaggi
+      JOIN episodi ON personaggi.episodio_id = episodi.id
+      JOIN stagioni ON episodi.stagione_id = stagioni.id
+      WHERE episodi.numero = 1
+      ORDER BY stagioni.numero, personaggi.nome`,
+    hints: [
+      'Il primo episodio di una stagione è quello con numero 1 nella tabella episodi; il numero della stagione è nella tabella stagioni.',
+      'Servono due JOIN. Le colonne numero sono due, una in episodi e una in stagioni: scrivi sempre il nome della tabella davanti.',
+    ],
+    tables: ['personaggi', 'episodi', 'stagioni'],
+  },
+  {
+    id: 'ex-039',
+    chapter: 'join',
+    difficulty: 'medio',
+    keywords: ['SELECT', 'FROM', 'JOIN', 'WHERE', 'STRFTIME'],
+    title: 'Debutti del 2022',
+    prompt: 'Mostra il nome e il cognome dei personaggi che debuttano in un episodio uscito nel 2022.',
+    expectedQuery: `
+      SELECT personaggi.nome, personaggi.cognome
+      FROM personaggi
+      JOIN episodi ON personaggi.episodio_id = episodi.id
+      WHERE strftime('%Y', episodi.data_uscita) = '2022'`,
+    hints: [
+      'L’anno di uscita si ricava dalla colonna data_uscita della tabella episodi.',
+      'Dopo il JOIN, strftime(\'%Y\', episodi.data_uscita) restituisce l’anno come testo da confrontare con \'2022\'.',
+    ],
+    tables: ['personaggi', 'episodi'],
+  },
+  {
+    id: 'ex-040',
+    chapter: 'join',
+    difficulty: 'medio',
+    keywords: ['SELECT', 'DISTINCT', 'FROM', 'JOIN', 'ORDER BY'],
+    title: 'Registi di debutti',
+    prompt:
+      'Mostra, senza ripetizioni e in ordine alfabetico, la regia degli episodi in cui debutta almeno un personaggio.',
+    expectedQuery: `
+      SELECT DISTINCT episodi.regia
+      FROM episodi
+      JOIN personaggi ON personaggi.episodio_id = episodi.id
+      ORDER BY episodi.regia`,
+    hints: [
+      'Un JOIN fra episodi e personaggi tiene solo gli episodi che hanno almeno un personaggio collegato.',
+      'Un episodio con più debutti compare più volte nel JOIN: DISTINCT toglie le ripetizioni.',
+    ],
+    tables: ['episodi', 'personaggi'],
+  },
+  {
+    id: 'ex-041',
+    chapter: 'join',
+    difficulty: 'medio',
+    keywords: ['SELECT', 'FROM', 'JOIN', 'WHERE', 'ORDER BY', 'DESC'],
+    title: 'Debutti in episodi lunghi',
+    prompt:
+      'Mostra il nome dei personaggi che debuttano in un episodio di più di 70 minuti, con la durata di quell’episodio, dalla durata più lunga. A parità di durata, in ordine alfabetico di nome.',
+    expectedQuery: `
+      SELECT personaggi.nome, episodi.durata
+      FROM personaggi
+      JOIN episodi ON personaggi.episodio_id = episodi.id
+      WHERE episodi.durata > 70
+      ORDER BY episodi.durata DESC, personaggi.nome`,
+    hints: [
+      'La durata è nella tabella episodi: unisci personaggi ed episodi.',
+      'La condizione è episodi.durata > 70; l’ordine è sulla durata decrescente e poi sul nome.',
+    ],
+    tables: ['personaggi', 'episodi'],
+  },
+  {
+    id: 'ex-042',
+    chapter: 'join',
+    difficulty: 'difficile',
+    keywords: ['SELECT', 'FROM', 'JOIN', 'LEFT JOIN', 'WHERE', 'IS NULL', 'AND', 'ORDER BY'],
+    title: 'Autunni senza volti nuovi',
+    prompt:
+      'Mostra il numero della stagione, il numero dell’episodio e il titolo degli episodi senza debutti delle stagioni la cui storia si svolge in autunno, in ordine di stagione e poi di episodio.',
+    expectedQuery: `
+      SELECT stagioni.numero, episodi.numero, episodi.titolo
+      FROM episodi
+      JOIN stagioni ON episodi.stagione_id = stagioni.id
+      LEFT JOIN personaggi ON personaggi.episodio_id = episodi.id
+      WHERE stagioni.periodo = 'autunno' AND personaggi.id IS NULL
+      ORDER BY stagioni.numero, episodi.numero`,
+    hints: [
+      'Gli episodi senza debutti si trovano con un LEFT JOIN verso personaggi, tenendo le righe con personaggi.id NULL; per il periodo serve anche la tabella stagioni.',
+      'Il JOIN con stagioni può restare normale, perché ogni episodio ha la sua stagione; solo quello con personaggi deve essere LEFT JOIN.',
+    ],
+    tables: ['episodi', 'stagioni', 'personaggi'],
+  },
+  {
+    id: 'ex-043',
+    chapter: 'join',
+    difficulty: 'difficile',
+    keywords: ['SELECT', 'FROM', 'JOIN', 'LEFT JOIN', 'WHERE', 'ORDER BY'],
+    title: 'La prima stagione, episodio per episodio',
+    prompt:
+      'Per ogni episodio della stagione numero 1, mostra il numero dell’episodio e il nome dei personaggi che vi debuttano. Gli episodi senza debutti devono comparire lo stesso, con il nome vuoto. Ordina per numero dell’episodio e, a parità, per nome.',
+    expectedQuery: `
+      SELECT episodi.numero, personaggi.nome
+      FROM episodi
+      JOIN stagioni ON episodi.stagione_id = stagioni.id
+      LEFT JOIN personaggi ON personaggi.episodio_id = episodi.id
+      WHERE stagioni.numero = 1
+      ORDER BY episodi.numero, personaggi.nome`,
+    hints: [
+      'Per non perdere gli episodi senza personaggi collegati serve LEFT JOIN verso personaggi, partendo da episodi; la stagione si trova con un JOIN normale.',
+      'La condizione su stagioni.numero non tocca le colonne di personaggi, quindi in WHERE non toglie le righe con il nome vuoto.',
+    ],
+    tables: ['episodi', 'stagioni', 'personaggi'],
+  },
+  {
+    id: 'ex-044',
+    chapter: 'join',
+    difficulty: 'difficile',
+    keywords: ['SELECT', 'FROM', 'JOIN', 'WHERE', 'AND', 'NOT LIKE'],
+    title: 'Prima del 1985, senza i Duffer',
+    prompt:
+      'Mostra il nome dei personaggi che debuttano in una stagione ambientata prima del 1985, in un episodio alla cui regia non hanno partecipato i Duffer Brothers. Mostra anche la regia di quell’episodio.',
+    expectedQuery: `
+      SELECT personaggi.nome, episodi.regia
+      FROM personaggi
+      JOIN episodi ON personaggi.episodio_id = episodi.id
+      JOIN stagioni ON episodi.stagione_id = stagioni.id
+      WHERE stagioni.anno_storia < 1985 AND episodi.regia NOT LIKE '%Duffer%'`,
+    hints: [
+      'L’anno della storia è nella tabella stagioni, la regia in episodi: servono due JOIN a partire da personaggi.',
+      'Le due condizioni vanno unite con AND; per escludere i Duffer anche quando dirigono insieme ad altri, usa NOT LIKE con % ai due lati.',
+    ],
+    tables: ['personaggi', 'episodi', 'stagioni'],
+  },
 ];
 
 export default exercises;
