@@ -74,8 +74,9 @@ Repo git indipendente dentro il workspace `~/Developer/github/`, ignorato dal re
 | 2026-11-24 | `portale-v2` pubblicato: merge di `dev` in `main` (commit `eab0da6`), workflow «Pubblica su GitHub Pages» superato. Verifiche sul sito pubblicato non ancora fatte. |
 | 2026-12-01 | Pagina Zaino: sezione «Uno zaino per tutti i siti» (lo zaino è uno solo, le stesse parole lo aprono qui e nel libro; che cosa ci tiene ciascun sito; cambio codice e cancellazione dal libro) e invito a non creare un secondo zaino se se ne ha già uno nel libro. Nel libro (release 0.26.0) la pagina `/zaino` ora usa gli stessi gesti di questa: quattro caselle con suggerimenti e creazione in tre passi con verifica. Pubblicato con il merge di `dev` in `main`. |
 | 2026-12-02 | F01 di `mondi-v1` completata: campo `draft` nel manifest (mondo visibile solo con `npm run dev`; `scripts/bozze.ts` restringe i glob del registro nel build, salta le bozze in statistiche e classifica), pagina iniziale con mucchio e mazzo ordinati per livello. Da rivedere con Codex prima di F02. |
+| 2026-12-02 | F02 di `mondi-v1` completata: tema `themes/stranger-things/` in bozza (livello facile) con `stagioni`, `episodi`, `personaggi` (5, 42 e 56 righe), ER a L, modello logico e traccia «L’archivio del cineforum», approvati da Marco. Fonti Wikipedia e TVmaze; nessuna data nella storia. Esercizi, veste e icone in F03–F05. |
 
-**Prossimo passo** — Verifica sul sito pubblicato di anteprima dei link (F15) e uso senza rete (F17), anche su iPhone. Poi la revisione di F01 con Codex, e F02 del piano `mondi-v1`.
+**Prossimo passo** — Verifica sul sito pubblicato di anteprima dei link (F15) e uso senza rete (F17), anche su iPhone. Poi la revisione di F01 con Codex, se non ancora fatta, e F03 del piano `mondi-v1` (studio della veste di Stranger Things, solo Claude).
 
 ## Requisiti di Marco
 

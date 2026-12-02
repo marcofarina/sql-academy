@@ -5,7 +5,7 @@ Costruzione degli otto mondi nuovi di SQL Academy scelti in F08 del piano `porta
 | ID | Fase | Dipendenze | Claude | Codex | Effort | Consumo stimato | Stato | Completata il | Prompt | Dettaglio |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | F01 | Preparare il portale ai mondi nuovi | — | Sonnet | Terra | `medium` | basso-medio | completata | 2026-12-02 01:50 | [P-F01](#p-f01) | [F01](F01-preparare-portale-mondi-nuovi.md) |
-| F02 | Stranger Things: dominio, database e traccia | F01 | Opus | Sol | `medium` | medio | da fare | — | [P-F02](#p-f02) | [F02](mondo-stranger-things.md) |
+| F02 | Stranger Things: dominio, database e traccia | F01 | Opus | Sol | `medium` | medio | completata | 2026-12-02 05:15 | [P-F02](#p-f02) | [F02](mondo-stranger-things.md) |
 | F03 | Stranger Things: studio della veste | F02 | Opus | — | `medium` | medio | da fare | — | [P-F03](#p-f03) | [F03](mondo-stranger-things.md) |
 | F04 | Stranger Things: esercizi | F02 | Opus | Sol | `medium` | alto | da fare | — | [P-F04](#p-f04) | [F04](mondo-stranger-things.md) |
 | F05 | Stranger Things: veste, icone e uscita dalla bozza | F03, F04 | Opus | Sol | `medium` | medio | da fare | — | [P-F05](#p-f05) | [F05](mondo-stranger-things.md) |
@@ -823,3 +823,4 @@ Una riga per icona nuova o con un uso nuovo, compilata dalla fase D che la usa.
 | Data | Nota |
 | --- | --- |
 | 2026-11-24 | Piano scritto con Marco (Claude Code, Opus): ricetta in quattro tipi di fase, F01 per mondi in bozza e mucchio per livello, rosa dei mondi rivista (decisione «Rosa dei mondi»), dettaglio completo per Stranger Things, abbozzi per gli altri sette mondi. CTF fuori dal piano. Nessuna fase avviata. |
+| 2026-12-02 | F02 completata (Claude Code, Opus): `themes/stranger-things/` in bozza con 5 stagioni, 42 episodi e 56 personaggi, ER, modello logico e traccia «L’archivio del cineforum», approvati da Marco. Niente data nella storia degli episodi: nessuna fonte accessibile la dà. Wiki Fandom inaccessibile (HTTP 402): dati da Wikipedia e TVmaze. |

@@ -30,9 +30,15 @@ Tre tabelle, due chiavi esterne, solo uno a molti: il livello facile di `docs/mo
 
 ### Fonti
 
-- Pagine degli episodi e dei personaggi su un wiki dei fan (Stranger Things Wiki su Fandom, testi con licenza CC BY-SA): numeri, date e nomi, non frasi.
-- Titoli italiani, durate e date di uscita: catalogo Netflix Italia o una seconda fonte che li riporti; segnala a Marco le durate che le fonti danno diverse.
-- Da compilare in F02 con URL e data di consultazione di ogni pagina usata.
+Consultate il 2026-12-02 da subagent Haiku; i file di lavoro, con l’URL di ogni riga, sono rimasti nella cartella temporanea della sessione. Opera: le cinque stagioni di Netflix (2016–2026, 42 episodi).
+
+- Titoli originali, regia e sceneggiatura: Wikipedia inglese, [List of Stranger Things episodes](https://en.wikipedia.org/wiki/List_of_Stranger_Things_episodes) e le pagine «Stranger Things season 1»…«season 5».
+- Titoli italiani e date di uscita in Italia: Wikipedia italiana, «Episodi di Stranger Things (prima stagione)»…«(quinta stagione)»; titoli della stagione 1 confrontati con la [scheda di Netflix Italia](https://www.netflix.com/it/title/80057281); date della stagione 5 da [Il Post](https://www.ilpost.it/2025/06/01/stranger-things-quinta-stagione-data/) e [Sky TG24](https://tg24.sky.it/spettacolo/serie-tv/2025/12/23/uscita-stranger-things-episodi-titoli-durata).
+- Durate: API di TVmaze, [serie ed episodi](https://api.tvmaze.com/singlesearch/shows?q=stranger%20things&embed=episodes), una sola fonte per tutti i 42 episodi.
+- Debutti dei personaggi: il primo episodio fra il cast ospite di TVmaze (`https://api.tvmaze.com/episodes/<id>/guestcast`, 42 episodi) e le trame degli episodi su Wikipedia inglese; per i protagonisti, la scheda della voce Wikipedia (Mike, Dustin, Will, Undici, Max, Nancy, Steve, Joyce, Hopper, Robin, Billy).
+- Anni di nascita: schede delle voci Wikipedia di Mike, Dustin, Will e Undici (1971).
+- Classificazione: Netflix Italia 16+; negli Stati Uniti TV-MA, prima TV-14 ([Dexerto](https://dexerto.com/tv-movies/netflix-makes-big-change-to-stranger-things-age-rating-before-season-5-2992995)).
+- Il wiki Fandom risponde HTTP 402 a ogni richiesta: non è stato usato, e nemmeno i suoi mirror.
 
 ### Rischi
 
@@ -73,13 +79,49 @@ Specifico di questa fase:
 
 #### Decisioni ed esito
 
+Completata il 2026-12-02. `themes/stranger-things/` in bozza: manifest, `schema.sql`, `dati.sql` (5 stagioni, 42 episodi, 56 personaggi), `er.ts`, `logico.ts`, `traccia.md` («L’archivio del cineforum»), `esercizi.ts` vuoto; `stile.css` e `locandina.css` restano i segnaposto del generatore, per F05.
+
+Decisioni di Marco (2026-12-02):
+
+- **Dominio e schema approvati** come proposti: `id` `stranger-things`; `stagioni` (`numero`, `anno_storia`, `periodo`), `episodi` (titolo italiano e originale, `durata`, `data_uscita`, `regia`, `sceneggiatura`), `personaggi` (`nome`, `cognome` NULL, `anno_nascita` NULL, `gruppo` con sette valori, `poteri`, `episodio_id` del debutto). Le cinque decisioni: niente data nella storia; due colonne di titolo; circa 50 personaggi con debutto verificato, `anno_nascita` al posto dell’età; tre tabelle; registi e sceneggiatori solo come testo.
+- Motto: proposti due, Marco non ha scelto; usato il primo («Nel Sottosopra le righe si capovolgono: una SELECT le rimette dritte.»).
+- **Traccia approvata** senza modifiche.
+
+Numeri utili per F04: 27 episodi senza debutti (`LEFT JOIN`); 13 personaggi senza cognome, 51 senza anno di nascita; debutti per stagione 25, 12, 7, 9, 3; 8 date di uscita diverse fra il 2016 e il 2026; regie e sceneggiature ripetute (Duffer Brothers, Shawn Levy…) per i raggruppamenti; titoli con «Capitolo …» (il primo episodio è «Capitolo primo», gli altri «Capitolo uno») per `LIKE`.
+
 #### Scostamenti dal dettaglio
+
+- **Nessuna data nella storia.** Nessuna fonte accessibile collega un giorno a un episodio: le date restano quelle di uscita, più `anno_storia` e `periodo` nelle stagioni (approvato da Marco).
+- **`anno_nascita` al posto dell’età al debutto**, con molti NULL voluti (approvato).
+- **Due colonne in più**: `periodo` in `stagioni` e `sceneggiatura` in `episodi` (approvate).
+- **Gruppi**: ragazzi, liceali, adulti, laboratorio, militari, creature, altri; i russi stanno in «altri». Il personaggio di Vecna è una riga sola, Henry Creel.
+- **Schema ER a L** invece che in fila: in fila gli attributi di `personaggio` uscivano dal riquadro a 1280 px.
+- Ricetta: la consultazione del wiki Fandom prevista dal file del mondo non è stata possibile (HTTP 402); sostituita da Wikipedia e TVmaze.
 
 #### Verifiche
 
+Superate:
+
+- `sqlite3 :memory: … PRAGMA foreign_key_check;`: nessun output, uscita 0.
+- `npm run check:themes`: uscita 0 (stranger-things: 0 esercizi, ER su 3 tabelle, 2 linee nel modello logico, 0 problemi).
+- `npm test` (307 test), `npm run lint`, `npm run build`: nessun errore.
+- `node scripts/classifica-dati.ts --controlla`: uscita 0, mondo escluso.
+- Procedura manuale nel browser integrato dell’app con `npm run dev`: locandina vera sul tavolo; «Traccia», «Schema ER», «Modello logico» e «Sandbox» a 1280 e a 375 px, senza scorrimento orizzontale della pagina (i diagrammi scorrono nel loro riquadro); nella sandbox i conteggi delle tre tabelle danno 5, 42 e 56.
+- Con `npm run build` e l’anteprima: sul tavolo solo la locandina «In arrivo», `#/stranger-things/sandbox` dà «Pagina non trovata», nessun dato del mondo nel pacchetto.
+
+Non eseguite: nessuna.
+
 #### Limiti e lavoro residuo
 
+- Titoli italiani delle stagioni 2–5 solo da Wikipedia italiana. Dubbi: 3×05 «L’esercito del Mind Flayer» e 3×06 «L’arma» (Movieplayer: «L’origine», «Il compleanno»), 5×04 «Lo stregone» (Multiplayer: «Il mago»). Da confrontare con Netflix Italia se Marco ha accesso.
+- Durate da una sola fonte (TVmaze); per 5×01–5×04 la stampa dà tre minuti in meno. La traccia lo dice.
+- Debutti: dove cast di TVmaze e trame divergono si è tenuto il primo episodio in cui il personaggio compare; Suzie al 3×08 perché nel 3×01 è solo nominata; Jonathan, Karen e Brenner al 1×01 perché nel cast principale della stagione 1. Mind Flayer al 2×01 (la «creatura d’ombra» delle visioni di Will), Dart al 2×03.
+- `poteri = 1` per Will rivela un fatto della stagione 5: la traccia dice solo «se nel corso della serie mostra dei poteri».
+- Classificazione italiana 16+, più alta di quanto previsto dai «Rischi»: dati e traccia non contengono violenza né morti; F04 deve mantenere la regola.
+
 #### Strumento e modello
+
+Claude Code, Opus (modello principale); ricerche delegate a cinque subagent Haiku. Consumo reale non misurato.
 
 ## F03 — Stranger Things: studio della veste
 
