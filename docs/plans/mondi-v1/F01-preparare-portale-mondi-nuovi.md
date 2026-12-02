@@ -62,10 +62,26 @@ Procedura manuale con un mondo di prova:
 
 ### Decisioni ed esito
 
+- Il filtro sta alla fonte: `scripts/bozze.ts` legge i manifest in Node e il plugin `draftThemesPlugin` (solo build, `enforce: 'pre'`) riscrive i glob di `src/themes/registry.ts` da `themes/*/` a `themes/{a,b}/` con le sole cartelle pubblicabili. Un solo punto copre pagina iniziale, instradamento, Zaino, Classifica, consegne e *service worker*; il nome di una bozza non compare nemmeno nel JavaScript costruito.
+- `virtual:theme-stats` salta le bozze in build (`computeThemeStats(dir, true)`); `classifica-dati.ts` usa `splitThemeFolders`; `check-themes` controlla le bozze e le elenca; `nuovo-tema` genera `draft: true`.
+- Pagina iniziale: `orderByLevel` (in `homeLayout.ts`) dà l’ordine del mazzo (mondi veri per livello, poi «In arrivo», casuale dentro il livello); `posters` è in quell’ordine, quindi anche Tab e screen reader; il mucchio è lo stesso ordine al contrario, rifatto da «Rimescola».
+- Aggiornati README («Aggiungere un tema») e `docs/design/neutra.md`.
+
 ### Scostamenti dal dettaglio
+
+Nessuno. Il campo `draft` è anche in `ThemeManifest`, ma il registro non lo legge: il filtro è solo nel build.
 
 ### Verifiche
 
+- Superate: `npm test` (307), `npm run lint`, `tsc`, `npm run check:themes`, `node scripts/classifica-dati.ts --controlla`, `npm run build`, `npm run test:e2e` (7).
+- Procedura manuale: con `prova-bozza` il build non produce file né voci del *service worker* con quel nome e la classifica resta aggiornata; con dodici mondi di prova (livelli misti) a 1280 px i facili stanno sopra il mucchio e «Rimescola» cambia posizioni e ordine dentro i livelli; a 375 px il mazzo parte da un facile con «1 di 20» (dodici mondi più otto «In arrivo»). Mondi di prova rimossi, `git status` pulito oltre alle modifiche della fase.
+- Non verificati: la dev (`npm run dev`) con la bozza non è stata aperta nel browser; il filtro è provato solo sul build. Tab non provato con la tastiera: l’ordine è quello del DOM.
+- Classifica con dodici mondi: il selettore è una colonna a scorrimento e regge; nessuna correzione necessaria (con servizi non simulati la pagina mostra solo «Carico la classifica…»).
+
 ### Limiti e lavoro residuo
 
+Revisione incrociata richiesta dal piano (altro strumento, stesso livello) prima di F02. Rigenerare `classifica:dati` quando un mondo esce dalla bozza.
+
 ### Strumento e modello
+
+Claude Code, Sonnet 5.5.

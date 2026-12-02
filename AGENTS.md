@@ -73,8 +73,9 @@ Repo git indipendente dentro il workspace `~/Developer/github/`, ignorato dal re
 | 2026-11-24 | Pagina iniziale con una locandina «In arrivo» per ciascuno degli otto mondi di `mondi-v1`, con livello e opera (`UPCOMING_WORLDS` in `src/pages/homeLayout.ts`), temi veri in cima alla pila; editor SQL alto cinque righe, tutte cliccabili. |
 | 2026-11-24 | `portale-v2` pubblicato: merge di `dev` in `main` (commit `eab0da6`), workflow «Pubblica su GitHub Pages» superato. Verifiche sul sito pubblicato non ancora fatte. |
 | 2026-12-01 | Pagina Zaino: sezione «Uno zaino per tutti i siti» (lo zaino è uno solo, le stesse parole lo aprono qui e nel libro; che cosa ci tiene ciascun sito; cambio codice e cancellazione dal libro) e invito a non creare un secondo zaino se se ne ha già uno nel libro. Nel libro (release 0.26.0) la pagina `/zaino` ora usa gli stessi gesti di questa: quattro caselle con suggerimenti e creazione in tre passi con verifica. Pubblicato con il merge di `dev` in `main`. |
+| 2026-12-02 | F01 di `mondi-v1` completata: campo `draft` nel manifest (mondo visibile solo con `npm run dev`; `scripts/bozze.ts` restringe i glob del registro nel build, salta le bozze in statistiche e classifica), pagina iniziale con mucchio e mazzo ordinati per livello. Da rivedere con Codex prima di F02. |
 
-**Prossimo passo** — Verifica sul sito pubblicato di anteprima dei link (F15) e uso senza rete (F17), anche su iPhone. Poi F01 del piano `mondi-v1`.
+**Prossimo passo** — Verifica sul sito pubblicato di anteprima dei link (F15) e uso senza rete (F17), anche su iPhone. Poi la revisione di F01 con Codex, e F02 del piano `mondi-v1`.
 
 ## Requisiti di Marco
 

@@ -4,7 +4,7 @@ Costruzione degli otto mondi nuovi di SQL Academy scelti in F08 del piano `porta
 
 | ID | Fase | Dipendenze | Claude | Codex | Effort | Consumo stimato | Stato | Completata il | Prompt | Dettaglio |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| F01 | Preparare il portale ai mondi nuovi | — | Sonnet | Terra | `medium` | basso-medio | da fare | — | [P-F01](#p-f01) | [F01](F01-preparare-portale-mondi-nuovi.md) |
+| F01 | Preparare il portale ai mondi nuovi | — | Sonnet | Terra | `medium` | basso-medio | completata | 2026-12-02 01:50 | [P-F01](#p-f01) | [F01](F01-preparare-portale-mondi-nuovi.md) |
 | F02 | Stranger Things: dominio, database e traccia | F01 | Opus | Sol | `medium` | medio | da fare | — | [P-F02](#p-f02) | [F02](mondo-stranger-things.md) |
 | F03 | Stranger Things: studio della veste | F02 | Opus | — | `medium` | medio | da fare | — | [P-F03](#p-f03) | [F03](mondo-stranger-things.md) |
 | F04 | Stranger Things: esercizi | F02 | Opus | Sol | `medium` | alto | da fare | — | [P-F04](#p-f04) | [F04](mondo-stranger-things.md) |

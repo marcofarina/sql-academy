@@ -1,5 +1,5 @@
 /** Locandine e schede dei temi nella pagina iniziale. */
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { Icon } from '../icons/Icon.tsx';
 import { formatRoute, SESSION_ITEM } from '../routing/route.ts';
 import { CHAPTERS, DIFFICULTIES, type Exercise, type Theme } from '../themes/contract.ts';
@@ -19,6 +19,7 @@ import {
   flightDurations,
   POSTER_HEIGHT,
   POSTER_WIDTH,
+  orderByLevel,
   scatter,
   throwStarts,
   transformOf,
@@ -47,6 +48,12 @@ const CHAPTER_SHORT = {
 
 /** Una locandina: un tema o un mondo «In arrivo». */
 type Poster = { kind: 'theme'; theme: Theme } | { kind: 'soon'; world: UpcomingWorld };
+
+/** Livello e stato di una locandina, per ordinare il mazzo e il mucchio. */
+const posterEntry = (poster: Poster) => ({
+  level: poster.kind === 'theme' ? poster.theme.manifest.level : poster.world.level,
+  soon: poster.kind === 'soon',
+});
 
 /**
  * Porta il fuoco su `target` quando la sua faccia è visibile: il cambio di
@@ -93,12 +100,16 @@ interface Drag {
 
 /** Pagina iniziale: le locandine dei temi lanciate su un tavolo; a 375 px, un mazzo. */
 export function HomePage({ themes }: { themes: Theme[] }) {
-  const posters: Poster[] = [
-    ...themes.map((theme): Poster => ({ kind: 'theme', theme })),
-    ...UPCOMING_WORLDS.filter((world) => !themes.some((theme) => theme.manifest.id === world.id)).map(
-      (world): Poster => ({ kind: 'soon', world }),
-    ),
-  ];
+  /** Le locandine nell’ordine del mazzo: facili per primi, «In arrivo» in fondo; fisso finché i temi non cambiano. */
+  const posters = useMemo<Poster[]>(() => {
+    const all: Poster[] = [
+      ...themes.map((theme): Poster => ({ kind: 'theme', theme })),
+      ...UPCOMING_WORLDS.filter((world) => !themes.some((theme) => theme.manifest.id === world.id)).map(
+        (world): Poster => ({ kind: 'soon', world }),
+      ),
+    ];
+    return orderByLevel(all.map(posterEntry)).map((i) => all[i]);
+  }, [themes]);
   const count = posters.length;
 
   useEffect(() => {
@@ -111,7 +122,7 @@ export function HomePage({ themes }: { themes: Theme[] }) {
   const tableRef = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState<{ width: number; height: number } | null>(null);
   const [scattered, setScattered] = useState<Placement[] | null>(null);
-  /** Ordine di sovrapposizione: l’ultimo è in cima; i temi veri, primi nell’elenco, partono in cima. */
+  /** Ordine di sovrapposizione: l’ultimo è in cima; i facili partono in cima, i complessi e le locandine «In arrivo» sotto. */
   const [stack, setStack] = useState(() => posters.map((_, i) => i).reverse());
   /** Prima del lancio: le locandine ferme sotto il bordo della pagina, da dove partono tutte insieme. */
   const [launchStart, setLaunchStart] = useState<Placement[] | null>(null);
@@ -239,6 +250,7 @@ export function HomePage({ themes }: { themes: Theme[] }) {
     if (!size) return;
     setOpen(null);
     setScattered(scatter(count, size.width));
+    setStack(orderByLevel(posters.map(posterEntry)).reverse());
     fly();
   };
 

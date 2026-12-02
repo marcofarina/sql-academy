@@ -27,12 +27,14 @@ const folders = readdirSync(themesUrl, { withFileTypes: true })
 const engine = createNodeEngine();
 const problems: string[] = [];
 const warnings: string[] = [];
+const drafts: string[] = [];
 
 try {
   for (const folder of folders) {
     const file = (name: string) => new URL(`${folder}/${name}`, themesUrl);
     try {
       const manifest = ((await import(file('theme.ts').href)) as { default: ThemeManifest }).default;
+      if (manifest?.draft === true) drafts.push(folder);
       if (manifest?.id !== folder) throw new Error('l’id del manifest è diverso dal nome della cartella');
       if ((PORTAL_PAGES as readonly string[]).includes(folder)) throw new Error(`l’id «${folder}» è riservato a una pagina del portale`);
       if (!WORLD_LEVELS.includes(manifest.level)) {
@@ -103,6 +105,7 @@ try {
   engine.dispose();
 }
 
+if (drafts.length > 0) console.log(`\nMondi in bozza (fuori dal sito costruito): ${drafts.join(', ')}.`);
 if (warnings.length > 0) console.log('\nAvvisi (non bloccanti; giustificati in docs/plans/portale-v2/F19-controllare-esercizi.md):');
 for (const warning of warnings) console.log(`  ${warning}`);
 if (problems.length > 0) console.error('\nProblemi:');

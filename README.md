@@ -68,13 +68,13 @@ Genera uno scheletro provvisorio con:
 npm run nuovo-tema -- <id>
 ```
 
-Il comando rifiuta gli id non validi, riservati o già esistenti. Il tema generato contiene due tabelle, un esercizio e i file facoltativi di esempio; compare nel sito, quindi sostituisci tutti i segnaposto prima di pubblicarlo. Segui questa lista e le istruzioni sotto:
+Il comando rifiuta gli id non validi, riservati o già esistenti. Il tema generato contiene due tabelle, un esercizio e i file facoltativi di esempio, e nasce **in bozza** (`draft: true` nel manifest): compare con `npm run dev`, ma non nel sito costruito. Segui questa lista e le istruzioni sotto:
 
 - [ ] Studia e fai approvare la veste.
 - [ ] Progetta il dominio, lo schema ER e il modello logico.
 - [ ] Sostituisci schema, dati e traccia provvisori.
 - [ ] Scrivi e verifica gli esercizi.
-- [ ] Applica la veste, incluse locandina e icone.
+- [ ] Applica la veste, incluse locandina e icone, e togli `draft` dal manifest.
 - [ ] Esegui i controlli e aggiorna i dati della classifica.
 
 ### 1. Studia la veste
@@ -103,6 +103,8 @@ Proponi a Marco il dominio e lo schema ER prima di scrivere i file. Poi crea:
 | `traccia.md` | la traccia: il testo del problema da cui nasce il database, come nella seconda prova dell’Esame di Stato; la prima riga `# …` è il titolo della pagina |
 
 Nel manifest, imposta il campo obbligatorio `level` a `facile`, `intermedio` o `complesso` secondo i [criteri per i mondi](docs/mondi.md#livelli). La pagina iniziale mostra il livello sulla locandina e nella scheda. I mondi facili hanno il consiglio «Consigliato per cominciare» nella scheda. `npm run check:themes` segnala i valori mancanti o non ammessi.
+
+Il campo facoltativo `draft: true` tiene il mondo fuori dal sito costruito con `npm run build`: niente locandina né pagine `#/<id>/…`, nessun suo file nel pacchetto e nel *service worker*, nessun esercizio nei dati della classifica (`npm run classifica:dati` lo salta). Il filtro è nel plugin `scripts/bozze.ts`, che restringe i glob del registro alle sole cartelle pubblicabili; con `npm run dev` il mondo si vede sempre, e `npm run check:themes` lo controlla e lo elenca fra le bozze. Il mondo «In arrivo» resta sulla pagina iniziale finché non esce dalla bozza. Toglilo quando il mondo è finito, e rigenera i dati della classifica.
 
 Sono obbligatori solo `theme.ts`, `schema.sql` e `dati.sql`. Verifica il caricamento con le chiavi esterne attive (`foreign_key_check` non deve stampare nulla):
 

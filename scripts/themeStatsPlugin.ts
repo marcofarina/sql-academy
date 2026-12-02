@@ -13,17 +13,21 @@ import { pathToFileURL } from 'node:url';
 import initSqlJs from 'sql.js';
 import type { Plugin } from 'vite';
 import type { Exercise, ThemeStats } from '../src/themes/contract.ts';
+import { splitThemeFolders } from './bozze.ts';
 import { countExercises, countTables } from '../src/themes/stats.ts';
 
 const VIRTUAL_ID = 'virtual:theme-stats';
 const RESOLVED_ID = `\0${VIRTUAL_ID}`;
 
-export async function computeThemeStats(themesDir: string): Promise<Record<string, ThemeStats>> {
+/** Con `skipDrafts` i mondi in bozza non hanno conteggi (build di produzione). */
+export async function computeThemeStats(themesDir: string, skipDrafts = false): Promise<Record<string, ThemeStats>> {
   const require = createRequire(import.meta.url);
   const SQL = await initSqlJs({ locateFile: (file: string) => require.resolve(`sql.js/dist/${file}`) });
   const result: Record<string, ThemeStats> = {};
+  const drafts = skipDrafts ? new Set((await splitThemeFolders(themesDir)).drafts) : new Set<string>();
   const folders = readdirSync(themesDir, { withFileTypes: true }).filter((e) => e.isDirectory());
   for (const { name } of folders) {
+    if (drafts.has(name)) continue;
     const dir = join(themesDir, name);
     if (!existsSync(join(dir, 'schema.sql')) || !existsSync(join(dir, 'dati.sql'))) continue;
     const db = new SQL.Database();
@@ -43,12 +47,16 @@ export async function computeThemeStats(themesDir: string): Promise<Record<strin
 }
 
 export function themeStatsPlugin(themesDir: string): Plugin {
+  let isBuild = false;
   return {
     name: 'theme-stats',
+    configResolved: (config) => {
+      isBuild = config.command === 'build';
+    },
     resolveId: (id) => (id === VIRTUAL_ID ? RESOLVED_ID : undefined),
     async load(id) {
       if (id !== RESOLVED_ID) return;
-      return `export default ${JSON.stringify(await computeThemeStats(themesDir))};`;
+      return `export default ${JSON.stringify(await computeThemeStats(themesDir, isBuild))};`;
     },
     handleHotUpdate({ file, server }) {
       if (!file.startsWith(themesDir) || !/\.(sql|ts)$/.test(file)) return;

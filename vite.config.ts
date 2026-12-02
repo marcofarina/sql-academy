@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vitest/config';
+import { draftThemesPlugin } from './scripts/bozze.ts';
 import { cspPlugin } from './scripts/cspPlugin.ts';
 import { offlinePlugin } from './scripts/offlinePlugin.ts';
 import { themeStatsPlugin } from './scripts/themeStatsPlugin.ts';
@@ -26,6 +27,7 @@ export default defineConfig({
   define: { __SITE_REVISION__: JSON.stringify(siteRevision()) },
   plugins: [
     react(),
+    draftThemesPlugin(fileURLToPath(new URL('./themes', import.meta.url))),
     themeStatsPlugin(fileURLToPath(new URL('./themes', import.meta.url))),
     cspPlugin(),
     offlinePlugin(),

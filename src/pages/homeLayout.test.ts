@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { ThemeStats } from '../themes/contract.ts';
-import { credits, deckPlacement, POSTER_WIDTH, scatter } from './homeLayout.ts';
+import { credits, deckPlacement, orderByLevel, POSTER_WIDTH, scatter } from './homeLayout.ts';
 
 const stats = (names: string[], exercises: number): ThemeStats => ({
   tables: names.map((name) => ({ name, rows: 1 })),
@@ -40,5 +40,31 @@ describe('credits', () => {
   it('elenca le tabelle con «e» prima dell’ultima e conta gli esercizi', () => {
     expect(credits(stats(['pianeti', 'specie', 'battaglie'], 105))).toBe('con pianeti specie e battaglie, in 105 esercizi');
     expect(credits(stats(['libri'], 1))).toBe('con libri, in 1 esercizio');
+  });
+});
+
+describe('orderByLevel', () => {
+  const entries = [
+    { level: 'complesso', soon: false },
+    { level: 'facile', soon: true },
+    { level: 'intermedio', soon: false },
+    { level: 'facile', soon: false },
+    { level: 'facile', soon: false },
+    { level: 'complesso', soon: true },
+  ] as const;
+
+  it('mette i facili per primi, i complessi dopo e le locandine «In arrivo» in fondo', () => {
+    for (const seed of [0.1, 0.5, 0.9]) {
+      let n = seed;
+      const order = orderByLevel([...entries], () => (n = (n * 9301 + 0.49297) % 1));
+      expect(order).toHaveLength(entries.length);
+      expect(order.slice(0, 2).sort()).toEqual([3, 4]);
+      expect(order.slice(2)).toEqual([2, 0, 1, 5]);
+    }
+  });
+
+  it('dentro un livello segue il mescolamento casuale', () => {
+    const same = [{ level: 'facile', soon: false }, { level: 'facile', soon: false }, { level: 'facile', soon: false }] as const;
+    expect(orderByLevel([...same], () => 0)).not.toEqual(orderByLevel([...same], () => 0.99));
   });
 });

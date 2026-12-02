@@ -94,7 +94,7 @@ Scala (desktop / 375 px):
 
 - In alto a sinistra il marchio e il titolo su due righe, larghezza 760 px.
 - In alto a destra, colonna di 308 px: il testo «Le locandine sono sul tavolo: spostale per scoprirle, cliccane una per aprire la sua scheda.» e il pulsante secondario «Rimescola» con l’icona `dice`.
-- Il tavolo occupa la pagina sotto l’intestazione. Le locandine cadono in quattro fasce orizzontali mescolate a caso, con uno scarto casuale di ±70 px in orizzontale, fra 250 e 460 px dall’alto, inclinate fra −15° e +15°.
+- Il tavolo occupa la pagina sotto l’intestazione. Le locandine cadono in quattro fasce orizzontali mescolate a caso, con uno scarto casuale di ±70 px in orizzontale, fra 250 e 460 px dall’alto, inclinate fra −15° e +15°. L’ordine di sovrapposizione segue il livello (2026-12-02): i complessi cadono per primi e restano sotto, i facili restano sopra, le locandine «In arrivo» in fondo; dentro un livello l’ordine è casuale e si rifà a ogni lancio e con «Rimescola». Con molte locandine il tavolo è molto coperto: è voluto, le altre si scoprono spostando quelle sopra.
 - In basso a sinistra: «Le query girano nel tuo browser con SQLite.» e il link a Python Doesn’t Byte.
 
 ### 375 px
@@ -102,7 +102,7 @@ Scala (desktop / 375 px):
 Le locandine sparse non stanno in una pagina larga 375 px, che peraltro si scorre col dito: diventano un mazzo.
 
 - Marchio, titolo su tre righe e il testo «Sfoglia le locandine, toccane una per aprire la sua scheda.».
-- Il mazzo al centro, a ventaglio: la prima locandina dritta, le altre dietro, scalate del 3 % ciascuna, spostate e inclinate di pochi gradi.
+- Il mazzo al centro, a ventaglio, in ordine di livello (facili per primi, poi intermedi e complessi, «In arrivo» in fondo; a parità di livello a caso, fisso finché la pagina resta aperta): la prima locandina dritta, le altre dietro, scalate del 3 % ciascuna, spostate e inclinate di pochi gradi.
 - Si sfoglia trascinando la prima locandina in orizzontale per più di 80 px, oppure con i pulsanti «Locandina precedente» e «Locandina successiva» (icone `circle-arrow-left`, `circle-arrow-right`, 48 × 48 px) ai lati dell’indicazione «1 di 4».
 - Un tocco apre la scheda a tutta larghezza, con lo stesso giro della versione desktop.
 
@@ -142,7 +142,7 @@ Il **retro** è la scheda del tema ed è uguale per tutti i temi. I numeri si ri
 
 Un tema in preparazione ha nella scheda solo titolo, descrizione, una riga sullo stato e «Rimetti sul tavolo».
 
-Ogni mondo del piano `mondi-v1` non ancora costruito ha una locandina «In arrivo», con livello e opera sotto il titolo («Livello facile», «Stranger Things»); i temi veri partono in cima alla pila (2026-11-24, prima c’erano due «Prossimamente» numerati). Fondo a strisce diagonali di 14 px (`#3A4252`/`#343B4A` e `#4A4F5C`/`#444956`), titolo `#E4E7EC`, riga `#C3CADB`. Il retro porta il nome dell’opera e dice «Livello facile. Un altro mondo da interrogare, in arrivo.».
+Ogni mondo del piano `mondi-v1` non ancora costruito ha una locandina «In arrivo», con livello e opera sotto il titolo («Livello facile», «Stranger Things»); stanno sotto tutte le altre nel mucchio e in fondo al mazzo (2026-11-24, prima c’erano due «Prossimamente» numerati; l’ordine per livello dal 2026-12-02). Fondo a strisce diagonali di 14 px (`#3A4252`/`#343B4A` e `#4A4F5C`/`#444956`), titolo `#E4E7EC`, riga `#C3CADB`. Il retro porta il nome dell’opera e dice «Livello facile. Un altro mondo da interrogare, in arrivo.».
 
 ## Accessibilità
 

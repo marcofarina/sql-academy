@@ -8,7 +8,9 @@
  * scriverebbe, cioè se un tema è cambiato e il servizio non lo sa ancora.
  */
 
-import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { splitThemeFolders } from './bozze.ts';
 import { HINT_COST, REWARD, SOLUTION_COST } from '../src/points/points.ts';
 import type { Exercise } from '../src/themes/contract.ts';
 
@@ -16,10 +18,8 @@ const themesUrl = new URL('../themes/', import.meta.url);
 const outUrl = new URL('../servizi/classifica/src/esercizi.json', import.meta.url);
 
 const themes: Record<string, Record<string, { difficulty: string; hints: number }>> = {};
-const folders = readdirSync(themesUrl, { withFileTypes: true })
-  .filter((entry) => entry.isDirectory())
-  .map((entry) => entry.name)
-  .sort();
+// I mondi in bozza non sono nel sito pubblicato: il servizio non deve conoscerne gli esercizi.
+const folders = (await splitThemeFolders(fileURLToPath(themesUrl))).published;
 for (const folder of folders) {
   const file = new URL(`${folder}/esercizi.ts`, themesUrl);
   if (!existsSync(file)) continue;

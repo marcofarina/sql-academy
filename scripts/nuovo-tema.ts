@@ -32,6 +32,7 @@ const manifest: ThemeManifest = {
   id: '${id}',
   title: '${id}',
   level: 'facile',
+  draft: true, // Mondo in costruzione: toglilo nella fase D, quando il mondo esce dalla bozza.
   description: 'Tema da costruire.',
   motto: 'Tema da costruire',
 };

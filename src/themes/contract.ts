@@ -59,6 +59,11 @@ export interface ThemeManifest {
   title: string;
   /** Livello del mondo, mostrato sulla locandina e sulla scheda. */
   level: WorldLevel;
+  /**
+   * Mondo in costruzione: visibile solo con `npm run dev`. Il sito costruito non ha
+   * locandina, pagine, file né dati della classifica per un mondo in bozza.
+   */
+  draft?: boolean;
   /** Una o due frasi per l’elenco dei temi e per il retro della locandina. */
   description: string;
   /** Motto in cima al fronte della locandina, sulla pagina iniziale. */

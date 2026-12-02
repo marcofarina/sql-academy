@@ -3,7 +3,7 @@
  * sezioni «Composizione» e «Movimento»), senza React.
  */
 
-import type { ThemeStats } from '../themes/contract.ts';
+import { WORLD_LEVELS, type ThemeStats, type WorldLevel } from '../themes/contract.ts';
 
 /** Locandina chiusa, in px. */
 export const POSTER_WIDTH = 230;
@@ -47,6 +47,25 @@ function shuffle<T>(items: T[], random: () => number): T[] {
     [result[i], result[j]] = [result[j], result[i]];
   }
   return result;
+}
+
+/**
+ * Ordine del mazzo, dalla cima: prima i mondi veri e poi quelli «In arrivo»; dentro ogni gruppo
+ * i facili, gli intermedi e i complessi; a parità di livello l’ordine è casuale.
+ * Restituisce gli indici di `entries`. Il mucchio sul tavolo è lo stesso ordine al contrario:
+ * i complessi cadono per primi e restano sotto, i facili restano sopra.
+ */
+export function orderByLevel(
+  entries: { level: WorldLevel; soon: boolean }[],
+  random: () => number = Math.random,
+): number[] {
+  const keyOf = (entry: { level: WorldLevel; soon: boolean }) => (entry.soon ? WORLD_LEVELS.length : 0) + WORLD_LEVELS.indexOf(entry.level);
+  const groups = new Map<number, number[]>();
+  entries.forEach((entry, index) => {
+    const key = keyOf(entry);
+    groups.set(key, [...(groups.get(key) ?? []), index]);
+  });
+  return [...groups.keys()].sort((a, b) => a - b).flatMap((key) => shuffle(groups.get(key) ?? [], random));
 }
 
 /**
