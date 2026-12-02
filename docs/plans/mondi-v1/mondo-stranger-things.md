@@ -201,13 +201,53 @@ Specifico di questa fase:
 
 #### Decisioni ed esito
 
+Completata il 2026-12-02. `themes/stranger-things/esercizi.ts` contiene 72 esercizi, da `ex-001` a `ex-072`, ognuno con la query attesa eseguita su SQLite e il risultato confrontato con la consegna.
+
+Distribuzione approvata da Marco il 2026-12-02 così come proposta, contata con uno script sul file:
+
+| Capitolo | Facile | Medio | Difficile | Totale |
+| --- | --- | --- | --- | --- |
+| `una-tabella` | 12 | 10 | 4 | 26 |
+| `join` | 7 | 8 | 3 | 18 |
+| `aggregazioni` | 7 | 9 | 4 | 20 |
+| `sottoquery-viste` | 2 | 4 | 2 | 8 |
+| Totale | 28 | 31 | 13 | 72 |
+
+Parole chiave coperte: `SELECT`, `WHERE` con `AND` e `OR`, `ORDER BY` e `DESC`, `DISTINCT`, `LIMIT`, `IS NULL`, `IS NOT NULL`, `BETWEEN`, `IN` con elenco e con sottoquery, `NOT IN`, `LIKE`, `NOT LIKE`, `LENGTH`, `AS`, concatenazione con `||`, `STRFTIME`; `JOIN` fra due e tre tabelle, `LEFT JOIN` con `IS NULL`; `COUNT`, `COUNT(DISTINCT …)`, `SUM`, `AVG`, `MIN`, `MAX`, `ROUND`, `GROUP BY`, `HAVING`; sottoquery scalari e annidate senza correlazione. Esclusi per il livello facile, come approvato: viste, `WITH`, `UNION`, `EXISTS`, sottoquery correlate o nel `FROM`, `CASE`, autojoin, prodotto cartesiano, indici.
+
+Ogni id fisso sta nella consegna, con la tabella che lo definisce, solo nei capitoli `una-tabella` e `aggregazioni`; dai join in poi si filtra con il numero della stagione, con il titolo o con il nome. Nessuna consegna richiede di aver visto la serie: i fatti necessari sono nei dati o nella consegna, e la «Traccia» non è servita.
+
+Commit intermedi: `288bfe6` (una tabella), `a246f6a` (join), `351982a` (aggregazioni), `0e97935` (sottoquery).
+
+Nessuna riga aggiunta a `dati.sql`.
+
 #### Scostamenti dal dettaglio
+
+- Ricetta, passo 2: gli esercizi `ex-066` ed `ex-067` chiedono nella consegna di non usare `ORDER BY` o `JOIN`, per allenare la sottoquery. La verifica controlla solo il risultato e accetta anche le altre soluzioni.
+- `ex-043` filtrava la stagione con un id fisso; corretto prima del commit con un `JOIN` su `stagioni.numero`, come chiede la ricetta dal capitolo dei join.
+- Passata finale di `scrittura-umana.md`: tolti quattro «vi» di luogo (`ex-043`, `ex-051`, `ex-056`, `ex-062`), riscritte la consegna di `ex-053` e due suggerimenti.
 
 #### Verifiche
 
+Superate:
+
+- Script nella cartella temporanea della sessione che esegue ogni query attesa con `sqlite3` e stampa consegna e risultato, capitolo per capitolo: tutti i 72 risultati controllati sulla consegna, almeno una riga ciascuno.
+- `npm run check:themes`: uscita 0; stranger-things 72 esercizi, 0 problemi, 0 avvisi.
+- `npm test` (307 test), `npm run lint`, `npm run build`: uscita 0.
+- `node scripts/classifica-dati.ts --controlla`: uscita 0 (mondo in bozza escluso).
+- Procedura manuale nel browser integrato dell’app con `npm run dev`, dieci esercizi: `ex-002` ed `ex-019` (una tabella), `ex-029` ed `ex-035` (join), `ex-048`, `ex-055` ed `ex-062` (aggregazioni), `ex-065`, `ex-068` ed `ex-072` (sottoquery). Per ognuno una risposta sbagliata è stata respinta con «Non ancora» e una giusta, scritta in modo diverso dalla query attesa, accettata con «Esercizio risolto». Su `ex-026` il primo suggerimento si apre gratis, perché è il primo aiuto del tema, e il secondo mostra il costo di 8 punti.
+
+Non eseguite: nessuna.
+
 #### Limiti e lavoro residuo
 
+- Con tre tabelle in catena i join si ripetono nella forma: personaggi con episodi, episodi con stagioni, la catena intera e il `LEFT JOIN` per gli episodi senza debutti. La varietà viene da date, durate e testi, come previsto nei «Numeri attesi».
+- `ex-041` ed `ex-071` restituiscono gli stessi 13 personaggi con due tecniche diverse (soglia fissa di 70 minuti contro la media, 64,6 minuti); le colonne sono diverse e `check:themes` non li segnala.
+- Le prove nel browser hanno lasciato punti e progressi di prova nel `localStorage` del browser integrato, su `localhost:5173`.
+
 #### Strumento e modello
+
+Claude Code, Opus. Una sola sessione, senza subagent. Consumo reale non misurato.
 
 ## F05 — Stranger Things: veste, icone e uscita dalla bozza
 

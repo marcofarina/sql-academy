@@ -110,7 +110,7 @@ const exercises: Exercise[] = [
       WHERE regia = 'Duffer Brothers'`,
     hints: [
       'Chi ha diretto un episodio è scritto nella colonna regia della tabella episodi.',
-      'Con l’uguale il testo deve coincidere in tutto, maiuscole comprese: un episodio diretto da due registi non viene preso.',
+      'Con l’uguale il testo deve coincidere in tutto, maiuscole comprese: un episodio diretto da due registi resta fuori.',
     ],
     tables: ['episodi'],
   },
@@ -777,7 +777,7 @@ const exercises: Exercise[] = [
     keywords: ['SELECT', 'FROM', 'JOIN', 'LEFT JOIN', 'WHERE', 'ORDER BY'],
     title: 'La prima stagione, episodio per episodio',
     prompt:
-      'Per ogni episodio della stagione numero 1, mostra il numero dell’episodio e il nome dei personaggi che vi debuttano. Gli episodi senza debutti devono comparire lo stesso, con il nome vuoto. Ordina per numero dell’episodio e, a parità, per nome.',
+      'Per ogni episodio della stagione numero 1, mostra il numero dell’episodio e il nome dei personaggi che debuttano in quell’episodio. Gli episodi senza debutti devono comparire lo stesso, con il nome vuoto. Ordina per numero dell’episodio e, a parità, per nome.',
     expectedQuery: `
       SELECT episodi.numero, personaggi.nome
       FROM episodi
@@ -918,7 +918,7 @@ const exercises: Exercise[] = [
     difficulty: 'facile',
     keywords: ['SELECT', 'COUNT', 'FROM', 'GROUP BY'],
     title: 'Stagioni per periodo',
-    prompt: 'Per ogni periodo dell’anno in cui è ambientata almeno una stagione, mostra il periodo e quante stagioni vi sono ambientate.',
+    prompt: 'Per ogni periodo dell’anno in cui è ambientata almeno una stagione, mostra il periodo e quante stagioni sono ambientate in quel periodo.',
     expectedQuery: `
       SELECT periodo, COUNT(*)
       FROM stagioni
@@ -952,7 +952,7 @@ const exercises: Exercise[] = [
     keywords: ['SELECT', 'COUNT', 'DISTINCT', 'FROM'],
     title: 'Quante regie diverse',
     prompt:
-      'Mostra quanti valori diversi compaiono nella colonna della regia degli episodi, contando una volta sola ogni regia che si ripete.',
+      'Mostra quante regie diverse ci sono fra gli episodi: una regia che compare in più episodi conta una volta sola.',
     expectedQuery: `
       SELECT COUNT(DISTINCT regia)
       FROM episodi`,
@@ -1009,7 +1009,7 @@ const exercises: Exercise[] = [
     keywords: ['SELECT', 'COUNT', 'FROM', 'JOIN', 'GROUP BY', 'ORDER BY'],
     title: 'Debutti per stagione',
     prompt:
-      'Per ogni stagione in cui debutta almeno un personaggio, mostra il numero della stagione e quanti personaggi vi debuttano, in ordine di numero della stagione.',
+      'Per ogni stagione in cui debutta almeno un personaggio, mostra il numero della stagione e quanti personaggi debuttano in quella stagione, in ordine di numero della stagione.',
     expectedQuery: `
       SELECT stagioni.numero, COUNT(*)
       FROM personaggi
@@ -1055,7 +1055,7 @@ const exercises: Exercise[] = [
       GROUP BY gruppo`,
     hints: [
       'Prima tieni solo i personaggi con i poteri, poi raggruppali.',
-      'WHERE viene prima di GROUP BY: i gruppi si formano solo con le righe rimaste, quindi i gruppi senza poteri spariscono da soli.',
+      'WHERE viene prima di GROUP BY: i gruppi si formano solo con le righe rimaste, quindi i gruppi senza personaggi con i poteri non compaiono nel risultato.',
     ],
     tables: ['personaggi'],
   },
@@ -1122,7 +1122,7 @@ const exercises: Exercise[] = [
     keywords: ['SELECT', 'COUNT', 'FROM', 'JOIN', 'LEFT JOIN', 'WHERE', 'GROUP BY', 'ORDER BY'],
     title: 'Debutti della terza stagione',
     prompt:
-      'Per ogni episodio della stagione numero 3, mostra il numero dell’episodio e quanti personaggi vi debuttano, con 0 per gli episodi senza debutti, in ordine di numero dell’episodio.',
+      'Per ogni episodio della stagione numero 3, mostra il numero dell’episodio e quanti personaggi debuttano in quell’episodio, con 0 per gli episodi senza debutti, in ordine di numero dell’episodio.',
     expectedQuery: `
       SELECT episodi.numero, COUNT(personaggi.id)
       FROM episodi
