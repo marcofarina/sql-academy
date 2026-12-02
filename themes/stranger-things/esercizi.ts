@@ -1178,6 +1178,160 @@ const exercises: Exercise[] = [
     ],
     tables: ['personaggi', 'episodi'],
   },
+
+  // Sottoquery
+  {
+    id: 'ex-065',
+    chapter: 'sottoquery-viste',
+    difficulty: 'facile',
+    keywords: ['SELECT', 'FROM', 'WHERE', 'AVG'],
+    title: 'Sopra la media',
+    prompt: 'Mostra il titolo e la durata degli episodi che durano più della durata media di tutti gli episodi.',
+    expectedQuery: `
+      SELECT titolo, durata
+      FROM episodi
+      WHERE durata > (SELECT AVG(durata) FROM episodi)`,
+    hints: [
+      'La media non è un numero da scrivere a mano: va calcolata da una seconda query.',
+      'Una sottoquery fra parentesi, (SELECT AVG(durata) FROM episodi), si può usare in WHERE come un numero qualunque.',
+    ],
+    tables: ['episodi'],
+  },
+  {
+    id: 'ex-066',
+    chapter: 'sottoquery-viste',
+    difficulty: 'facile',
+    keywords: ['SELECT', 'FROM', 'WHERE', 'MAX'],
+    title: 'Il record di durata',
+    prompt: 'Mostra il titolo e la data di uscita dell’episodio più lungo della serie, senza usare ORDER BY.',
+    expectedQuery: `
+      SELECT titolo, data_uscita
+      FROM episodi
+      WHERE durata = (SELECT MAX(durata) FROM episodi)`,
+    hints: [
+      'Prima trova la durata più grande, poi l’episodio che ha proprio quella durata.',
+      'La durata più grande si ottiene con (SELECT MAX(durata) FROM episodi), da confrontare con durata in WHERE.',
+    ],
+    tables: ['episodi'],
+  },
+  {
+    id: 'ex-067',
+    chapter: 'sottoquery-viste',
+    difficulty: 'medio',
+    keywords: ['SELECT', 'FROM', 'WHERE', 'IN'],
+    title: 'Dove nascono i poteri',
+    prompt: 'Mostra il titolo degli episodi in cui debutta almeno un personaggio che mostra dei poteri, senza usare JOIN.',
+    expectedQuery: `
+      SELECT titolo
+      FROM episodi
+      WHERE id IN (SELECT episodio_id FROM personaggi WHERE poteri = 1)`,
+    hints: [
+      'Una sottoquery sulla tabella personaggi può restituire l’elenco degli episodi del debutto dei personaggi con i poteri.',
+      'Con id IN (SELECT episodio_id FROM personaggi WHERE …) tieni gli episodi il cui id compare in quell’elenco.',
+    ],
+    tables: ['episodi', 'personaggi'],
+  },
+  {
+    id: 'ex-068',
+    chapter: 'sottoquery-viste',
+    difficulty: 'medio',
+    keywords: ['SELECT', 'FROM', 'WHERE', 'NOT IN'],
+    title: 'Lontano dai Duffer',
+    prompt:
+      'Mostra il nome e il gruppo dei personaggi che non debuttano in un episodio diretto dai soli Duffer Brothers, cioè con regia «Duffer Brothers».',
+    expectedQuery: `
+      SELECT nome, gruppo
+      FROM personaggi
+      WHERE episodio_id NOT IN (SELECT id FROM episodi WHERE regia = 'Duffer Brothers')`,
+    hints: [
+      'Una sottoquery può restituire gli id degli episodi diretti dai soli Duffer Brothers.',
+      'NOT IN tiene le righe il cui valore non compare nell’elenco restituito dalla sottoquery.',
+    ],
+    tables: ['personaggi', 'episodi'],
+  },
+  {
+    id: 'ex-069',
+    chapter: 'sottoquery-viste',
+    difficulty: 'medio',
+    keywords: ['SELECT', 'FROM', 'WHERE', 'AND'],
+    title: 'Arrivati insieme a Max',
+    prompt: 'Mostra il nome dei personaggi che debuttano nello stesso episodio del personaggio di nome Max, esclusa Max.',
+    expectedQuery: `
+      SELECT nome
+      FROM personaggi
+      WHERE episodio_id = (SELECT episodio_id FROM personaggi WHERE nome = 'Max')
+        AND nome <> 'Max'`,
+    hints: [
+      'La sottoquery trova l’episodio del debutto di Max; la query esterna cerca chi ha lo stesso episodio.',
+      'Max stessa soddisfa la condizione: escludila con una seconda condizione sul nome.',
+    ],
+    tables: ['personaggi'],
+  },
+  {
+    id: 'ex-070',
+    chapter: 'sottoquery-viste',
+    difficulty: 'medio',
+    keywords: ['SELECT', 'FROM', 'WHERE'],
+    title: 'Usciti lo stesso giorno',
+    prompt:
+      'Mostra il titolo degli episodi usciti lo stesso giorno dell’episodio «Capitolo nove: Il piano», compreso quello.',
+    expectedQuery: `
+      SELECT titolo
+      FROM episodi
+      WHERE data_uscita = (SELECT data_uscita FROM episodi WHERE titolo = 'Capitolo nove: Il piano')`,
+    hints: [
+      'Prima ti serve la data di uscita di quell’episodio, poi gli episodi con la stessa data.',
+      'La sottoquery (SELECT data_uscita FROM episodi WHERE titolo = …) restituisce una sola data, da confrontare con l’uguale.',
+    ],
+    tables: ['episodi'],
+  },
+  {
+    id: 'ex-071',
+    chapter: 'sottoquery-viste',
+    difficulty: 'difficile',
+    keywords: ['SELECT', 'FROM', 'WHERE', 'IN', 'AVG'],
+    title: 'Debutti in episodi lunghi',
+    prompt:
+      'Mostra il nome dei personaggi che debuttano in un episodio più lungo della durata media di tutti gli episodi.',
+    expectedQuery: `
+      SELECT nome
+      FROM personaggi
+      WHERE episodio_id IN (
+        SELECT id
+        FROM episodi
+        WHERE durata > (SELECT AVG(durata) FROM episodi)
+      )`,
+    hints: [
+      'Servono due sottoquery, una dentro l’altra: la più interna calcola la media, quella intermedia trova gli episodi più lunghi.',
+      'La query esterna tiene i personaggi con episodio_id IN (SELECT id FROM episodi WHERE durata > (…)).',
+    ],
+    tables: ['personaggi', 'episodi'],
+  },
+  {
+    id: 'ex-072',
+    chapter: 'sottoquery-viste',
+    difficulty: 'difficile',
+    keywords: ['SELECT', 'FROM', 'JOIN', 'WHERE', 'AND', 'AVG'],
+    title: 'I più lunghi dell’ultima stagione',
+    prompt:
+      'Mostra il titolo e la durata degli episodi della stagione numero 5 che durano più della media degli episodi della stessa stagione.',
+    expectedQuery: `
+      SELECT episodi.titolo, episodi.durata
+      FROM episodi
+      JOIN stagioni ON episodi.stagione_id = stagioni.id
+      WHERE stagioni.numero = 5
+        AND episodi.durata > (
+          SELECT AVG(episodi.durata)
+          FROM episodi
+          JOIN stagioni ON episodi.stagione_id = stagioni.id
+          WHERE stagioni.numero = 5
+        )`,
+    hints: [
+      'La media da superare non è quella di tutta la serie: anche la sottoquery deve considerare solo la stagione numero 5.',
+      'Sia la query esterna sia la sottoquery uniscono episodi e stagioni e filtrano con stagioni.numero = 5.',
+    ],
+    tables: ['episodi', 'stagioni'],
+  },
 ];
 
 export default exercises;
