@@ -818,7 +818,8 @@ Una riga per icona nuova o con un uso nuovo, compilata dalla fase D che la usa.
 | Icona | Uso nel portale | Fase | Origine | Esito |
 | --- | --- | --- | --- | --- |
 | `walkie-talkie` | Emblema dello schema chiaro di Stranger Things | F05 | nuova RB, commit `a42eaeb` del repo `icone` | approvata |
-| `christmas-light` | Emblema dello schema scuro di Stranger Things | F05 | nuova RB, commit `a42eaeb` | approvata |
+| `christmas-light` | Emblema dello schema scuro di Stranger Things, poi sostituita da `demogorgon` | F05 | nuova RB, commit `a42eaeb` | approvata, non più usata nel portale |
+| `demogorgon` | Emblema dello schema scuro di Stranger Things | F05, dopo la chiusura | nuova RB, commit `fa6bffb` del repo `icone` | approvata alla seconda versione |
 | `d20` | Esercizio risolto in Stranger Things | F05 | nuova RB, commit `a42eaeb` | approvata dopo due revisioni della geometria |
 | `flashlight` | Stati vuoti di Stranger Things | F05 | nuova RB, commit `a42eaeb` | approvata |
 | `bicycle` | Pulsanti che avviano una sessione in Stranger Things | F05 | nuova RB, commit `a42eaeb` | approvata |

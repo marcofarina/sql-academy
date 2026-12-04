@@ -278,6 +278,8 @@ Decisioni di Marco:
 
 Manifest: `icons` con `solved: 'd20'`, `empty: 'flashlight'`, `session: 'bicycle'`, `reset: 'cassette-tape'`; emblema `walkie-talkie` nello schema chiaro e `christmas-light` nello scuro. Le icone sono nel commit `a42eaeb` del repo `icone`, su `dev`, e in copia in `themes/stranger-things/icone/`.
 
+Dopo la chiusura, il 2026-12-05, Marco ha chiesto un demogorgone da una sua reference: la prima versione sembrava una stella di Natale, la seconda (cinque petali separati attorno a due mascelle dentate) è approvata. `demogorgon` (commit `fa6bffb` del repo `icone`) è ora l’emblema dello schema scuro; `christmas-light` resta nella libreria ma esce dal tema, mentre le lucine restano come decorazione nel CSS.
+
 Revisione della ricetta (`ricetta.md`) e dei mondi successivi:
 
 - regole comuni: le wiki di Fandom rispondono HTTP 402, bastano Wikipedia e TVmaze (F02 lo ha scoperto a metà ricerca);

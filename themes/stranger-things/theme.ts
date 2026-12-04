@@ -9,7 +9,7 @@ const manifest: ThemeManifest = {
   icons: { solved: 'd20', empty: 'flashlight', session: 'bicycle', reset: 'cassette-tape' },
   schemes: {
     chiaro: { emblem: 'walkie-talkie' },
-    scuro: { emblem: 'christmas-light' },
+    scuro: { emblem: 'demogorgon' },
   },
 };
 

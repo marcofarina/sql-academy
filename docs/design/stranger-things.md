@@ -173,7 +173,8 @@ Nessuna creata in F03: nelle tavole sono segnaposto tratteggiati. Proposte per F
 | Icona | Disegno | Uso proposto |
 | --- | --- | --- |
 | `walkie-talkie` | ricetrasmittente con antenna, griglia dell’altoparlante e un pulsante | `emblem` dello schema chiaro: pulsante «Chiaro» e intestazione |
-| `christmas-light` | lampadina natalizia con portalampada e un tratto di filo | `emblem` dello schema scuro: pulsante «Scuro» e intestazione |
+| `christmas-light` | lampadina natalizia con portalampada e un tratto di filo | proposta per l’`emblem` dello schema scuro; sostituita da `demogorgon` il 2026-12-05 |
+| `demogorgon` | testa aperta a cinque petali con due mascelle dentate, da una reference di Marco | `emblem` dello schema scuro: pulsante «Scuro» e intestazione (scelta di Marco, 2026-12-05) |
 | `bicycle` | bicicletta da ragazzo con manubrio alto | `session`: pulsanti che avviano una sessione |
 | `cassette-tape` | cassetta con le due bobine e l’etichetta | `reset`: «Azzera i progressi» (si riavvolge il nastro) |
 | `d20` | dado a venti facce | `solved` oppure icona della sezione Sandbox con `icons.sections`, da decidere |
