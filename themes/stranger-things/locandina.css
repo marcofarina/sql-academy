@@ -1,2 +1,69 @@
-/* Locandina provvisoria: aggiungi qui le regole confinate al tema. */
-.poster[data-theme-id="stranger-things"] { }
+/*
+ * Fronte della locandina di Stranger Things sulla pagina iniziale
+ * (docs/design/stranger-things.md, sezione «Locandina»): una pagina di
+ * quaderno con il margine rosso e tre fori, un filo di lucine e un mago
+ * disegnato a pastelli, originale. Lucine e mago sono gli SVG della tavola,
+ * inclusi come data URI; il mago è più piccolo e più in alto che nella tavola
+ * (84 × 130 px invece di 104 × 160), perché sopra i crediti c’è anche il saldo
+ * dei punti e il titolo va su due righe. Il fronte è chiaro in ogni schema del sito. Ogni
+ * selettore comincia con la radice della locandina del tema (vedi src/themes/contract.ts).
+ */
+
+.poster[data-theme-id='stranger-things'] {
+  --poster-band-1: #1d4a94;
+  --poster-band-2: #b5121b;
+  --poster-band-split: 60%;
+  --st-paper: #f7f9fa;
+  --st-line: #c3d2e6;
+  --st-margin: rgba(196, 40, 44, 0.5);
+}
+
+.poster[data-theme-id='stranger-things'] .poster-front {
+  justify-content: flex-start;
+  padding: 20px 18px 18px 38px;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 230 60'%3E%3Cpath d='M-4 10 C 30 30, 60 30, 90 18 S 150 6, 180 22 S 220 30, 236 16' fill='none' stroke='%232C4A36' stroke-width='1.6'/%3E%3Ccircle cx='22' cy='31' r='9' fill='%23D9362B' opacity='.25'/%3E%3Cellipse cx='22' cy='31' rx='4' ry='5.5' fill='%23D9362B'/%3E%3Ccircle cx='62' cy='34' r='9' fill='%232F62B8' opacity='.25'/%3E%3Cellipse cx='62' cy='34' rx='4' ry='5.5' fill='%232F62B8'/%3E%3Ccircle cx='102' cy='24' r='9' fill='%23E8B32E' opacity='.3'/%3E%3Cellipse cx='102' cy='24' rx='4' ry='5.5' fill='%23E8B32E'/%3E%3Ccircle cx='142' cy='18' r='9' fill='%23D9362B' opacity='.25'/%3E%3Cellipse cx='142' cy='18' rx='4' ry='5.5' fill='%23D9362B'/%3E%3Ccircle cx='182' cy='30' r='9' fill='%232F62B8' opacity='.25'/%3E%3Cellipse cx='182' cy='30' rx='4' ry='5.5' fill='%232F62B8'/%3E%3Cellipse cx='216' cy='31' rx='4' ry='5.5' fill='%23CBD3DC'/%3E%3C/svg%3E") 0 0 / 230px 60px no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 104 160'%3E %3Cdefs%3E %3Cfilter id='crayon' x='-10%25' y='-10%25' width='120%25' height='120%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' seed='4' result='n'/%3E%3CfeDisplacementMap in='SourceGraphic' in2='n' scale='2.4'/%3E%3C/filter%3E %3Cpattern id='hatchB' width='5' height='5' patternUnits='userSpaceOnUse' patternTransform='rotate(35)'%3E%3Cline x1='0' y1='0' x2='0' y2='5' stroke='%232F62B8' stroke-width='2.6' opacity='.8'/%3E%3C/pattern%3E %3Cpattern id='hatchR' width='5' height='5' patternUnits='userSpaceOnUse' patternTransform='rotate(-30)'%3E%3Cline x1='0' y1='0' x2='0' y2='5' stroke='%23C8312B' stroke-width='2.4' opacity='.8'/%3E%3C/pattern%3E %3Cpattern id='hatchY' width='4' height='4' patternUnits='userSpaceOnUse' patternTransform='rotate(10)'%3E%3Cline x1='0' y1='0' x2='0' y2='4' stroke='%23F0BE32' stroke-width='2.2'/%3E%3C/pattern%3E %3C/defs%3E %3Cg filter='url(%23crayon)' stroke-linecap='round' stroke-linejoin='round'%3E %3Cpath d='M8 150 C 30 144, 60 152, 98 146' fill='none' stroke='%233E8A4A' stroke-width='3'/%3E %3Cpath d='M86 40 L 84 150' fill='none' stroke='%237A4B2A' stroke-width='4'/%3E %3Ccircle cx='86' cy='32' r='9' fill='url(%23hatchY)' stroke='%23E8A02E' stroke-width='2'/%3E %3Cpath d='M86 16 L 86 10 M 100 32 L 97 32 M 75 32 L 72 32 M 96 21 L 99 18 M 76 21 L 73 18' stroke='%23E8A02E' stroke-width='2'/%3E %3Cpath d='M34 72 L 70 72 L 84 142 L 18 142 Z' fill='url(%23hatchB)' stroke='%231F3F8A' stroke-width='2.6'/%3E %3Cpath d='M28 104 C 44 110, 60 108, 76 102' fill='none' stroke='%23C8312B' stroke-width='4'/%3E %3Cpath d='M66 82 C 74 76, 80 66, 84 60' fill='none' stroke='%231F3F8A' stroke-width='3.4'/%3E %3Cpath d='M38 82 C 30 92, 24 100, 22 110' fill='none' stroke='%231F3F8A' stroke-width='3.4'/%3E %3Ccircle cx='52' cy='60' r='11' fill='%23F6D7B4' stroke='%23B07A50' stroke-width='2'/%3E %3Ccircle cx='48' cy='58' r='1.5' fill='%231B2236'/%3E%3Ccircle cx='56' cy='58' r='1.5' fill='%231B2236'/%3E %3Cpath d='M47 64 C 50 67, 54 67, 57 64' fill='none' stroke='%23B5121B' stroke-width='1.6'/%3E %3Cpath d='M26 52 L 80 50 L 58 6 Z' fill='url(%23hatchB)' stroke='%231F3F8A' stroke-width='2.6'/%3E %3Cpath d='M22 52 C 40 56, 66 55, 84 50' fill='none' stroke='%231F3F8A' stroke-width='3.6'/%3E %3Cpath d='M50 30 l2 4 l4 0 l-3 3 l1 4 l-4 -2 l-4 2 l1 -4 l-3 -3 l4 0 Z M 62 40 l1.5 3 l3 0 l-2.4 2 l1 3 l-3 -1.6 l-3 1.6 l1 -3 l-2.4 -2 l3 0 Z' fill='%23F0BE32' stroke='%23E8A02E' stroke-width='1'/%3E %3C/g%3E %3C/svg%3E") 138px 40px / 84px 130px no-repeat,
+    radial-gradient(circle 4px at 14px 105px, var(--home-wall) 0 3.5px, transparent 4px),
+    radial-gradient(circle 4px at 14px 175px, var(--home-wall) 0 3.5px, transparent 4px),
+    radial-gradient(circle 4px at 14px 245px, var(--home-wall) 0 3.5px, transparent 4px),
+    linear-gradient(to right, transparent 27px, var(--st-margin) 27px 29px, transparent 29px),
+    repeating-linear-gradient(to bottom, transparent 0 21px, var(--st-line) 21px 22px),
+    var(--st-paper);
+  color: #1b2236;
+}
+
+.poster[data-theme-id='stranger-things'] .poster-motto {
+  max-width: 118px;
+  margin-top: 42px;
+  color: #1d4a94;
+  font-size: 12px;
+  font-style: italic;
+  line-height: 1.35;
+}
+
+.poster[data-theme-id='stranger-things'] .poster-level {
+  background: #1b2236;
+  color: #f7f9fa;
+  font-weight: 700;
+}
+
+.poster[data-theme-id='stranger-things'] .poster-front-title {
+  margin: auto 0 10px;
+  color: #b5121b;
+  font-family: 'Permanent Marker', cursive;
+  font-size: 40px;
+  font-weight: 400;
+  line-height: 0.95;
+  transform: rotate(-4deg);
+  transform-origin: left;
+}
+
+.poster[data-theme-id='stranger-things'] .poster-credits {
+  color: #48526a;
+  font-family: 'Atkinson Hyperlegible Next', sans-serif;
+  font-size: 10.5px;
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1.35;
+}

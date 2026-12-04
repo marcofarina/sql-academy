@@ -1,2 +1,626 @@
-/* Veste provvisoria: aggiungi qui le regole confinate al tema. */
-.theme[data-theme-id="stranger-things"] { }
+/*
+ * Veste Stranger Things (docs/design/stranger-things.md, approvata in F03 di
+ * mondi-v1): schema chiaro «il club di audiovisivi» e schema scuro «il
+ * Sottosopra». Ogni selettore comincia con la radice del guscio del tema (vedi
+ * src/themes/contract.ts).
+ *
+ * Caratteri del tema, file originali di github.com/google/fonts con la loro
+ * licenza in fonts/: VT323 (SIL OFL 1.1) e Permanent Marker (Apache 2.0).
+ * Radici e filo di lucine sono i disegni SVG delle tavole, inclusi come data URI.
+ */
+
+@font-face {
+  font-family: 'VT323';
+  src: url('./fonts/VT323-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Permanent Marker';
+  src: url('./fonts/PermanentMarker-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-display: swap;
+}
+
+/* ---------------------------------------------------------------- comuni */
+
+.theme[data-theme-id='stranger-things'] {
+  --font-body: 'Atkinson Hyperlegible Next', system-ui, sans-serif;
+  --font-mono: 'Atkinson Hyperlegible Mono', ui-monospace, monospace;
+  --focus-color: var(--color-accent-ink);
+}
+
+.theme[data-theme-id='stranger-things'] .page {
+  position: relative;
+}
+
+.theme[data-theme-id='stranger-things'] main {
+  isolation: isolate;
+}
+
+/* ----------------------------------------- chiaro: il club di audiovisivi */
+
+.theme[data-theme-id='stranger-things'][data-scheme='chiaro'] {
+  --color-bg: #d8dadb;
+  --color-surface: #f4f4f1;
+  --color-surface-2: #e4e5e3;
+  --color-border: #9a9fa5;
+  --color-rule: #d0d3d5;
+  --color-text: #141a2a;
+  --color-muted: #474e5c;
+  --color-accent: #b5121b;
+  --color-accent-hover: #8f0e15;
+  --color-accent-text: #ffffff;
+  --color-accent-ink: #1d4a94;
+  --color-link: #1d4a94;
+  --color-link-hover: #102c5c;
+  --color-control-border: #687180;
+  --color-null: #6a3d9e;
+  --color-error: #8e1f18;
+  --color-error-bg: #f6e2de;
+  --color-error-border: #c98a82;
+  --color-warning: #6e4300;
+  --color-warning-bg: #f7ebcf;
+  --color-warning-border: #c9a04a;
+  --color-success: #1d5e37;
+  --color-success-bg: #e0efe5;
+  --color-success-border: #8dbb9c;
+  --editor-bg: #0f1626;
+  --editor-text: #eef2f8;
+  --editor-rule: #26314a;
+  --editor-selection: rgba(142, 197, 255, 0.28);
+  --code-gutter: #8d98ae;
+  --code-keyword: #ff7a70;
+  --code-number: #8ec5ff;
+  --code-punct: #c3cadb;
+  --code-string: #b5e3a0;
+  --code-comment: #a3adbd;
+  --font-display: 'VT323', monospace;
+  --display-weight: 400;
+  --display-tracking: 0;
+  --h1-size: 72px;
+  --theme-name-size: 34px;
+  --radius: 3px;
+  --sections-rule: var(--color-border);
+  --st-red: #b5121b;
+  --st-blue: #1d4a94;
+  --st-deck: #c6c9cc;
+  --st-key-edge: #8e949b;
+
+  color-scheme: light;
+  /* Plastica rigata degli apparecchi */
+  background:
+    repeating-linear-gradient(180deg, rgba(255, 255, 255, 0.18) 0 1px, transparent 1px 4px),
+    var(--color-bg);
+}
+
+/* Intestazione di plastica chiara, con il profilo rosso e blu sotto */
+.theme[data-theme-id='stranger-things'][data-scheme='chiaro'] .site-bar {
+  border-bottom: 14px solid transparent;
+  /* Il gradiente parte dal basso: la fetta del bordo è l’ultima striscia di 14 px */
+  border-image: linear-gradient(0deg, var(--st-blue) 0 6px, #ecedec 6px 8px, var(--st-red) 8px 14px, transparent 14px) 0 0 14 0 / 0 0 14px 0;
+  background: linear-gradient(180deg, #e6e7e6, #d2d5d7);
+}
+
+.theme[data-theme-id='stranger-things'][data-scheme='chiaro'] .theme-name {
+  line-height: 1;
+}
+
+/* Dopo il nome: il LED di accensione e la griglia dell’altoparlante */
+.theme[data-theme-id='stranger-things'][data-scheme='chiaro'] .theme-name::after {
+  content: '';
+  flex: none;
+  width: 122px;
+  height: 30px;
+  margin-inline-start: 4px;
+  border-radius: 4px;
+  background:
+    radial-gradient(circle at 6px 15px, var(--st-red) 0 4px, #8c9197 4px 6px, rgba(181, 18, 27, 0.35) 6px 8px, transparent 9px) 0 0 / 20px 30px no-repeat,
+    radial-gradient(circle, #5d646d 0 1.6px, transparent 2.2px) 26px 0 / 8px 8px,
+    linear-gradient(180deg, rgba(0, 0, 0, 0.12), transparent 4px) 26px 0 / 96px 30px no-repeat,
+    linear-gradient(#cdd0d2, #cdd0d2) 26px 0 / 96px 30px no-repeat;
+  background-repeat: no-repeat, repeat-x, no-repeat, no-repeat;
+  background-clip: border-box;
+  /* I puntini della griglia restano nel suo riquadro */
+  mask: linear-gradient(#000, #000) 0 0 / 20px 30px no-repeat, linear-gradient(#000, #000) 26px 0 / 96px 30px no-repeat;
+}
+
+/* Il piano dei tasti delle sezioni, largo quanto la pagina */
+.theme[data-theme-id='stranger-things'][data-scheme='chiaro'] .sections {
+  padding: 10px 1rem 12px;
+  background: var(--st-deck);
+  box-shadow:
+    0 0 0 100vmax var(--st-deck),
+    inset 0 3px 5px rgba(0, 0, 0, 0.18);
+  clip-path: inset(0 -100vmax);
+  border-bottom: 0;
+}
+
+.theme[data-theme-id='stranger-things'][data-scheme='chiaro'] .sections ul {
+  gap: 8px;
+}
+
+/* Ogni sezione è il tasto di un registratore */
+.theme[data-theme-id='stranger-things'][data-scheme='chiaro'] .sections a {
+  padding: 4px 16px 0;
+  border: 1px solid var(--st-key-edge);
+  border-bottom-width: 5px;
+  border-radius: 3px 3px 6px 6px;
+  background: linear-gradient(180deg, #fafaf8, #e2e3e1);
+}
+
+.theme[data-theme-id='stranger-things'][data-scheme='chiaro'] .sections a[aria-current='page'] {
+  transform: translateY(4px);
+  border-bottom-width: 1px;
+  background: linear-gradient(180deg, #e2e3e1, #efefed);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+/* Il LED del tasto premuto: il guscio lo sposta da un tasto all’altro */
+.theme[data-theme-id='stranger-things'][data-scheme='chiaro'] .sections-indicator::after {
+  content: '';
+  position: absolute;
+  top: 9px;
+  left: 50%;
+  right: auto;
+  bottom: auto;
+  width: 7px;
+  height: 7px;
+  margin-left: -3.5px;
+  border-radius: 50%;
+  background: #ff3b30;
+  box-shadow: 0 0 6px 2px rgba(255, 59, 48, 0.65);
+}
+
+/* Titolo della sezione con il cursore a blocco */
+.theme[data-theme-id='stranger-things'][data-scheme='chiaro'] h1 {
+  line-height: 1;
+}
+
+.theme[data-theme-id='stranger-things'][data-scheme='chiaro'] h1::after {
+  content: '';
+  flex: none;
+  width: 24px;
+  height: 46px;
+  margin-left: -8px;
+  background: var(--st-red);
+}
+
+/* L’editor sta dentro la cornice di un monitor */
+.theme[data-theme-id='stranger-things'][data-scheme='chiaro'] .sql-editor {
+  padding: 12px;
+  border: 0;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #cbced1, #b4b8bc);
+  box-shadow:
+    inset 0 1px 0 #eef0f1,
+    0 2px 0 var(--st-key-edge);
+}
+
+.theme[data-theme-id='stranger-things'][data-scheme='chiaro'] .sql-editor .cm-editor {
+  border-radius: 10px;
+  background: var(--editor-bg);
+  box-shadow: inset 0 0 28px rgba(90, 150, 255, 0.16);
+}
+
+/* «Esegui» è il tasto di registrazione, i secondari sono tasti in rilievo */
+.theme[data-theme-id='stranger-things'][data-scheme='chiaro'] button.primary,
+.theme[data-theme-id='stranger-things'][data-scheme='chiaro'] a.button.primary {
+  box-shadow: 0 4px 0 #6e0a10;
+}
+
+.theme[data-theme-id='stranger-things'][data-scheme='chiaro'] .toolbar button:not(.primary),
+.theme[data-theme-id='stranger-things'][data-scheme='chiaro'] .toolbar a.button:not(.primary) {
+  background: var(--color-surface);
+  box-shadow: 0 3px 0 var(--st-key-edge);
+}
+
+/* Il risultato ha l’etichetta di una cassetta, scritta a pennarello */
+.theme[data-theme-id='stranger-things'][data-scheme='chiaro'] .result figcaption {
+  padding-top: 15px;
+  background: linear-gradient(180deg, var(--st-red) 0 4px, var(--color-surface) 4px 7px, var(--st-blue) 7px 11px, transparent 11px) 0 0 / 100% 11px no-repeat;
+  color: #1b2650;
+  font-family: 'Permanent Marker', cursive;
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 1.2;
+}
+
+/* «Tabelle» è un nastro da etichettatrice */
+.theme[data-theme-id='stranger-things'][data-scheme='chiaro'] .schema-panel h2 {
+  display: inline-block;
+  padding: 3px 12px 2px;
+  border-radius: 2px;
+  background: var(--st-blue);
+  box-shadow:
+    inset 0 -1px 0 rgba(0, 0, 0, 0.3),
+    0 1px 1px rgba(0, 0, 0, 0.2);
+  color: #ffffff;
+  font-family: var(--font-body);
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  line-height: 1.3;
+  text-transform: uppercase;
+  transform: rotate(-1.5deg);
+}
+
+/* Errore: un LED rosso in alto a destra */
+.theme[data-theme-id='stranger-things'][data-scheme='chiaro'] .notice-error {
+  position: relative;
+}
+
+.theme[data-theme-id='stranger-things'][data-scheme='chiaro'] .notice-error::after {
+  content: '';
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ff3b30;
+  box-shadow: 0 0 0 2px var(--color-error-border);
+}
+
+/* Query interrotta: una fascia a strisce rosse e blu sul bordo superiore */
+.theme[data-theme-id='stranger-things'][data-scheme='chiaro'] .notice-warning {
+  position: relative;
+  padding-top: 24px;
+}
+
+.theme[data-theme-id='stranger-things'][data-scheme='chiaro'] .notice-warning::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 10px;
+  border-radius: var(--radius) var(--radius) 0 0;
+  background: repeating-linear-gradient(135deg, #b5121b 0 10px, #f7ebcf 10px 14px, #1d4a94 14px 24px, #f7ebcf 24px 28px);
+}
+
+/* ------------------------------------------------- scuro: il Sottosopra */
+
+.theme[data-theme-id='stranger-things'][data-scheme='scuro'] {
+  --color-bg: #0e1626;
+  --color-surface: #152033;
+  --color-surface-2: #1c2a40;
+  --color-border: #30405a;
+  --color-rule: #1f2c41;
+  --color-text: #e3e8ef;
+  --color-muted: #a3b0c2;
+  --color-accent: #e5484d;
+  --color-accent-hover: #f06a6e;
+  --color-accent-text: #0e1626;
+  --color-accent-ink: #ff6b66;
+  --color-link: #8fc0f2;
+  --color-link-hover: #cfe3f8;
+  --color-control-border: #687a93;
+  --color-null: #d3a6ff;
+  --color-error: #ffa8a4;
+  --color-error-bg: #2a1520;
+  --color-error-border: #7e2a35;
+  --color-warning: #ffd27a;
+  --color-warning-bg: #262010;
+  --color-warning-border: #7e6420;
+  --color-success: #a8e0be;
+  --color-success-bg: #12251b;
+  --color-success-border: #2e6b49;
+  --editor-bg: #080d18;
+  --editor-text: #e3e8ef;
+  --editor-rule: #1a2436;
+  --editor-selection: rgba(143, 192, 242, 0.26);
+  --code-gutter: #7f8da3;
+  --code-keyword: #ff8079;
+  --code-number: #8fc0f2;
+  --code-punct: #a9b5c6;
+  --code-string: #a8ddb5;
+  --code-comment: #8a96a4;
+  --font-display: 'Permanent Marker', cursive;
+  --display-weight: 400;
+  --display-tracking: 0;
+  --h1-size: 54px;
+  --theme-name-size: 25px;
+  --radius: 4px;
+  --sections-rule: var(--color-rule);
+  --st-bulb-off: #34425a;
+  --st-bulb-on: #ff4a42;
+  --st-wire: #56657a;
+
+  color-scheme: dark;
+  /* Bagliore rosso lontano in alto, blu in basso a sinistra */
+  background:
+    radial-gradient(ellipse 1000px 460px at 78% -140px, rgba(214, 40, 44, 0.26), transparent 70%),
+    radial-gradient(ellipse 900px 500px at 0% 110%, rgba(40, 110, 170, 0.22), transparent 70%),
+    var(--color-bg);
+}
+
+/*
+ * Spore che scendono su tutta la pagina, dietro il contenuto. Un solo
+ * pseudo-elemento: i tre strati scorrono di 3, 4 e 2 riquadri in 72 s, cioè
+ * circa 10, 13 e 3 px al secondo, e tutto ondeggia di ±14 px in 9 s.
+ */
+.theme[data-theme-id='stranger-things'][data-scheme='scuro']::before {
+  content: '';
+  position: fixed;
+  inset: 0 -14px;
+  z-index: 0;
+  background:
+    radial-gradient(circle at 20% 30%, rgba(214, 224, 238, 0.55) 0 1.4px, transparent 2.4px),
+    radial-gradient(circle at 70% 80%, rgba(214, 224, 238, 0.4) 0 1.1px, transparent 2px),
+    radial-gradient(circle at 40% 60%, rgba(214, 224, 238, 0.35) 0 2.2px, transparent 3.6px),
+    radial-gradient(circle at 80% 20%, rgba(255, 190, 180, 0.28) 0 1px, transparent 1.8px);
+  background-size: 180px 240px, 180px 240px, 260px 240px, 130px 120px;
+  pointer-events: none;
+  animation:
+    st-spores 72s linear infinite,
+    st-sway 9s ease-in-out infinite alternate;
+}
+
+@keyframes st-spores {
+  from {
+    background-position: 0 0, 0 0, 0 0, 0 0;
+  }
+
+  to {
+    background-position: 0 720px, 0 720px, 0 960px, 0 240px;
+  }
+}
+
+@keyframes st-sway {
+  from {
+    transform: translateX(-14px);
+  }
+
+  to {
+    transform: translateX(14px);
+  }
+}
+
+.theme[data-theme-id='stranger-things'][data-scheme='scuro'] > * {
+  position: relative;
+}
+
+/* Radici scure dietro il titolo, in alto a destra */
+.theme[data-theme-id='stranger-things'][data-scheme='scuro'] .page::before {
+  content: '';
+  position: absolute;
+  top: 8px;
+  right: 120px;
+  z-index: -1;
+  width: 440px;
+  height: 310px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 420 300'%3E%3Cg fill='none' stroke='%2322314A' stroke-linecap='round'%3E%3Cpath d='M420 20 C 360 40, 330 30, 290 60 S 220 120, 160 118 S 70 150, 20 210' stroke-width='5'/%3E%3Cpath d='M290 60 C 300 100, 280 140, 300 190 S 290 260, 310 300' stroke-width='3.5'/%3E%3Cpath d='M160 118 C 150 150, 120 170, 118 210' stroke-width='2.5'/%3E%3Cpath d='M220 112 C 240 80, 230 50, 250 20' stroke-width='2'/%3E%3Cpath d='M360 36 C 380 70, 410 90, 420 130' stroke-width='2.5'/%3E%3Cpath d='M300 190 C 330 200, 350 230, 380 240' stroke-width='1.8'/%3E%3Cpath d='M70 160 C 60 130, 40 120, 30 100' stroke-width='1.6'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat;
+  pointer-events: none;
+}
+
+.theme[data-theme-id='stranger-things'][data-scheme='scuro'] .site-bar {
+  background: linear-gradient(180deg, #0a1120, rgba(14, 22, 38, 0.55));
+}
+
+/* Nome del tema, titolo e «Tabelle» come scritti a mano */
+.theme[data-theme-id='stranger-things'][data-scheme='scuro'] .theme-name {
+  line-height: 1.1;
+  transform: rotate(-1.5deg);
+  transform-origin: left;
+}
+
+.theme[data-theme-id='stranger-things'][data-scheme='scuro'] h1 {
+  line-height: 1.1;
+  text-shadow: 0 0 18px rgba(255, 74, 66, 0.28);
+  transform: rotate(-1.5deg);
+  transform-origin: left;
+}
+
+.theme[data-theme-id='stranger-things'][data-scheme='scuro'] .schema-panel h2 {
+  font-size: 26px;
+  transform: rotate(-1deg);
+  transform-origin: left;
+}
+
+.theme[data-theme-id='stranger-things'][data-scheme='scuro'] .result figcaption {
+  font-family: 'Permanent Marker', cursive;
+  font-size: 19px;
+  font-weight: 400;
+}
+
+/* Filo di lucine sopra le sezioni, largo quanto la pagina */
+.theme[data-theme-id='stranger-things'][data-scheme='scuro'] .sections {
+  position: relative;
+  padding-top: 20px;
+}
+
+.theme[data-theme-id='stranger-things'][data-scheme='scuro'] .sections::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 100vw;
+  height: 22px;
+  margin-left: -50vw;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 22' preserveAspectRatio='none'%3E%3Cpath d='M0 9 C 40 15, 80 15, 120 10 S 200 4, 240 9' fill='none' stroke='%2356657A' stroke-width='2'/%3E%3C/svg%3E") 0 0 / 240px 22px repeat-x;
+  pointer-events: none;
+}
+
+.theme[data-theme-id='stranger-things'][data-scheme='scuro'] .sections a {
+  min-height: 46px;
+  padding-top: 6px;
+}
+
+/* Una lampadina spenta sopra ogni voce, appesa al suo portalampada */
+.theme[data-theme-id='stranger-things'][data-scheme='scuro'] .sections a::before {
+  content: '';
+  position: absolute;
+  top: -6px;
+  left: 50%;
+  width: 11px;
+  height: 15px;
+  margin-left: -5.5px;
+  border-radius: 50% 50% 46% 46% / 58% 58% 42% 42%;
+  background: var(--st-bulb-off);
+}
+
+.theme[data-theme-id='stranger-things'][data-scheme='scuro'] .sections a::after {
+  content: '';
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  width: 7px;
+  height: 5px;
+  margin-left: -3.5px;
+  border-radius: 1px;
+  background: var(--st-wire);
+}
+
+/* La lampadina accesa sopra la voce attiva: ogni tanto tremola */
+.theme[data-theme-id='stranger-things'][data-scheme='scuro'] .sections-indicator::after {
+  content: '';
+  position: absolute;
+  top: -6px;
+  left: 50%;
+  right: auto;
+  bottom: auto;
+  z-index: 1;
+  width: 11px;
+  height: 15px;
+  margin-left: -5.5px;
+  border-radius: 50% 50% 46% 46% / 58% 58% 42% 42%;
+  background: #ffd8d4;
+  box-shadow:
+    0 0 0 2px var(--st-bulb-on),
+    0 0 10px 4px rgba(255, 74, 66, 0.75),
+    0 0 34px 10px rgba(255, 74, 66, 0.3);
+  animation: st-flicker 11s infinite;
+}
+
+@keyframes st-flicker {
+  0%,
+  86%,
+  100% {
+    opacity: 1;
+  }
+
+  87% {
+    opacity: 0.25;
+  }
+
+  88% {
+    opacity: 1;
+  }
+
+  89.5% {
+    opacity: 0.4;
+  }
+
+  90.5% {
+    opacity: 0.9;
+  }
+
+  91.5% {
+    opacity: 0.15;
+  }
+
+  93% {
+    opacity: 1;
+  }
+}
+
+.theme[data-theme-id='stranger-things'][data-scheme='scuro'] .sql-editor {
+  border-color: #26344b;
+}
+
+/* Pulsante primario con alone rosso, secondari trasparenti */
+.theme[data-theme-id='stranger-things'][data-scheme='scuro'] button.primary,
+.theme[data-theme-id='stranger-things'][data-scheme='scuro'] a.button.primary {
+  box-shadow: 0 0 22px -6px rgba(255, 74, 66, 0.85);
+}
+
+/* Errore e query interrotta: una linea luminosa sul bordo superiore */
+.theme[data-theme-id='stranger-things'][data-scheme='scuro'] .notice-error,
+.theme[data-theme-id='stranger-things'][data-scheme='scuro'] .notice-warning {
+  position: relative;
+}
+
+.theme[data-theme-id='stranger-things'][data-scheme='scuro'] .notice-error {
+  box-shadow: 0 0 24px -8px rgba(255, 74, 66, 0.55);
+}
+
+.theme[data-theme-id='stranger-things'][data-scheme='scuro'] .notice-error::before,
+.theme[data-theme-id='stranger-things'][data-scheme='scuro'] .notice-warning::before {
+  content: '';
+  position: absolute;
+  top: -1px;
+  left: 0;
+  right: 0;
+  height: 1.5px;
+  background: #ffd8d4;
+  box-shadow:
+    0 0 4px 1px #ff4a42,
+    0 0 10px 2px rgba(255, 74, 66, 0.45);
+}
+
+.theme[data-theme-id='stranger-things'][data-scheme='scuro'] .notice-warning::before {
+  background: #ffe9b0;
+  box-shadow:
+    0 0 4px 1px #ffd27a,
+    0 0 10px 2px rgba(255, 210, 122, 0.4);
+}
+
+/* Movimento ridotto: spore ferme, lampadina accesa senza tremolio */
+@media (prefers-reduced-motion: reduce) {
+  .theme[data-theme-id='stranger-things'][data-scheme='scuro']::before,
+  .theme[data-theme-id='stranger-things'][data-scheme='scuro'] .sections-indicator::after {
+    animation: none;
+  }
+}
+
+/* ---------------------------------------------------------------- 375 px */
+
+@media (max-width: 56rem) {
+  .theme[data-theme-id='stranger-things'][data-scheme='chiaro'] .theme-name::after {
+    display: none;
+  }
+}
+
+@media (max-width: 40rem) {
+  .theme[data-theme-id='stranger-things'][data-scheme='chiaro'] {
+    --h1-size: 63px; /* il guscio lo riduce al 70 %: 44 px; a 54 px «Addestramento» non sta in 343 px */
+    --theme-name-size: 41px; /* e il nome al 78 %: 32 px */
+  }
+
+  .theme[data-theme-id='stranger-things'][data-scheme='scuro'] {
+    --h1-size: 54px; /* il guscio lo riduce al 70 %: 38 px; a 42 px «Addestramento» non sta in 343 px */
+    --theme-name-size: 31px; /* e il nome al 78 %: 24 px */
+  }
+
+  .theme[data-theme-id='stranger-things'][data-scheme='chiaro'] h1::after {
+    width: 18px;
+    height: 34px;
+  }
+
+  .theme[data-theme-id='stranger-things'][data-scheme='chiaro'] .sections {
+    padding: 10px 16px 12px;
+  }
+
+  /* Le sezioni scorrono: lo spazio sopra e sotto tiene dentro il tasto premuto e la lampadina */
+  .theme[data-theme-id='stranger-things'][data-scheme='chiaro'] .sections ul {
+    padding-bottom: 4px;
+  }
+
+  .theme[data-theme-id='stranger-things'][data-scheme='scuro'] .sections {
+    padding-top: 10px;
+  }
+
+  .theme[data-theme-id='stranger-things'][data-scheme='scuro'] .sections ul {
+    padding-top: 12px;
+  }
+
+  .theme[data-theme-id='stranger-things'][data-scheme='scuro'] .page::before {
+    display: none;
+  }
+
+  .theme[data-theme-id='stranger-things'][data-scheme='chiaro'] .sql-editor {
+    padding: 9px;
+  }
+}
