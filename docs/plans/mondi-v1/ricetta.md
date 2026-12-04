@@ -23,7 +23,7 @@ La ricetta è scritta prima di costruire il primo mondo. F05, l’ultima fase di
 - Studenti minorenni: niente contenuti espliciti né violenza descritta nei dettagli, nei dati come nella traccia e negli esercizi.
 - Dopo la pubblicazione di un mondo l’`id` del tema e gli `id` degli esercizi non cambiano e non si tolgono: compaiono negli URL, nei progressi degli studenti, nello zaino e nella classifica.
 - Ogni dato del mondo ha una fonte annotata nel file del mondo, sezione «Fonti». Un valore stimato si dichiara come tale anche nella traccia, come per le forze schierate del Signore degli Anelli.
-- Le ricerche sul web vanno a subagent del livello più economico (Claude: Haiku; Codex: Luna, se lo strumento li offre), con la richiesta di riportare valore e URL di ogni dato. Il giudizio su che cosa tenere resta al modello principale.
+- Le ricerche sul web vanno a subagent del livello più economico (Claude: Haiku; Codex: Luna, se lo strumento li offre), con la richiesta di riportare valore e URL di ogni dato. Il giudizio su che cosa tenere resta al modello principale. Le wiki di Fandom rispondono HTTP 402 ai client automatici: per le serie bastano Wikipedia e TVmaze (Stranger Things, F02).
 
 ## Tipo A — Dominio, database e traccia
 
@@ -164,10 +164,11 @@ Fuori: codice e icone nuove (D). Se una scelta chiede un punto di personalizzazi
 
 1. Fai uno screenshot della pagina iniziale e di un tema esistente: il mondo nuovo deve distinguersi da tutti quelli già costruiti, anche sulla locandina.
 2. Chiedi a Marco se il mondo avrà uno o due schemi. Poi proponi due direzioni diverse nell’Artifact; attendi la scelta e rifinisci quella scelta.
-3. Nelle tavole usa solo icone RB già nel progetto; le icone tematiche restano segnaposto descritti a parole, con un nome proposto in inglese come quelli della libreria.
-4. Caratteri solo con licenza libera verificata alla fonte (SIL OFL o equivalente): annota nome, licenza, URL del file di licenza. Nessun carattere ufficiale dell’opera né imitazioni dichiarate.
-5. Aggiungi la palette a `docs/design/contrasto.mjs` e misura i contrasti (4,5:1 per il testo, 3:1 per icone e bordi).
-6. Scrivi `docs/design/<id>.md` con la struttura di `docs/design/lotr.md`: link all’Artifact e nomi delle tavole approvate, valori delle variabili, caratteri, decorazioni, indicatore della sezione, locandina, icone tematiche da creare, contrasti misurati.
+3. Disegna il guscio come è oggi, non come nelle tavole dei temi più vecchi: la barra comune ha marchio, saldo, «Guida», «Zaino», «Classifica» e selettore dello schema (non «Tutti i temi»), e il fronte della locandina ha la riga del saldo sotto il titolo, che occupa spazio. A 375 px controlla nelle tavole il titolo della sezione più lunga («Addestramento», «Modello logico») e il nome del tema: con caratteri larghi non stanno nella riga (Stranger Things, F05). I pulsanti secondari del guscio non hanno una classe propria: sono `button:not(.primary)`.
+4. Nelle tavole usa solo icone RB già nel progetto; le icone tematiche restano segnaposto descritti a parole, con un nome proposto in inglese come quelli della libreria.
+5. Caratteri solo con licenza libera verificata alla fonte (SIL OFL o equivalente): annota nome, licenza, URL del file di licenza. Nessun carattere ufficiale dell’opera né imitazioni dichiarate.
+6. Aggiungi la palette a `docs/design/contrasto.mjs` e misura i contrasti (4,5:1 per il testo, 3:1 per icone e bordi).
+7. Scrivi `docs/design/<id>.md` con la struttura di `docs/design/lotr.md`: link all’Artifact e nomi delle tavole approvate, valori delle variabili, caratteri, decorazioni, indicatore della sezione, locandina, icone tematiche da creare, contrasti misurati.
 
 ### Criteri di accettazione
 
@@ -207,6 +208,14 @@ Fuori: schema, dati, esercizi; codice comune; pubblicazione e ripubblicazione de
 3. Completa il manifest: `icons`, `schemes`, emblema, icone di sessione e di azzeramento, icone delle sezioni previste dalla specifica.
 4. Togli `draft` dal manifest ed esegui `npm run classifica:dati`.
 5. Aggiorna il registro delle icone nell’indice del piano e, se un passo della guida «Aggiungere un tema» del `README.md` era sbagliato o mancava, correggilo.
+
+Accorgimenti imparati con Stranger Things (F05):
+
+- Gli SVG delle tavole si leggono dall’Artifact con `read_file` e si riusano nei data URI. Nei data URI ogni `#` va scritto `%23`, altrimenti il browser tronca l’immagine senza errori.
+- Il foglio delle icone da approvare mostra ciascuna a 128, 24 e 16 px con l’uso previsto nel sito. I solidi geometrici (un dado, un cristallo) si calcolano dalla proiezione vera, non a occhio. Gli script di appoggio per i contorni sono in `~/Developer/github/icone/tmp/st/` (ignorata da git).
+- Con `npm run preview` il service worker serve il build precedente: dopo ogni build cancella la registrazione e le cache, oppure premi «Ricarica» nell’avviso.
+- Il riquadro del browser dell’app risponde «Annulla» a `confirm()`: per provare «Azzera i progressi» sostituisci `window.confirm` dalla console della pagina di prova.
+- `npm run test:e2e` prova solo Star Wars e Il Signore degli Anelli: passa anche se il mondo nuovo è rotto. Le sei sezioni si provano a mano.
 
 ### Criteri di accettazione
 

@@ -8,7 +8,7 @@ Costruzione degli otto mondi nuovi di SQL Academy scelti in F08 del piano `porta
 | F02 | Stranger Things: dominio, database e traccia | F01 | Opus | Sol | `medium` | medio | completata | 2026-12-02 05:15 | [P-F02](#p-f02) | [F02](mondo-stranger-things.md) |
 | F03 | Stranger Things: studio della veste | F02 | Opus | — | `medium` | medio | completata | 2026-12-02 10:56 | [P-F03](#p-f03) | [F03](mondo-stranger-things.md) |
 | F04 | Stranger Things: esercizi | F02 | Opus | Sol | `medium` | alto | completata | 2026-12-02 18:21 | [P-F04](#p-f04) | [F04](mondo-stranger-things.md) |
-| F05 | Stranger Things: veste, icone e uscita dalla bozza | F03, F04 | Opus | Sol | `medium` | medio | da fare | — | [P-F05](#p-f05) | [F05](mondo-stranger-things.md) |
+| F05 | Stranger Things: veste, icone e uscita dalla bozza | F03, F04 | Opus | Sol | `medium` | medio | completata | 2026-12-04 23:55 | [P-F05](#p-f05) | [F05](mondo-stranger-things.md) |
 | F06 | Dragon Ball: dominio, database e traccia | F05 | Opus | Sol | `medium` | medio | da fare | — | [P-F06](#p-f06) | [F06](mondo-dragon-ball.md) |
 | F07 | Dragon Ball: studio della veste | F06 | Opus | — | `medium` | medio | da fare | — | [P-F07](#p-f07) | [F07](mondo-dragon-ball.md) |
 | F08 | Dragon Ball: esercizi | F06 | Opus | Sol | `medium` | alto | da fare | — | [P-F08](#p-f08) | [F08](mondo-dragon-ball.md) |
@@ -47,7 +47,7 @@ Le colonne «Claude» e «Codex» danno la famiglia del modello per ciascuno str
 
 Stati ammessi: `da fare`, `in corso`, `bloccata`, `completata`. Data di completamento nel formato `YYYY-MM-DD HH:mm`, fuso `Europe/Rome`.
 
-Le stime di consumo sono qualitative: nessuna misura garantisce che una fase rientri in una finestra di cinque ore. Le fasi di esercizi («alto») occupano probabilmente più di una sessione e si riprendono dal capitolo in corso. F05 rivede le stime con i consumi reali di Stranger Things.
+Le stime di consumo sono qualitative: nessuna misura garantisce che una fase rientri in una finestra di cinque ore. Le fasi di esercizi («alto») si riprendono dal capitolo in corso se non bastano a una sessione. Consumi reali di Stranger Things: ogni fase in una sessione; i 72 esercizi di F04 in una, le icone di F05 con tre giri di approvazione.
 
 Ordine consigliato: l’ordine degli ID. Dentro ogni mondo: dominio (A), studio della veste (C), esercizi (B), veste (D); lo studio della veste viene subito dopo il dominio perché dipende solo da quello e gira solo su Claude, così gli esercizi possono andare su Codex se il budget di Claude è basso. I mondi seguono l’ordine di costruzione di `docs/mondi.md`: prima i facili, poi gli intermedi, infine i complessi. Dopo F05 la fase A di ogni mondo dipende solo da F05: se Marco lo chiede, due mondi possono avanzare insieme, perché il campo `draft` (F01) tiene fuori dal sito quelli non finiti.
 
@@ -817,6 +817,12 @@ Una riga per icona nuova o con un uso nuovo, compilata dalla fase D che la usa.
 
 | Icona | Uso nel portale | Fase | Origine | Esito |
 | --- | --- | --- | --- | --- |
+| `walkie-talkie` | Emblema dello schema chiaro di Stranger Things | F05 | nuova RB, commit `a42eaeb` del repo `icone` | approvata |
+| `christmas-light` | Emblema dello schema scuro di Stranger Things | F05 | nuova RB, commit `a42eaeb` | approvata |
+| `d20` | Esercizio risolto in Stranger Things | F05 | nuova RB, commit `a42eaeb` | approvata dopo due revisioni della geometria |
+| `flashlight` | Stati vuoti di Stranger Things | F05 | nuova RB, commit `a42eaeb` | approvata |
+| `bicycle` | Pulsanti che avviano una sessione in Stranger Things | F05 | nuova RB, commit `a42eaeb` | approvata |
+| `cassette-tape` | «Azzera i progressi» in Stranger Things | F05 | nuova RB, commit `a42eaeb` | approvata dopo due revisioni del nastro |
 
 ## Aggiornamenti di stato
 
@@ -826,3 +832,4 @@ Una riga per icona nuova o con un uso nuovo, compilata dalla fase D che la usa.
 | 2026-12-02 | F02 completata (Claude Code, Opus): `themes/stranger-things/` in bozza con 5 stagioni, 42 episodi e 56 personaggi, ER, modello logico e traccia «L’archivio del cineforum», approvati da Marco. Niente data nella storia degli episodi: nessuna fonte accessibile la dà. Wiki Fandom inaccessibile (HTTP 402): dati da Wikipedia e TVmaze. |
 | 2026-12-02 | F03 completata (Claude Code, Opus): tavole approvate da Marco nell’Artifact «Design», specifica `docs/design/stranger-things.md`, palette `stranger-things-chiaro` e `-scuro` in `contrasto.mjs`. Chiaro «il club di audiovisivi», scuro «il Sottosopra» con spore animate e lampadina che tremola, locandina a quaderno con un mago a pastelli originale. Sei icone tematiche proposte per F05; nessuna lacuna del contratto. |
 | 2026-12-02 | F04 completata (Claude Code, Opus): 72 esercizi di Stranger Things su SQLite, distribuzione approvata da Marco (26 una tabella, 18 join, 20 aggregazioni, 8 sottoquery; 28 facili, 31 medi, 13 difficili); `check:themes` senza avvisi sul mondo, dieci esercizi provati nel browser. Una sola sessione. |
+| 2026-12-04 | F05 completata (Claude Code, Opus): veste chiara e scura e locandina a quaderno di Stranger Things, caratteri VT323 e Permanent Marker serviti dal tema, sei icone RB nuove (commit `a42eaeb` del repo `icone`), `draft` tolto e dati della classifica rigenerati. Ricetta aggiornata con gli accorgimenti per C e D. Restano a Marco pubblicazione e ripubblicazione della classifica. |

@@ -84,7 +84,7 @@ Da compilare in F10 con URL e data di consultazione di ogni pagina usata.
 - **Ricetta:** tipo B, in una sola fase (mondo facile).
 - **Modello / effort:** Claude Code Opus · Codex Sol; `medium`. Testi per gli studenti e giudizio sul risultato di ogni query.
 - **Dipendenze:** F10.
-- **Consumo stimato:** alto. 60–80 esercizi; probabilmente più di una sessione.
+- **Consumo stimato:** alto. 60–80 esercizi; i 72 di Stranger Things (F04) sono stati scritti e verificati in una sessione sola.
 - **Punto di ripresa:** distribuzione approvata; poi ogni capitolo completato, con il suo commit intermedio.
 
 ### Passaggio di consegne

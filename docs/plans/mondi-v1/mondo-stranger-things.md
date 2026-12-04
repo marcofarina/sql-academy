@@ -267,10 +267,63 @@ Specifico di questa fase, dopo la ricetta:
 
 #### Decisioni ed esito
 
+Fase completata il 2026-12-04. Stranger Things ha la veste della specifica nei due schemi, la locandina a quaderno e sei icone tematiche nuove. `draft` è tolto dal manifest e i dati della classifica sono rigenerati (lotr 140, star-wars 150, stranger-things 72 esercizi).
+
+Decisioni di Marco:
+
+- tutte e sei le icone proposte in F03 si creano, e il d20 compare accanto a «Risolto»;
+- d20 ridisegnato due volte, la seconda dalla proiezione vera dell’icosaedro vista di faccia, con un’unica scala verticale;
+- cassetta con una bobina più grande dell’altra e un nastro per bobina, che scende dal lato esterno in diagonale verso l’esterno;
+- le sei icone approvate tutte insieme sul foglio a 128 px.
+
+Manifest: `icons` con `solved: 'd20'`, `empty: 'flashlight'`, `session: 'bicycle'`, `reset: 'cassette-tape'`; emblema `walkie-talkie` nello schema chiaro e `christmas-light` nello scuro. Le icone sono nel commit `a42eaeb` del repo `icone`, su `dev`, e in copia in `themes/stranger-things/icone/`.
+
+Revisione della ricetta (`ricetta.md`) e dei mondi successivi:
+
+- regole comuni: le wiki di Fandom rispondono HTTP 402, bastano Wikipedia e TVmaze (F02 lo ha scoperto a metà ricerca);
+- tipo C, nuovo passo 3: disegnare la barra comune di oggi e la riga del saldo sulla locandina, provare a 375 px i titoli lunghi, sapere che i pulsanti secondari sono `button:not(.primary)`. Le tavole di F03 avevano una barra superata e la locandina senza saldo: in F05 il mago è stato spostato e due misure dei titoli ridotte;
+- tipo D, «Accorgimenti»: `#` nei data URI da scrivere `%23`, SVG delle tavole letti dall’Artifact, foglio delle icone a 128, 24 e 16 px con l’uso, solidi dalla proiezione vera, service worker da sganciare in `preview`, `confirm()` nel riquadro del browser, suite e2e che non prova i mondi nuovi. Ciascuno è costato tempo in questa fase;
+- indice del piano: la nota sui consumi riporta quelli reali di Stranger Things, ogni fase in una sessione;
+- `mondo-dragon-ball.md` e `mondo-sherlock-holmes.md`, fase B: la stima «probabilmente più di una sessione» lascia il posto al dato di F04 (72 esercizi in una sessione).
+
+La guida «Aggiungere un tema» del `README.md` non aveva passi sbagliati: non è cambiata.
+
 #### Scostamenti dal dettaglio
+
+- I file di licenza dei caratteri si chiamano `VT323-OFL.txt` e `PermanentMarker-LICENSE.txt`, non `OFL.txt` e `LICENSE.txt`: nella stessa cartella `fonts/` i due nomi generici non distinguono i caratteri.
+- Locandina: il mago è più piccolo e più in alto della tavola (84 × 130 px in 138, 40 invece di 104 × 160 in 118, 96), perché la riga del saldo, assente dalla tavola, gli si sovrapponeva.
+- A 375 px i titoli e il nome del tema sono più piccoli della specifica (chiaro 44 e 32 px, scuro 38 e 24 px): «Addestramento» con le misure della specifica era largo 366 px in 343 disponibili.
+- Spore: un solo pseudo-elemento fisso con quattro strati radiali, invece di uno per strato; le velocità della specifica sono approssimate a 10, 13 e 3 px/s.
+- Schema chiaro: griglia dell’altoparlante e LED stanno nello stesso `::after` con una maschera; l’ombra interna della griglia è resa con un gradiente.
+- Schema scuro: la lampadina accesa è l’indicatore della sezione, che il guscio sposta con la sua animazione.
+- Barra comune e intestazione seguono il guscio di oggi, non la barra della tavola (che aveva «Tutti i temi»).
 
 #### Verifiche
 
+Superate:
+
+- `npm run check:themes`: uscita 0, Stranger Things con 72 esercizi, nessun problema né avviso;
+- `npm run classifica:dati` e `node scripts/classifica-dati.ts --controlla`: uscita 0, il mondo è nel file;
+- `node docs/design/contrasto.mjs stranger-things-chiaro` e `stranger-things-scuro`: uscita 0;
+- `npm test` (308 test), `npm run lint`, `npm run build` (i caratteri entrano in `dist`): nessun errore;
+- `npm run test:e2e`: 7 superati (la suite non prova il mondo nuovo, vedi limiti);
+- `python3 tools/validate.py` nel repo `icone`: nessun errore, solo avvisi di copertura che non bloccano.
+
+Procedura manuale con `npm run build && npm run preview`:
+
+1. A 375 px il mazzo comincia da Stranger Things («1 di 10»). A 1280 px, con `npm run dev`, Stranger Things sta in cima al mucchio, sopra Star Wars e Il Signore degli Anelli. La scheda dice «Livello facile · Consigliato per cominciare», 3 tabelle con 103 righe e 72 esercizi (28 facili, 31 medi, 13 difficili).
+2. Le sei sezioni funzionano nei due schemi a 1280 px. A 375 px ci sono schermate della sandbox nei due schemi e dell’addestramento nel chiaro, e la larghezza dei titoli è misurata in tutte le sezioni e nei due schemi. Nessun errore in console e nessuna violazione della CSP.
+3. `ex-001` risolto dà 10 punti, il saldo passa a 10 e il d20 compare accanto a «Risolto». Il saldo di Star Wars resta 0. «Azzera i progressi» di Stranger Things azzera solo quel mondo (epoca 1) e lascia intatto Star Wars, con il suo `ex-001` risolto.
+
+Non eseguite: la prova su un telefono vero (spore, prestazioni, `prefers-reduced-motion`); il confronto puntuale a 375 px di tutte le sezioni con le tavole, oltre a quelle elencate.
+
 #### Limiti e lavoro residuo
 
+- `npm run test:e2e` non prova Stranger Things: estendere la suite tocca `e2e/portale.spec.ts`, un file comune, e va deciso con Marco.
+- Spore e lampadina sono animazioni continue: con riduzione del movimento si fermano, ma le prestazioni su un telefono vero non sono misurate.
+- Nei browser di prova (`localhost:4180` e `localhost:5173`) restano progressi di test nel `localStorage`.
+- **Promemoria per Marco:** pubblicare (merge di `dev` in `main`) e ripubblicare il servizio della classifica, senza cui gli esercizi di Stranger Things non entrano in classifica; poi la prova sul sito pubblicato.
+
 #### Strumento e modello
+
+Claude Code, Opus 5.5.
