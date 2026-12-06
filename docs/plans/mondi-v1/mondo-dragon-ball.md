@@ -1,6 +1,6 @@
 # Mondo — Dragon Ball
 
-- **Livello:** facile. **Id proposto:** `dragon-ball` (da confermare con Marco in F06).
+- **Livello:** facile. **Id:** `dragon-ball` (confermato da Marco in F06, 2026-12-06).
 - **Fasi:** F06 (A), F07 (C), F08 (B), F09 (D).
 - **Stato del dettaglio:** abbozzo, da rifinire in F05 con ciò che Stranger Things ha insegnato e, all’apertura della fase A, con Marco.
 
@@ -37,7 +37,15 @@ Non vincolanti: chiaro «il cielo sopra l’isola del Genio», scuro «lo spazio
 
 ### Fonti
 
-Da compilare in F06 con URL e data di consultazione di ogni pagina usata.
+Consultate il 2026-12-06 da subagent Haiku; i file di lavoro, con l’URL di ogni riga, sono rimasti nella cartella temporanea della sessione. Opera: le serie televisive *Dragon Ball* (1986, 153 episodi), *Dragon Ball Z* (1989, 291) e *Dragon Ball Super* (2015, 131), numerazione giapponese.
+
+- Saghe di *Dragon Ball* e *Dragon Ball Super*, con le date d’inizio: Wikipedia inglese, [List of Dragon Ball episodes](https://en.wikipedia.org/wiki/List_of_Dragon_Ball_episodes) e [List of Dragon Ball Super episodes](https://en.wikipedia.org/wiki/List_of_Dragon_Ball_Super_episodes); inizi confrontati con [Kanzenshuu, Dragon Ball story arcs](https://www.kanzenshuu.com/wiki/Dragon_Ball_story_arcs).
+- Saghe di *Dragon Ball Z*: [guida agli episodi di Kanzenshuu](https://kanzenshuu.com/episode/dbz) e Wikipedia giapponese, «ドラゴンボールZ»; nomi italiani da Wikipedia italiana, «Episodi di Dragon Ball Z». Le date sono state controllate fra loro: cadono tutte di mercoledì (di domenica per *Super*) e fra due inizi passano almeno tante settimane quanti episodi.
+- Debutti dei combattenti: campo «Anime Debut» delle pagine dei personaggi di Kanzenshuu (`https://www.kanzenshuu.com/wiki/<Nome>`), ridotto alla saga.
+- Nomi italiani: Wikipedia italiana, «Personaggi di Dragon Ball» e voci dei singoli personaggi, dove danno il nome del doppiaggio; gli altri seguono il doppiaggio Mediaset e *Dragon Ball Super*, approvati da Marco senza una fonte scritta (vedi «Limiti»).
+- Trasformazioni: [Kanzenshuu, Dragon Ball Transformations](https://www.kanzenshuu.com/wiki/Dragon_Ball_Transformations) e i riassunti di [List of Dragon Ball Super episodes](https://en.wikipedia.org/wiki/List_of_Dragon_Ball_Super_episodes).
+- Politica di Toei e Shueisha sui progetti dei fan: nessuna pagina ufficiale trovata; Shueisha Games ha solo [linee guida per i giochi](https://shueisha-games.com/en/guideline/posting_guidelines/). Il mondo usa solo nomi, come deciso per le opere protette.
+- Fandom non è stato usato (HTTP 402).
 
 ## F06 — Dragon Ball: dominio, database e traccia
 
@@ -55,13 +63,51 @@ Specifico di questa fase:
 
 #### Decisioni ed esito
 
+Completata il 2026-12-06. `themes/dragon-ball/` in bozza: manifest, `schema.sql`, `dati.sql` (23 saghe, 68 combattenti, 37 trasformazioni), `er.ts`, `logico.ts`, `traccia.md` («Il registro del club di anime»), `esercizi.ts` vuoto; `stile.css` e `locandina.css` restano i segnaposto del generatore, per F09.
+
+Decisioni di Marco (2026-12-06):
+
+- **Serie:** *Dragon Ball*, *Z* e *Super*; fuori GT (continuità alternativa), Kai (rifacimento di Z) e Daima.
+- **Dominio e schema approvati** come proposti: `id` `dragon-ball`; `saghe` (`serie` con tre valori, `numero`, `nome`, `episodio_inizio`, `episodio_fine`, `data_inizio`), `combattenti` (`nome`, `razza` con sette valori, `pianeta` NULL, `schieramento` al debutto, `saga_id` del debutto), `trasformazioni` (`combattente_id`, `nome`, `ordine`, `capelli` NULL). Colonne numeriche al posto della potenza: episodi della saga (`episodio_fine - episodio_inizio + 1`), data d’inizio, ordine delle trasformazioni.
+- Motto: «Oltre il Super Saiyan c’è sempre un altro JOIN.»
+- **Nomi italiani** non confermati da una fonte approvati così (vedi «Limiti»).
+- **Traccia approvata** senza modifiche; dopo l’approvazione la passata di `scrittura-umana.md` ha riscritto una frase con un «vi» di luogo.
+
+Numeri utili per F08: debutti per serie 24, 31 e 13; quattro saghe senza debutti (22° Torneo Tenkaichi, Freezer, Garlic Jr., Golden Freezer), utili per `LEFT JOIN` e `IS NULL`; Freezer debutta nella saga di Namecc, non in quella col suo nome. 55 combattenti senza trasformazioni, 13 con almeno una (Goku 8, Vegeta 6, Freezer 5). Pianeta NULL per 28 combattenti; capelli NULL per 15 trasformazioni. Schieramento: 44 avversari, 17 alleati, 7 neutrali. Razze: 19 terrestri, 17 altro, 10 Saiyan, 9 divinità, 6 cyborg, 4 namecciani, 3 razza di Freezer. Nomi con parti comuni per `LIKE`: «Piccolo» (due combattenti), «Torneo» (cinque saghe), «Super Saiyan» (18 trasformazioni). Date d’inizio dal 1986 al 2017, utili per `strftime`.
+
 #### Scostamenti dal dettaglio
+
+- **Serie come colonna di `saghe`**: l’abbozzo metteva una riga per serie; ora una riga per saga (Saiyan, Namecc, Cell…), con la serie fra tre valori. Approvato.
+- **Colonne nuove**: `pianeta` e `schieramento` in `combattenti`, `capelli` in `trasformazioni`; `episodio_inizio`, `episodio_fine` e `data_inizio` in `saghe`. Approvate.
+- **Razze**: «cyborg» per C-16…C-20, il Dottor Gelo e Cell, come nel doppiaggio italiano («Saga dei cyborg»); i terrestri comprendono gli animali parlanti (Oolong, Puar, Shu); «razza di Freezer» per Freezer, Re Cold e Frost; Zarbon, Dodoria e la squadra Ginew in «altro».
+- **Trasformazioni**: forme oltre quella con cui il combattente debutta (Freezer da «Seconda forma», Cell da «Forma semiperfetta», Majin Bu da «Super Bu»); escluse le forme solo del manga o dei film (Ultra Ego, Black Freezer, Gohan Beast), le fusioni (Gotenks, Vegeth, Gogeta, Zamasu fuso) e la tecnica Kaiohken. Black Goku non è fra i combattenti.
+- **Nomi delle saghe** scritti per questo mondo dove Wikipedia italiana non ne dà (*Dragon Ball* e *Super*); per *Dragon Ball* le saghe 7 e 9 prendono il nome dal torneo (Kanzenshuu) invece che da Tenshinhan e Piccolo (Wikipedia inglese).
+- Ricetta: la lezione `leggere-un-dominio.mdx` del libro non è più in `volumes/archivista/`; modello della traccia preso da quella di Stranger Things.
 
 #### Verifiche
 
+Superate:
+
+- `sqlite3 :memory: … PRAGMA foreign_key_check;`: nessun output, uscita 0.
+- `npm run check:themes`: uscita 0 (dragon-ball: 0 esercizi, ER su 3 tabelle, 2 linee nel modello logico, 0 problemi).
+- `npm test` (308 test), `npm run lint`, `npm run build`: nessun errore.
+- `node scripts/classifica-dati.ts --controlla`: uscita 0, mondo escluso.
+- Procedura manuale nel browser integrato dell’app con `npm run dev`: locandina vera sul tavolo (la «In arrivo» di Dragon Ball sparisce); «Traccia», «Schema ER», «Modello logico» e «Sandbox» a 1280 e a 375 px, senza scorrimento orizzontale della pagina; nella sandbox i conteggi delle tre tabelle danno 23, 68 e 37.
+- Con `npm run build` e l’anteprima: Dragon Ball solo come locandina «In arrivo», `#/dragon-ball/sandbox` dà «Pagina non trovata», nessun dato del mondo nel pacchetto.
+
+Non eseguite: nessuna.
+
 #### Limiti e lavoro residuo
 
+- **Nomi italiani senza fonte scritta**, approvati da Marco: Muten, Lunch, Taobaibai, Baba, Radish, Re Kaioh, Capitano Ginew, Jeeth, Butta, Darbula, Zeno, Beerus. Wikipedia italiana dà per molti personaggi di *Dragon Ball* i nomi del primo doppiaggio (Iamko, Riff, Al Satan, Jirobay): il mondo segue quello Mediaset e di *Super* (Yamcha, Jiaozi, Il Grande Mago Piccolo, Yajirobei). Piccolo con il nome di oggi, non «Junior».
+- **Debutti ridotti alla saga**: Kanzenshuu dà valori sospetti per Re Kaioh (Z 126) e Mr. Satan (Z 200); tenute le saghe in cui compaiono di sicuro (saga dei Saiyan, torneo di Cell). Il Supremo nella saga del 23° Torneo, come Mr. Popo: la sua pagina su Kanzenshuu è una disambiguazione. Tenshinhan e Jiaozi debuttano negli ultimi episodi della saga di Baba (82).
+- **Confini delle saghe** discordi fra le fonti (Z: cyborg 118–139 per Kanzenshuu, 118–147 per Wikipedia italiana; *Super*: Kanzenshuu divide 1–27 in 1–14 e 15–27). La traccia lo dice. Date d’inizio di molte saghe da una sola fonte.
+- **Trasformazioni**: ordine dato dalla prima comparsa nell’anime; nomi in italiano dove il doppiaggio è incerto («Forma semiperfetta», «Bu puro», «Super Saiyan berserk» di Kale con capelli verdi).
+- Politica di Toei sui progetti dei fan non trovata: resta la regola del piano (solo nomi, nessuna immagine).
+
 #### Strumento e modello
+
+Claude Code, Opus (modello principale); ricerche delegate a quattro subagent Haiku. Consumo reale non misurato.
 
 ## F07 — Dragon Ball: studio della veste
 
