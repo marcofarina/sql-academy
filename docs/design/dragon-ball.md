@@ -1,8 +1,8 @@
 # Veste Dragon Ball
 
-Specifica approvata da Marco il 2026-12-09, in F07 del piano `mondi-v1`. F09 la applica in `themes/dragon-ball/` senza ridecidere le scelte; ciò che resta aperto è in «Punti aperti per F09».
+Specifica approvata da Marco il 2026-12-09, in F07 del piano `mondi-v1`, con la nuvola con Goku e la coda aggiunte lo stesso giorno. F09 la applica in `themes/dragon-ball/` senza ridecidere le scelte; ciò che resta aperto è in «Punti aperti per F09».
 
-- **Tavole:** Artifact «Design» [SQL Academy — veste Dragon Ball](https://claude.ai/artifact/WNQhdu1MQAqY3X1nhvxaqk), privato. Pagina «Veste scelta»: sandbox con risultato a 1280 px nei due schemi (`V-chiaro-1280`, `V-scuro-1280`), sandbox con errore di SQLite a 375 px (`V-chiaro-375`, `V-scuro-375`), stati della sandbox (`V-stati-chiaro`, `V-stati-scuro`), locandina (`V-locandina`). Pagina «Proposte iniziali»: le due direzioni da cui nasce la veste.
+- **Tavole:** Artifact «Design» [SQL Academy — veste Dragon Ball](https://claude.ai/artifact/WNQhdu1MQAqY3X1nhvxaqk), privato. Pagina «Veste scelta»: sandbox con risultato a 1280 px nei due schemi (`V-chiaro-1280`, `V-scuro-1280`), sandbox con errore di SQLite a 375 px (`V-chiaro-375`, `V-scuro-375`), stati della sandbox (`V-stati-chiaro`, `V-stati-scuro`), locandina (`V-locandina`), indicatore del chiaro su tre sezioni (`V-sezioni-chiaro`). Pagina «Proposte iniziali»: le due direzioni da cui nasce la veste.
 - **Contrasti:** `node docs/design/contrasto.mjs dragon-ball-chiaro` e `node docs/design/contrasto.mjs dragon-ball-scuro`.
 - **Dati delle tavole:** tabelle, colonne e righe vere del tema (F06); la query di esempio è `SELECT numero, nome, episodio_fine - episodio_inizio + 1 AS episodi FROM saghe WHERE serie = 'Dragon Ball Z' ORDER BY numero;`.
 
@@ -10,12 +10,12 @@ Specifica approvata da Marco il 2026-12-09, in F07 del piano `mondi-v1`. F09 la 
 
 Due schemi, scelti dallo studente con il selettore nell’intestazione, come negli altri mondi:
 
-- **chiaro, l’isola sotto il cielo:** il cielo azzurro di un’isola tropicale, con nuvole bianche in alto. Una nuvola gialla porta la sezione attiva da una voce all’altra, sopra una linea dorata che fa da orizzonte. Carattere tondo e allegro, pulsanti a pillola, arancione come la tuta da combattimento;
+- **chiaro, l’isola sotto il cielo:** il cielo azzurro di un’isola tropicale, con nuvole bianche in alto. Goku stilizzato, seduto su una nuvola gialla, porta la sezione attiva da una voce all’altra, dietro il nome della sezione; la coda della nuvola corre lungo la linea dorata dell’orizzonte dall’inizio delle sezioni fino alla nuvola. Carattere tondo e allegro, pulsanti a pillola, arancione come la tuta da combattimento;
 - **scuro, la notte del drago:** il cielo si fa verde scuro, come quando si evoca il drago, con un bagliore verde in alto a destra e un lampo lontano che ogni tanto si accende. Sopra la sezione attiva brilla una sfera arancione, senza stelle.
 
-Il mondo è facile: la veste deve sembrare un cartone del pomeriggio, non un combattimento. Niente personaggi, niente drago disegnato, niente sfere con le stelle.
+Il mondo è facile: la veste deve sembrare un cartone del pomeriggio, non un combattimento. Un solo personaggio, Goku stilizzato sulla nuvola del chiaro (scelta di Marco); niente drago disegnato, niente sfere con le stelle.
 
-Le due direzioni proposte erano «l’isola sotto il cielo / la notte del drago» (A) e «la tavola del manga / l’aura» (B). Marco ha scelto la direzione A per intero: chiaro, scuro e locandina.
+Le due direzioni proposte erano «l’isola sotto il cielo / la notte del drago» (A) e «la tavola del manga / l’aura» (B). Marco ha scelto la direzione A per intero: chiaro, scuro e locandina. Dopo l’approvazione ha aggiunto Goku sulla nuvola e la coda che si allunga con la sezione.
 
 ## Schemi e selettore
 
@@ -119,8 +119,12 @@ Tutte decorative (`aria-hidden="true"` o pseudo-elementi), senza immagini dell�
 
 - **Cielo:** fondo del tema `linear-gradient(180deg, #8FCDF0 0, #C4E6F8 240px, #E9F6FC 520px, #F3FAFD 900px)`, poi `--color-bg`. Sopra, due nuvole bianche fatte di ellissi con `radial-gradient`: una a destra (120 × 34 px e 80 × 40 px, centri a 1040, 150 e 1090, 130 px), una più tenue a sinistra (160 × 30 px e 70 × 30 px a 180, 210 e 230, 190 px, bianco all’85 %). A 375 px resta solo la nuvola di destra, più piccola (70 × 20 e 40 × 22 px a 300, 120 e 330, 108 px). Le nuvole stanno nel fondo e scorrono con la pagina.
 - **Intestazione:** trasparente sul cielo; separatore fra marchio e nome del tema 1 px `rgba(18,35,58,.25)`.
-- **Orizzonte:** sotto la barra delle sezioni una linea di 2 px `--db-horizon`.
-- **Indicatore della sezione:** `.sections-indicator::after` è la nuvola gialla: 96 × 26 px, centrata sotto la voce attiva, a −13 px dal bordo inferiore, così siede sull’orizzonte. Disegno SVG della tavola (`V-chiaro-1280.dc.html`), viewBox 96 × 26: riempimento `--db-cloud`, contorno 1,6 px `--db-cloud-line`. Il guscio la sposta da una voce all’altra, come se volasse. Le voci hanno 10 px di margine interno inferiore per lasciarle spazio; la voce attiva ha testo `--color-text` e icona `--color-accent-ink`.
+- **Orizzonte:** sotto la barra delle sezioni una linea di 2 px `--db-horizon`, lungo cui corre la coda.
+- **Indicatore della sezione:** il guscio sposta `.sections-indicator` da una voce all’altra; il tema lo mette **dietro** le voci (`.sections-indicator { z-index: 0 }`, `.sections a { position: relative; z-index: 1 }`), così il nome della sezione resta sopra il disegno. Tavole `V-chiaro-1280`, `V-chiaro-375` e `V-sezioni-chiaro`.
+  - **Nuvola:** `::after`, larga quanto la voce più 12 px per lato, alta 32 px, a 3 px dal bordo inferiore della voce; disegno SVG della tavola, viewBox 96 × 26 deformato in larghezza (`preserveAspectRatio="none"`, contorno con `vector-effect="non-scaling-stroke"`), riempimento `--db-cloud`, contorno 1,6 px `--db-cloud-line`. Il corpo della nuvola sta dietro il nome della sezione: testo `--color-text` su `--db-cloud`, 12,1:1.
+  - **Goku:** seduto sul lato destro della nuvola, circa 30 × 38 px, a 22 px dal bordo inferiore dell’indicatore, che sporge sopra la voce. Nella stessa immagine della nuvola o in un secondo strato: F09 sceglie. Disegno stilizzato da fare in F09 dalle reference di Marco (vedi «Icone tematiche»); nelle tavole è un segnaposto tratteggiato.
+  - **Coda:** `::before`, una striscia alta 7 px che parte da sotto il lato sinistro della nuvola (`right: calc(100% - 14px)`, `bottom: -1px` rispetto alla nuvola) e va verso sinistra per 2000 px, `linear-gradient(90deg, rgba(255,212,59,0) 0, rgba(255,212,59,.35) 70%, #FFD43B 100%)`, filo inferiore `inset 0 -1.5px 0 rgba(201,138,0,.45)`, raggio 6 px a destra. La lista delle sezioni la taglia al suo bordo sinistro (`overflow-x: clip` a desktop; a 375 px la lista scorre già con `overflow-x: auto`): così la coda va sempre dall’inizio delle sezioni alla nuvola, assente su «Sandbox» e lunghissima su «Modello logico», e si allunga o si accorcia durante il viaggio senza nulla di nuovo nel contratto. Sta sotto i nomi delle voci, lungo l’orizzonte.
+  - **Spazio:** la barra delle sezioni ha 28 px di margine superiore perché Goku sporga sul cielo; a 375 px lo spazio deve stare **dentro** la lista che scorre, altrimenti `overflow-x: auto` taglia la testa. La voce attiva ha testo `--color-text` e icona `--color-accent-ink`.
 
 ### Scuro, la notte del drago
 
@@ -165,13 +169,14 @@ Nessuna creata in F07: nelle tavole sono segnaposto tratteggiati. Proposte per F
 | Icona | Disegno | Uso proposto |
 | --- | --- | --- |
 | `flying-cloud` | nuvola tonda e gonfia con una scia, vista di lato | `emblem` dello schema chiaro: pulsante «Chiaro» e intestazione |
+| Goku sulla nuvola | Goku stilizzato seduto, dalle reference di Marco; non un’icona della libreria ma un disegno del tema (`themes/dragon-ball/`) | indicatore della sezione nel chiaro, insieme alla nuvola |
 | `energy-orb` | sfera con un riflesso e un alone, senza stelle | `emblem` dello schema scuro: pulsante «Scuro» e intestazione |
 | `capsule` | capsula a pillola con un pulsante in cima | `reset`: «Azzera i progressi» (tutto torna nella capsula) |
 | `fighting-stick` | bastone dritto con due ghiere alle estremità | `session`: pulsanti che avviano una sessione |
 | `radar` | radar tascabile rotondo con la griglia e un punto | `empty`: stati vuoti (non trova niente) |
 | `palm-island` | isoletta con una palma | `solved` oppure icona della sezione Sandbox con `icons.sections`, da decidere |
 
-Non vanno disegnati personaggi, il drago, le sfere con le stelle, il logo né i simboli sulle tute. Le altre icone delle tavole sono RB già nel progetto: `terminal-window`, `bullseye`, `list`, `file-lines`, `entity-relationship`, `table`, `circle-play`, `circle-arrow-rotate-left`, `circle-xmark`, `triangle-exclamation`, `key`, `coin`, `sun`, `moon`.
+Oltre a Goku sulla nuvola, non vanno disegnati altri personaggi, il drago, le sfere con le stelle, il logo né i simboli sulle tute. Goku si disegna stilizzato, non identico ai disegni originali, come prevede la decisione sulle opere protette. Marco ha anche reference della nuvola e un file EPS da cui prendere pezzi: dei pezzi si usano i tracciati solo se il file è di Marco o ha una licenza che lo permette; altrimenti, come le reference, si guarda e si ridisegna (regola *clean room* della skill `icone-rb`). Reference ed EPS non di Marco restano fuori dal repository, che è pubblico. Le altre icone delle tavole sono RB già nel progetto: `terminal-window`, `bullseye`, `list`, `file-lines`, `entity-relationship`, `table`, `circle-play`, `circle-arrow-rotate-left`, `circle-xmark`, `triangle-exclamation`, `key`, `coin`, `sun`, `moon`.
 
 ## Lacune del contratto
 
@@ -227,12 +232,15 @@ Il link e le icone d’accento sul cielo in alto sono le coppie più vicine alla
 | Scuro «l’aura» (indaco, aura dorata a fiamme dietro il titolo) | Marco ha scelto la notte del drago |
 | Locandina a copertina di manga con il raggio di energia | Marco ha scelto l’isola |
 | Lampo fermo | Marco ha chiesto che lampeggi ogni tanto |
+| Nuvola piccola sotto la voce, sull’orizzonte | Marco ha chiesto Goku sulla nuvola dietro il nome della sezione |
+| Coda dietro la direzione di marcia, che cambia lato | Avrebbe chiesto al guscio di dire al tema direzione e distanza del viaggio; Marco ha scelto la coda dall’inizio delle sezioni, che basta il CSS del tema |
 
 ## Punti aperti per F09
 
 - Ridurre `MochiyPopOne-Regular.ttf` ai caratteri latini (per esempio con `pyftsubset` di fonttools, in WOFF2): l’originale pesa circa 5 MB e finirebbe nella cache del service worker. Annotare comando e peso finale; la licenza OFL lo permette e il carattere non ha nomi riservati.
 - Icone tematiche e loro uso, da confermare con Marco (sezione «Icone tematiche»).
 - Lampo e bagliore del cielo su uno o due pseudo-elementi; prova a 375 px, dove il lampo è nascosto.
-- La nuvola si muove con l’animazione del guscio: da giudicare sulle schermate, anche con le voci più larghe («Tutte le query»).
+- Goku sulla nuvola: disegno dalle reference di Marco, provenienza dell’EPS da chiarire, formato (una sola immagine con la nuvola o due strati) e leggibilità dei nomi delle voci sopra la nuvola, a 1280 e a 375 px.
+- La nuvola si muove con l’animazione del guscio e si allarga con la voce: da giudicare sulle schermate, anche con le voci più larghe («Tutte le query»), e con la coda durante il viaggio.
 - Colore di `--editor-selection` nei due schemi.
 - Le altre cinque sezioni, senza tavole, da rivedere nei due schemi con le schermate.

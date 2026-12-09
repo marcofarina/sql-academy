@@ -128,7 +128,8 @@ Decisioni di Marco:
 - **Due schemi**, con il selettore (2026-12-06).
 - **Direzione:** fra le due proposte (A «l’isola sotto il cielo / la notte del drago», B «la tavola del manga / l’aura») Marco ha scelto A per intero: chiaro, scuro e locandina (2026-12-09).
 - **Lampo dello scuro** che si accende ogni tanto, fermo con il movimento ridotto (2026-12-09).
-- **Tavole approvate** il 2026-12-09, pagina «Veste scelta»: `V-chiaro-1280`, `V-scuro-1280`, `V-chiaro-375`, `V-scuro-375`, `V-stati-chiaro`, `V-stati-scuro`, `V-locandina`.
+- **Goku sulla nuvola** nel solo chiaro, dietro il nome della sezione, con la coda che va dall’inizio delle sezioni alla nuvola (2026-12-09, dopo l’approvazione delle tavole; tavola nuova `V-sezioni-chiaro`). Goku si disegna in F09 dalle reference di Marco; c’è anche un file EPS, da usare solo se è di Marco o ha una licenza che lo permette.
+- **Tavole approvate** il 2026-12-09, pagina «Veste scelta»: `V-chiaro-1280`, `V-scuro-1280`, `V-chiaro-375`, `V-scuro-375`, `V-stati-chiaro`, `V-stati-scuro`, `V-locandina`, poi `V-sezioni-chiaro`.
 
 Icone tematiche proposte per F09 (da confermare con Marco): `flying-cloud` (emblema chiaro), `energy-orb` (emblema scuro, sfera senza stelle), `capsule` (azzeramento), `fighting-stick` (sessione), `radar` (stati vuoti), `palm-island` (risolto o sezione Sandbox).
 
@@ -139,6 +140,7 @@ Lacune del contratto: nessuna. Nuvola e sfera usano `.sections-indicator::after`
 - **Idee per la veste seguite solo in parte:** il chiaro è «il cielo sopra un’isola», come nell’abbozzo; lo scuro non è «lo spazio» ma «la notte del drago», per non ripetere il cielo stellato di Star Wars.
 - **Colori del chiaro corretti dopo la scelta:** arancione da `#C2410C` a `#B23A0A` e bordi dei controlli da `#5F7A93` a `#4F6A85`, perché sul cielo in alto non arrivavano a 3:1; la locandina ha il mare più alto, perché il titolo bianco sul mare chiaro era a 3,97:1. Le tavole approvate hanno già i valori corretti; le proposte iniziali no.
 - **Titolo della sezione a 32 px a 375 px:** Mochiy Pop One è largo e «Addestramento» non starebbe nella riga con l’icona a una misura più grande.
+- **Coda della nuvola dall’inizio delle sezioni** invece che dietro la direzione di marcia: la seconda avrebbe chiesto un’aggiunta al contratto (direzione e distanza del viaggio dal guscio), la prima si fa con il solo CSS del tema. Scelta di Marco.
 - **Un solo carattere di titolo** (Mochiy Pop One) per i due schemi e la locandina, invece di uno per schema come in Stranger Things.
 - Ricetta, attività 1: le schermate di pagina iniziale, Stranger Things e Dragon Ball in bozza sono state fatte nel browser integrato con `npm run dev`, non allegate. I design system dell’account non sono stati usati: il sito ha il proprio sistema di variabili, come in F03.
 
@@ -156,6 +158,7 @@ Non eseguite: `npm test`, `lint` e `build` non servono, perché la fase non tocc
 
 #### Limiti e lavoro residuo
 
+- Goku sulla nuvola è un segnaposto nelle tavole: disegno, formato e leggibilità delle voci sopra di lui in F09 (vedi «Punti aperti per F09» nella specifica).
 - Il file di Mochiy Pop One pesa circa 5 MB (caratteri giapponesi): F09 lo riduce ai caratteri latini prima di metterlo nel tema.
 - Le tavole non mostrano le altre cinque sezioni, né il lampo in movimento; F09 le rivede nei due schemi.
 - Le tavole sono file `.dc.html` nell’Artifact, non nel repository: il link nella specifica è l’unico riferimento.
