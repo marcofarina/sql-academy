@@ -251,7 +251,8 @@ Completata il 2026-12-09. Dragon Ball esce dalla bozza ed è pronto da pubblicar
 - **Ideogramma 亀 nella Sandbox**, chiesto da Marco: disco con il carattere disegnato tratto per tratto dalla struttura del carattere (visto in Noto Sans JP, non ricalcato), a tratti di 28 unità invece dei 32 minimi di STILE.md: con sei orizzontali sopra l’uncino non starebbe nel disco. Deroga annotata nel catalogo della libreria.
 - **Uso di `palm-island`:** esercizio risolto, scelta di Claude non discussa (l’isola su cui ci si riposa dopo l’allenamento).
 - **Nomi delle icone:** `energy-orb` è diventata `star-orb`, con le stelle; `kame-badge` non era nella proposta.
-- **Nuvola dell’indicatore:** la lista delle sezioni è spostata di 12 px a sinistra (`margin-inline-start: -12px`, `padding-inline-start: 12px`). Senza, il taglio della coda (`overflow-x: clip`) tagliava anche la parte della nuvola che sporge dalla prima voce.
+- **Nuvola dell’indicatore rifatta dopo la chiusura**, su richiesta di Marco (la prima era «bruttina»): disegno di Marco, solo il corpo, specchiato; due toni `#FDFBD8` e `#FBF37D` senza contorno; più alta della voce (66 px), scende sotto di essa. La scia è piena, alta 6 px, all’altezza dell’attacco del disegno. Tolto l’orizzonte dorato sotto le sezioni. Dettagli in «Modifiche in F09» della specifica; palette dei contrasti aggiornata.
+- **Taglio della scia:** la lista delle sezioni è spostata di 14 px a sinistra (`margin-inline-start: -14px`, `padding-inline-start: 14px`). Senza, il taglio della scia (`overflow-x: clip`) tagliava anche la parte della nuvola che sporge dalla prima voce.
 - **Pulsanti secondari del chiaro:** fondo `--color-surface` solo dentro `main` e non sui pulsanti premuti, altrimenti il selettore «Schema / Codice SQL» del modello logico diventava bianco su bianco.
 
 #### Verifiche

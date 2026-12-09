@@ -1,6 +1,6 @@
 # Veste Dragon Ball
 
-Specifica approvata da Marco il 2026-12-09, in F07 del piano `mondi-v1`, con la nuvola con Goku e la coda aggiunte lo stesso giorno. F09 la applica in `themes/dragon-ball/` senza ridecidere le scelte; ciò che resta aperto è in «Punti aperti per F09».
+Specifica approvata da Marco il 2026-12-09, in F07 del piano `mondi-v1`, con la nuvola con Goku e la coda aggiunte lo stesso giorno. In F09, sempre il 2026-12-09, la nuvola dell’indicatore è cambiata: niente Goku, disegno della nuvola fornito da Marco, scia piena e nessun orizzonte (vedi «Modifiche in F09»). F09 la applica in `themes/dragon-ball/` senza ridecidere le scelte; ciò che resta aperto è in «Punti aperti per F09».
 
 - **Tavole:** Artifact «Design» [SQL Academy — veste Dragon Ball](https://claude.ai/artifact/WNQhdu1MQAqY3X1nhvxaqk), privato. Pagina «Veste scelta»: sandbox con risultato a 1280 px nei due schemi (`V-chiaro-1280`, `V-scuro-1280`), sandbox con errore di SQLite a 375 px (`V-chiaro-375`, `V-scuro-375`), stati della sandbox (`V-stati-chiaro`, `V-stati-scuro`), locandina (`V-locandina`), indicatore del chiaro su tre sezioni (`V-sezioni-chiaro`). Pagina «Proposte iniziali»: le due direzioni da cui nasce la veste.
 - **Contrasti:** `node docs/design/contrasto.mjs dragon-ball-chiaro` e `node docs/design/contrasto.mjs dragon-ball-scuro`.
@@ -237,7 +237,19 @@ Il link e le icone d’accento sul cielo in alto sono le coppie più vicine alla
 | Nuvola piccola sotto la voce, sull’orizzonte | Marco ha chiesto Goku sulla nuvola dietro il nome della sezione |
 | Coda dietro la direzione di marcia, che cambia lato | Avrebbe chiesto al guscio di dire al tema direzione e distanza del viaggio; Marco ha scelto la coda dall’inizio delle sezioni, che basta il CSS del tema |
 
-## Punti aperti per F09
+## Modifiche in F09
+
+Decise con Marco il 2026-12-09, durante F09; valgono al posto di ciò che dicono le sezioni sopra.
+
+- **Niente Goku sulla nuvola.** Claude non disegna il personaggio, né preciso né come ombra; la nuvola è sola.
+- **Nuvola dell’indicatore:** disegno di Marco (`~/nuvola.svg`, fuori dal repository), solo il corpo senza la scia, specchiato in orizzontale perché la scia va a sinistra. Due toni: luce `#FDFBD8` e giallo `#FBF37D` (`--db-cloud`), senza contorno. `::after` da 4 px sotto il bordo superiore della voce, alto 66 px, 14 px oltre la voce per lato, deformato solo in larghezza: scende sotto la voce.
+- **Scia:** `::before` pieno `--db-cloud`, alto 6 px, a 31 px dal bordo superiore della voce, cioè dove la nuvola del disegno la attacca (fra il 41 % e il 50 % della sua altezza); va a sinistra fino all’inizio delle sezioni.
+- **Orizzonte tolto:** nessun filetto sotto le sezioni nel chiaro (`border-bottom: 0`), su richiesta di Marco; spariscono `--db-cloud-line` e `--db-horizon`. Le sezioni hanno 24 px di margine inferiore per la nuvola; a 375 px il margine sta dentro la lista che scorre (28 px).
+- **Contrasti:** testo sulla nuvola 13,73:1, sulla luce 15,04:1; icona sulla nuvola 5,20:1.
+- **Sfere con le stelle:** chieste da Marco; `star-orb`, sfera con tre stelle, è l’emblema dello scuro. La sfera dell’indicatore resta senza stelle.
+- **Icone:** `flying-cloud`, `star-orb`, `kame-badge` (disco con 亀, icona della Sandbox), `palm-island` (risolto), `radar` (stati vuoti), `fighting-stick` (sessione), `capsule` (azzeramento).
+
+## Punti aperti per F09 (chiusi)
 
 - Ridurre `MochiyPopOne-Regular.ttf` ai caratteri latini (per esempio con `pyftsubset` di fonttools, in WOFF2): l’originale pesa circa 5 MB e finirebbe nella cache del service worker. Annotare comando e peso finale; la licenza OFL lo permette e il carattere non ha nomi riservati.
 - Icone tematiche e loro uso, da confermare con Marco (sezione «Icone tematiche»).

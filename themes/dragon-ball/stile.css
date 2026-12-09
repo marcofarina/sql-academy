@@ -110,10 +110,7 @@
   --code-punct: #c5cedd;
   --code-string: #b7e5a4;
   --code-comment: #a3b1c6;
-  --sections-rule: var(--db-horizon);
-  --db-cloud: #ffd43b;
-  --db-cloud-line: #c98a00;
-  --db-horizon: #f2b33d;
+  --db-cloud: #fbf37d;
   --db-title-shadow: #f7b648;
 
   color-scheme: light;
@@ -143,19 +140,20 @@
   text-shadow: 3px 3px 0 var(--db-title-shadow);
 }
 
-/* L’orizzonte dorato sotto le sezioni, lungo cui corre la coda della nuvola */
+/* Niente filetto sotto le sezioni: sotto le voci corre solo la scia della nuvola */
 .theme[data-theme-id='dragon-ball'][data-scheme='chiaro'] .sections {
-  border-bottom-width: 2px;
+  padding-bottom: 24px;
+  border-bottom: 0;
 }
 
 /*
  * La lista taglia la coda al suo bordo sinistro: la coda parte dalla prima
- * sezione. Il bordo è spostato di 12 px a sinistra, quanto sporge la nuvola.
+ * sezione. Il bordo è spostato di 14 px a sinistra, quanto sporge la nuvola.
  */
 .theme[data-theme-id='dragon-ball'][data-scheme='chiaro'] .sections ul {
   overflow-x: clip;
-  margin-inline-start: -12px;
-  padding-inline-start: 12px;
+  margin-inline-start: -14px;
+  padding-inline-start: 14px;
 }
 
 /* L’indicatore sta dietro le voci: il nome della sezione resta sopra la nuvola */
@@ -167,26 +165,32 @@
   z-index: 1;
 }
 
-/* La nuvola gialla: si allarga con la voce, il contorno resta sottile */
+/*
+ * La nuvola: disegno di Marco (corpo senza la scia, specchiato perché la scia
+ * va a sinistra). Si allarga con la voce; è più alta della voce e scende sotto
+ * di essa, così la scia esce dalla nuvola all’altezza della base delle voci.
+ */
 .theme[data-theme-id='dragon-ball'][data-scheme='chiaro'] .sections-indicator::after {
-  left: -12px;
-  right: -12px;
-  bottom: 3px;
-  height: 32px;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 26' preserveAspectRatio='none'%3E%3Cpath d='M8 20C2 20 2 12 9 12C9 5 19 4 22 10C25 3 37 3 39 10C43 4 55 5 55 12C60 7 71 8 70 14C76 10 88 12 86 18C92 19 92 24 86 24L10 24C4 24 3 20 8 20Z' fill='%23FFD43B' stroke='%23C98A00' stroke-width='1.6' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+  top: 4px;
+  left: -14px;
+  right: -14px;
+  bottom: auto;
+  height: 66px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='1398.8 967.7 433.2 228' preserveAspectRatio='none'%3E%3Cg transform='matrix(-1 0 0 1 3230.8 0)'%3E%3Cpath d='M2500,1060.41L1810.39,1060.41C1810.06,1060.24 1809.74,1060.06 1809.41,1059.89C1812.15,1040.64 1803.88,1020 1788.23,1008.35C1771.02,995.533 1745.96,994.377 1727.64,1005.55C1724.8,986.195 1707.25,970.03 1687.73,968.787C1668.2,967.544 1648.75,981.354 1643.48,1000.2C1624.11,988.62 1596.06,995.322 1584.02,1014.4C1581.83,990.457 1560.72,969.663 1536.74,967.833C1512.77,966.003 1488.75,983.351 1482.94,1006.69C1471.22,1003.75 1458.1,1007.16 1449.28,1015.44C1440.47,1023.72 1436.25,1036.6 1438.45,1048.49C1424.9,1047.22 1407.88,1057.12 1401.99,1069.38C1396.1,1081.64 1398.66,1097.44 1408.12,1107.22C1417.57,1117 1433.28,1120.08 1445.73,1114.61C1452.14,1138.02 1476.92,1154.75 1501.03,1151.94C1511.94,1174.15 1535.44,1189.62 1560.15,1190.85C1576.26,1191.65 1592.45,1186.37 1605.39,1176.79C1624.28,1190.69 1648.3,1197.78 1671.64,1194.95C1708.81,1190.43 1741.68,1161.04 1750.31,1124.59C1767.18,1131.55 1787.11,1132.99 1803.38,1124.71C1818.97,1116.78 1829.74,1098.66 1826.49,1081.63L2500,1081.63L2500,1060.41Z' fill='%23FDFBD8'/%3E%3Cpath d='M2500,1060.41L1810.39,1060.41C1810.06,1060.24 1809.74,1060.06 1809.41,1059.89C1812.15,1040.64 1803.88,1020 1788.23,1008.35C1774.66,998.245 1756.22,995.422 1740.04,1000.14C1728.41,1006.2 1718.33,1015.24 1711.47,1026.421C1718.1,1008.43 1703.14,986.126 1683.98,985.437C1664.82,984.746 1648.29,1005.92 1653.61,1024.34C1644.54,1013.55 1626.97,1011.22 1615.4,1019.28C1628.03,1020.02 1639.97,1028.12 1645.32,1039.59C1653.94,1039.311 1662.56,1039.03 1671.18,1038.75C1655.27,1046.32 1644.78,1064.03 1645.79,1081.62C1627.56,1062.9 1589.13,1077.3 1587.7,1103.4C1597.86,1090.77 1615.66,1084.84 1631.36,1088.85C1647.06,1092.86 1660.48,1107.2 1663.34,1123.15C1654.73,1109.16 1635.92,1102.43 1620.39,1107.78C1605.9,1112.77 1595.64,1127.79 1595.81,1143.04C1595.94,1144.13 1596.03,1145.22 1596,1146.33C1595.88,1145.24 1595.82,1144.14 1595.81,1143.04C1594.26,1130.73 1582.46,1120.05 1569.98,1121.1C1556.39,1122.23 1545.8,1137.71 1550.26,1150.59C1554.73,1163.48 1573.45,1168.84 1583.68,1159.82C1572.91,1171.64 1552.08,1172.11 1540.79,1160.79C1529.49,1149.48 1530.01,1128.65 1541.85,1117.91C1553.69,1107.16 1574.47,1108.66 1584.64,1121C1574.99,1105.42 1577.36,1083.4 1590.1,1070.23C1602.85,1057.06 1624.77,1053.97 1640.66,1063.1C1639.67,1047.431 1627.87,1033.041 1612.7,1029.01C1597.54,1024.97 1580.14,1031.6 1571.51,1044.71C1571.74,1029.811 1550.78,1019.83 1539.36,1029.411C1554.37,1039.171 1560.43,1060.56 1552.78,1076.74C1545.12,1092.91 1524.73,1101.79 1507.68,1096.38C1490.62,1090.96 1479.09,1071.95 1482.17,1054.32C1479.49,1071.54 1501.14,1085.97 1517.21,1079.24C1533.29,1072.5 1539.49,1050.67 1532.13,1034.87C1523.5,1016.34 1498.58,1007.51 1480.2,1016.48C1461.83,1025.45 1453.45,1050.52 1462.75,1068.73C1444.15,1058.29 1418.34,1063.25 1404.95,1079.85C1402.64,1082.71 1400.78,1085.87 1399.3,1089.21C1400.38,1095.92 1403.38,1102.33 1408.12,1107.22C1417.57,1117 1433.28,1120.08 1445.73,1114.61C1452.14,1138.02 1476.92,1154.75 1501.03,1151.94C1511.94,1174.15 1535.44,1189.62 1560.15,1190.85C1576.26,1191.65 1592.45,1186.37 1605.39,1176.79C1624.28,1190.69 1648.3,1197.78 1671.64,1194.95C1708.81,1190.43 1741.68,1161.04 1750.3,1124.59C1767.18,1131.55 1787.11,1132.99 1803.38,1124.71C1818.97,1116.78 1829.74,1098.66 1826.49,1081.63L2500,1081.63L2500,1060.41Z' fill='%23FBF37D'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
 }
 
-/* La coda: dall’inizio delle sezioni fino al lato sinistro della nuvola */
+/*
+ * La scia: dall’inizio delle sezioni fino al lato sinistro della nuvola, dove
+ * nel disegno la nuvola la attacca (fra il 41 % e il 50 % della sua altezza).
+ */
 .theme[data-theme-id='dragon-ball'][data-scheme='chiaro'] .sections-indicator::before {
   content: '';
   position: absolute;
-  right: calc(100% - 2px);
-  bottom: 2px;
+  top: 31px;
+  right: calc(100% + 13px);
   width: 2000px;
-  height: 7px;
-  border-radius: 0 6px 6px 0;
-  background: linear-gradient(90deg, rgba(255, 212, 59, 0) 0, rgba(255, 212, 59, 0.35) 70%, #ffd43b 100%);
-  box-shadow: inset 0 -1.5px 0 rgba(201, 138, 0, 0.45);
+  height: 6px;
+  background: var(--db-cloud);
 }
 
 .theme[data-theme-id='dragon-ball'][data-scheme='chiaro'] .sql-editor {
@@ -430,9 +434,14 @@
     text-shadow: 2px 2px 0 var(--db-title-shadow);
   }
 
-  /* Le sezioni scorrono: la coda resta tagliata dalla lista che scorre */
+  /* Le sezioni scorrono: la scia resta tagliata dalla lista, che tiene dentro anche la nuvola */
+  .theme[data-theme-id='dragon-ball'][data-scheme='chiaro'] .sections {
+    padding-bottom: 0;
+  }
+
   .theme[data-theme-id='dragon-ball'][data-scheme='chiaro'] .sections ul {
     overflow-x: auto;
+    padding-bottom: 28px;
   }
 
   .theme[data-theme-id='dragon-ball'][data-scheme='scuro'] .sections {
