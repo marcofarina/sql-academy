@@ -179,13 +179,49 @@ Claude Code, Opus. Consumo reale non misurato.
 
 #### Decisioni ed esito
 
+Completata il 2026-12-09. 72 esercizi in `themes/dragon-ball/esercizi.ts` (`ex-001`–`ex-072`), tutti con la query attesa eseguita su SQLite e il risultato controllato sulla consegna, con almeno una riga. Il mondo resta in bozza fino a F09.
+
+Distribuzione approvata da Marco il 2026-12-09 così come proposta, uguale a quella di Stranger Things; contata con uno script sul file:
+
+| Capitolo | Facile | Medio | Difficile | Totale |
+| --- | --- | --- | --- | --- |
+| `una-tabella` | 12 | 10 | 4 | 26 |
+| `join` | 7 | 8 | 3 | 18 |
+| `aggregazioni` | 7 | 9 | 4 | 20 |
+| `sottoquery-viste` | 2 | 4 | 2 | 8 |
+| Totale | 28 | 31 | 13 | 72 |
+
+Parole chiave coperte: `SELECT`, `WHERE` con `AND` e `OR`, `ORDER BY` e `DESC`, `DISTINCT`, `LIMIT`, `IS NULL` (pianeta, capelli), `IS NOT NULL`, `BETWEEN` su date e su episodi calcolati, `IN` con elenco e con sottoquery, `NOT IN`, `LIKE` («torneo», «Super Saiyan», «Piccolo»), `LENGTH`, `AS`, concatenazione con `||`, `STRFTIME`; colonna calcolata `episodio_fine - episodio_inizio + 1`; `JOIN` fra due e tre tabelle, `LEFT JOIN` con `IS NULL` (saghe senza debutti, combattenti senza trasformazioni); `COUNT`, `COUNT(DISTINCT …)`, `SUM`, `AVG`, `MIN`, `MAX`, `ROUND`, `GROUP BY` su una e due colonne, `HAVING`; sottoquery scalari, con `IN` e `NOT IN`, una annidata su due livelli, nessuna correlata. Esclusi, come approvato per il livello facile: viste, `WITH`, `UNION`, `EXISTS`, sottoquery correlate o nel `FROM`, `CASE`, autojoin, prodotto cartesiano.
+
+Id fissi solo dove la ricetta li ammette, scritti nella consegna con la loro tabella: `ex-015` (saga 11, una tabella) ed `ex-048` (Goku, id 1, aggregazioni). Dai join in poi si filtra per nome; `ex-069` trova la saga di Freezer con una sottoquery.
+
+Righe aggiunte ai dati: nessuna.
+
 #### Scostamenti dal dettaglio
+
+- **Nessun commit intermedio per capitolo** (ricetta, attività 4): i quattro capitoli sono stati scritti di seguito e verificati insieme, con lo script e `check:themes` eseguiti prima del commit di chiusura, che è l’unico della fase.
+- `ex-072` mostra anche `combattente_id`: senza, due righe del risultato erano identiche («Super Saiyan», ordine 1, di Cabba e Caulifla).
 
 #### Verifiche
 
+Superate:
+
+- Script nella cartella temporanea della sessione che esegue con `sqlite3` le 72 query attese sul database del tema: nessuna con zero righe, ogni risultato riletto sulla consegna.
+- `npm run check:themes`: uscita 0; dragon-ball con 72 esercizi, 0 problemi, 0 avvisi.
+- `npm test` (308 test), `npm run lint`, `npm run build`: nessun errore.
+- `node scripts/classifica-dati.ts --controlla`: uscita 0 (il mondo in bozza resta escluso).
+- Procedura manuale con `npm run dev` nel browser integrato dell’app: dieci esercizi (`ex-001`, `ex-002`, `ex-024`, `ex-030`, `ex-036`, `ex-044`, `ex-053`, `ex-061`, `ex-068`, `ex-072`, almeno due per capitolo), per ciascuno una risposta sbagliata respinta con «Non ancora» e una giusta accettata con la notifica «Esercizio risolto»; in `ex-040` il primo suggerimento si apre gratis e il successivo mostra il costo di 5 punti.
+
+Non eseguite: nessuna.
+
 #### Limiti e lavoro residuo
 
+- I progressi delle prove restano nel `localStorage` del browser integrato, sul mondo in bozza: non toccano il sito pubblicato.
+- Passata di `scrittura-umana.md` fatta su consegne e suggerimenti: due suggerimenti riscritti (`ex-045`, `ex-056`).
+
 #### Strumento e modello
+
+Claude Code, Opus. Consumo reale non misurato.
 
 ## F09 — Dragon Ball: veste, icone e uscita dalla bozza
 
