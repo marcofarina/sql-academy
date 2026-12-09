@@ -404,6 +404,8 @@ const PALETTES = {
     ['locandina: livello', '#FFFFFF', '#12233A'],
     ['locandina: titolo', '#FFFFFF', '#1F6FA8'],
     ['locandina: saldo e crediti', '#FFFFFF', '#18598A'],
+    ['voce attiva: testo / nuvola', '#12233A', '#FFD43B'],
+    ['voce attiva: icona / nuvola', '#B23A0A', '#FFD43B', 3],
     ['icone d’accento / cielo in alto', '#B23A0A', '#8FCDF0', 3],
     ['icone d’accento / fondo', '#B23A0A', '#E9F6FC', 3],
     ['icone d’accento / superficie', '#B23A0A', '#FFFFFF', 3],

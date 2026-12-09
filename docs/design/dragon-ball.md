@@ -121,7 +121,7 @@ Tutte decorative (`aria-hidden="true"` o pseudo-elementi), senza immagini dell�
 - **Intestazione:** trasparente sul cielo; separatore fra marchio e nome del tema 1 px `rgba(18,35,58,.25)`.
 - **Orizzonte:** sotto la barra delle sezioni una linea di 2 px `--db-horizon`, lungo cui corre la coda.
 - **Indicatore della sezione:** il guscio sposta `.sections-indicator` da una voce all’altra; il tema lo mette **dietro** le voci (`.sections-indicator { z-index: 0 }`, `.sections a { position: relative; z-index: 1 }`), così il nome della sezione resta sopra il disegno. Tavole `V-chiaro-1280`, `V-chiaro-375` e `V-sezioni-chiaro`.
-  - **Nuvola:** `::after`, larga quanto la voce più 12 px per lato, alta 32 px, a 3 px dal bordo inferiore della voce; disegno SVG della tavola, viewBox 96 × 26 deformato in larghezza (`preserveAspectRatio="none"`, contorno con `vector-effect="non-scaling-stroke"`), riempimento `--db-cloud`, contorno 1,6 px `--db-cloud-line`. Il corpo della nuvola sta dietro il nome della sezione: testo `--color-text` su `--db-cloud`, 12,1:1.
+  - **Nuvola:** `::after`, larga quanto la voce più 12 px per lato, alta 32 px, a 3 px dal bordo inferiore della voce; disegno SVG della tavola, viewBox 96 × 26 deformato in larghezza (`preserveAspectRatio="none"`, contorno con `vector-effect="non-scaling-stroke"`), riempimento `--db-cloud`, contorno 1,6 px `--db-cloud-line`. Il corpo della nuvola sta dietro il nome della sezione: testo `--color-text` su `--db-cloud` 11,10:1, icona `--color-accent-ink` su `--db-cloud` 4,21:1.
   - **Goku:** seduto sul lato destro della nuvola, circa 30 × 38 px, a 22 px dal bordo inferiore dell’indicatore, che sporge sopra la voce. Nella stessa immagine della nuvola o in un secondo strato: F09 sceglie. Disegno stilizzato da fare in F09 dalle reference di Marco (vedi «Icone tematiche»); nelle tavole è un segnaposto tratteggiato.
   - **Coda:** `::before`, una striscia alta 7 px che parte da sotto il lato sinistro della nuvola (`right: calc(100% - 14px)`, `bottom: -1px` rispetto alla nuvola) e va verso sinistra per 2000 px, `linear-gradient(90deg, rgba(255,212,59,0) 0, rgba(255,212,59,.35) 70%, #FFD43B 100%)`, filo inferiore `inset 0 -1.5px 0 rgba(201,138,0,.45)`, raggio 6 px a destra. La lista delle sezioni la taglia al suo bordo sinistro (`overflow-x: clip` a desktop; a 375 px la lista scorre già con `overflow-x: auto`): così la coda va sempre dall’inizio delle sezioni alla nuvola, assente su «Sandbox» e lunghissima su «Modello logico», e si allunga o si accorcia durante il viaggio senza nulla di nuovo nel contratto. Sta sotto i nomi delle voci, lungo l’orizzonte.
   - **Spazio:** la barra delle sezioni ha 28 px di margine superiore perché Goku sporga sul cielo; a 375 px lo spazio deve stare **dentro** la lista che scorre, altrimenti `overflow-x: auto` taglia la testa. La voce attiva ha testo `--color-text` e icona `--color-accent-ink`.
@@ -189,6 +189,8 @@ Misurati il 2026-12-09 con `node docs/design/contrasto.mjs`. Soglia 4,5:1 per il
 | Coppia | Chiaro | Scuro |
 | --- | --- | --- |
 | testo / cielo in alto | 9,16:1 | — |
+| voce attiva: testo / nuvola | 11,10:1 | — |
+| voce attiva: icona / nuvola (min 3) | 4,21:1 | — |
 | testo / fondo | 14,36:1 | 15,82:1 |
 | testo / superficie | 15,82:1 | 14,12:1 |
 | testo / superficie 2 | 14,18:1 | 12,15:1 |
