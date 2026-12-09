@@ -1,2 +1,60 @@
-/* Locandina provvisoria: aggiungi qui le regole confinate al tema. */
-.poster[data-theme-id="dragon-ball"] { }
+/*
+ * Fronte della locandina di Dragon Ball sulla pagina iniziale
+ * (docs/design/dragon-ball.md, sezione «Locandina»): cielo di giorno sopra il
+ * mare, la nuvola gialla con la scia e un’isoletta con la casetta e la palma.
+ * Il disegno è l’SVG della tavola, incluso come data URI. Il fronte è chiaro in
+ * ogni schema del sito. Ogni selettore comincia con la radice della locandina
+ * del tema (vedi src/themes/contract.ts).
+ */
+
+.poster[data-theme-id='dragon-ball'] {
+  --poster-band-1: #1f6fa8;
+  --poster-band-2: #b23a0a;
+  --poster-band-split: 60%;
+}
+
+.poster[data-theme-id='dragon-ball'] .poster-front {
+  justify-content: flex-start;
+  padding: 18px 18px 16px;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 230 345'%3E%3Cellipse cx='170' cy='40' rx='34' ry='12' fill='%23FFFFFF'/%3E%3Cellipse cx='186' cy='32' rx='20' ry='12' fill='%23FFFFFF'/%3E%3Cellipse cx='60' cy='120' rx='40' ry='10' fill='%23FFFFFF' opacity='.8'/%3E%3Cpath d='M120 150C112 150 112 140 121 140C121 131 134 130 138 137C142 128 157 128 159 137C164 130 179 132 178 141C186 137 199 140 196 147C203 148 203 155 196 155L124 155C117 155 115 150 120 150Z' fill='%23FFD43B' stroke='%23C98A00' stroke-width='1.8'/%3E%3Cpath d='M140 156C150 166 168 170 186 162' fill='none' stroke='%23FFFFFF' stroke-width='1.5' stroke-dasharray='3 4' opacity='.8'/%3E%3Cellipse cx='160' cy='256' rx='58' ry='10' fill='%23F2D59A'/%3E%3Crect x='140' y='226' width='34' height='24' fill='%23F29BB7'/%3E%3Cpath d='M136 228L157 212L178 228Z' fill='%23D2554B'/%3E%3Crect x='153' y='236' width='8' height='14' fill='%237A3B2E'/%3E%3Cpath d='M190 252C190 236 192 222 198 210' fill='none' stroke='%238A5A2B' stroke-width='3'/%3E%3Cpath d='M198 210C188 204 178 206 172 212M198 210C206 200 216 200 222 204M198 210C200 198 194 190 186 188' fill='none' stroke='%232F8A3E' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat,
+    linear-gradient(180deg, #86c9ef 0, #bfe4f8 44%, #1f6fa8 54%, #18598a 100%);
+  color: #ffffff;
+}
+
+.poster[data-theme-id='dragon-ball'] .poster-motto {
+  max-width: 150px;
+  color: #123266;
+  font-size: 12px;
+  font-style: italic;
+  line-height: 1.35;
+}
+
+.poster[data-theme-id='dragon-ball'] .poster-level {
+  background: #12233a;
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.poster[data-theme-id='dragon-ball'] .poster-front-title {
+  margin: auto 0 8px;
+  color: #ffffff;
+  font-family: 'Mochiy Pop One', sans-serif;
+  font-size: 36px;
+  font-weight: 400;
+  line-height: 0.95;
+  text-shadow: 3px 3px 0 #b23a0a;
+}
+
+.poster[data-theme-id='dragon-ball'] .theme-balance {
+  color: #ffffff;
+}
+
+.poster[data-theme-id='dragon-ball'] .poster-credits {
+  color: #ffffff;
+  font-family: 'Atkinson Hyperlegible Next', sans-serif;
+  font-size: 10.5px;
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1.35;
+}

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- RB Icons · fighting-stick -->
+  <path class="rb-secondary" fill="currentColor" opacity=".4" d="M104.8 311.1L311.1 104.8L407.2 200.9L200.9 407.2L104.8 311.1Z"/>
+  <path class="rb-primary" fill="currentColor" d="M19.9 395.9L104.8 311.1L200.9 407.2L116.1 492.1A68 68 0 0 1 19.9 492.1L19.9 492.1A68 68 0 0 1 19.9 395.9ZM311.1 104.8L395.9 19.9A68 68 0 0 1 492.1 19.9L492.1 19.9A68 68 0 0 1 492.1 116.1L407.2 200.9L311.1 104.8Z"/>
+</svg>

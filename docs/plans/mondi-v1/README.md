@@ -12,7 +12,7 @@ Costruzione degli otto mondi nuovi di SQL Academy scelti in F08 del piano `porta
 | F06 | Dragon Ball: dominio, database e traccia | F05 | Opus | Sol | `medium` | medio | completata | 2026-12-06 09:50 | [P-F06](#p-f06) | [F06](mondo-dragon-ball.md) |
 | F07 | Dragon Ball: studio della veste | F06 | Opus | — | `medium` | medio | completata | 2026-12-09 09:25 | [P-F07](#p-f07) | [F07](mondo-dragon-ball.md) |
 | F08 | Dragon Ball: esercizi | F06 | Opus | Sol | `medium` | alto | completata | 2026-12-09 09:55 | [P-F08](#p-f08) | [F08](mondo-dragon-ball.md) |
-| F09 | Dragon Ball: veste, icone e uscita dalla bozza | F07, F08 | Opus | Sol | `medium` | medio | da fare | — | [P-F09](#p-f09) | [F09](mondo-dragon-ball.md) |
+| F09 | Dragon Ball: veste, icone e uscita dalla bozza | F07, F08 | Opus | Sol | `medium` | medio | completata | 2026-12-09 10:41 | [P-F09](#p-f09) | [F09](mondo-dragon-ball.md) |
 | F10 | Sherlock Holmes: dominio, database e traccia | F05 | Opus | Sol | `medium` | medio | da fare | — | [P-F10](#p-f10) | [F10](mondo-sherlock-holmes.md) |
 | F11 | Sherlock Holmes: studio della veste | F10 | Opus | — | `medium` | medio | da fare | — | [P-F11](#p-f11) | [F11](mondo-sherlock-holmes.md) |
 | F12 | Sherlock Holmes: esercizi | F10 | Opus | Sol | `medium` | alto | da fare | — | [P-F12](#p-f12) | [F12](mondo-sherlock-holmes.md) |
@@ -824,6 +824,13 @@ Una riga per icona nuova o con un uso nuovo, compilata dalla fase D che la usa.
 | `flashlight` | Stati vuoti di Stranger Things | F05 | nuova RB, commit `a42eaeb` | approvata |
 | `bicycle` | Pulsanti che avviano una sessione in Stranger Things | F05 | nuova RB, commit `a42eaeb` | approvata |
 | `cassette-tape` | «Azzera i progressi» in Stranger Things | F05 | nuova RB, commit `a42eaeb` | approvata dopo due revisioni del nastro |
+| `flying-cloud` | Emblema dello schema chiaro di Dragon Ball | F09 | nuova RB, commit `40e0bb3` del repo `icone` | approvata |
+| `star-orb` | Emblema dello schema scuro di Dragon Ball: sfera con tre stelle, chiesta da Marco | F09 | nuova RB, commit `40e0bb3` | approvata |
+| `kame-badge` | Icona della sezione Sandbox di Dragon Ball: disco con l’ideogramma 亀, chiesto da Marco | F09 | nuova RB, commit `40e0bb3` | approvata alla seconda versione (ideogramma più piccolo) |
+| `palm-island` | Esercizio risolto in Dragon Ball | F09 | nuova RB, commit `40e0bb3` | approvata |
+| `radar` | Stati vuoti di Dragon Ball | F09 | nuova RB, commit `40e0bb3` | approvata alla seconda versione (senza pulsante) |
+| `fighting-stick` | Pulsanti che avviano una sessione in Dragon Ball | F09 | nuova RB, commit `40e0bb3` | approvata alla seconda versione (spessore uniforme) |
+| `capsule` | «Azzera i progressi» in Dragon Ball | F09 | nuova RB, commit `40e0bb3` | approvata alla seconda versione (capsula verticale) |
 
 ## Aggiornamenti di stato
 
@@ -837,3 +844,4 @@ Una riga per icona nuova o con un uso nuovo, compilata dalla fase D che la usa.
 | 2026-12-05 | Stranger Things pubblicato (Claude Code, Opus): fast-forward di `main` a `dev`, come nelle pubblicazioni precedenti, workflow superato, classifica ripubblicata. Prove sul sito superate per locandina, scheda, sei sezioni nei due schemi e classifica del mondo; non eseguita la prova con lo zaino aperto, che richiede quello di Marco. |
 | 2026-12-06 | F06 completata (Claude Code, Opus): `themes/dragon-ball/` in bozza con 23 saghe di *Dragon Ball*, *Z* e *Super*, 68 combattenti e 37 trasformazioni, ER, modello logico e traccia «Il registro del club di anime», approvati da Marco. Numerazione giapponese degli episodi, nomi del doppiaggio italiano (alcuni senza fonte scritta, approvati). Fonti Wikipedia e Kanzenshuu. |
 | 2026-12-09 | F08 completata (Claude Code, Opus): 72 esercizi di Dragon Ball su SQLite, distribuzione approvata da Marco come quella di Stranger Things (26 una tabella, 18 join, 20 aggregazioni, 8 sottoquery; 28 facili, 31 medi, 13 difficili); `check:themes` senza avvisi sul mondo, dieci esercizi provati nel browser. Nessun dato nuovo; un solo commit, senza intermedi. |
+| 2026-12-09 | F09 completata (Claude Code, Opus): veste chiara e scura e locandina di Dragon Ball, Mochiy Pop One ridotto ai caratteri latini (22 KB), sette icone RB nuove (commit `40e0bb3` del repo `icone`), `draft` tolto e dati della classifica rigenerati. Nuvola dell’indicatore senza Goku: Claude non disegna il personaggio. Restano a Marco pubblicazione e ripubblicazione della classifica. |

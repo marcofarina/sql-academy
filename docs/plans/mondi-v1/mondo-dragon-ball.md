@@ -235,10 +235,49 @@ Claude Code, Opus. Consumo reale non misurato.
 
 #### Decisioni ed esito
 
+Completata il 2026-12-09. Dragon Ball esce dalla bozza ed è pronto da pubblicare.
+
+- **Veste:** `themes/dragon-ball/stile.css` applica la specifica nei due schemi. Il chiaro ha il cielo con le nuvole, l’orizzonte dorato, la nuvola gialla dietro la voce attiva e la coda che parte dalla prima sezione. Lo scuro ha il bagliore verde, il lampo che si accende ogni 13 s con la luce verde sulla pagina e la sfera accesa con la linea sotto la voce attiva. Movimento ridotto: lampo fermo, senza bagliore.
+- **Locandina:** `themes/dragon-ball/locandina.css`, con l’SVG della tavola `V-locandina`. Banda del retro come proposta nella specifica.
+- **Carattere:** `fonts/MochiyPopOne-Regular-latino.woff2` (22 KB, 24 KB nel build) con `fonts/MochiyPopOne-OFL.txt`, dal file di `google/fonts` (5,2 MB). Comando: `pyftsubset MochiyPopOne-Regular.ttf --unicodes="U+0020-007E,U+00A0-00FF,U+0152-0153,U+2013-2014,U+2018-201A,U+201C-201E,U+2026,U+20AC" --flavor=woff2 --layout-features='*'`.
+- **Icone:** sette RB nuove, commit `40e0bb3` del repo `icone`, approvate da Marco sul render a 128 px. Le prime tre al primo giro, le altre quattro alla seconda versione. Nel manifest: `flying-cloud` emblema del chiaro, `star-orb` emblema dello scuro, `kame-badge` per la sezione Sandbox (`icons.sections`), `palm-island` per il risolto, `radar` per gli stati vuoti, `fighting-stick` per la sessione, `capsule` per «Azzera i progressi». Nessuna icona riusata: nessuna del catalogo aveva questi soggetti.
+- **Uscita dalla bozza:** tolto `draft`; `npm run classifica:dati` scrive `dragon-ball 72` in `servizi/classifica/src/esercizi.json`.
+- **`--editor-selection`:** azzurro `rgba(142, 201, 255, 0.3)` nel chiaro, verde `rgba(143, 214, 180, 0.28)` nello scuro, come gli altri mondi.
+
 #### Scostamenti dal dettaglio
+
+- **Nessun Goku sulla nuvola.** Marco ha chiesto Goku disegnato preciso, con i suoi tratti, dalle sue reference e poi come ombra da un’immagine allegata; Claude non disegna personaggi protetti, nemmeno su autorizzazione di Marco. La nuvola resta sola, quindi le sezioni non hanno il margine superiore di 28 px per la testa. Una figura originale si può aggiungere in seguito.
+- **Sfere con le stelle**, escluse dalla specifica, chieste da Marco in questa fase: `star-orb` (tre stelle) è l’emblema dello scuro. La sfera dell’indicatore resta senza stelle.
+- **Ideogramma 亀 nella Sandbox**, chiesto da Marco: disco con il carattere disegnato tratto per tratto dalla struttura del carattere (visto in Noto Sans JP, non ricalcato), a tratti di 28 unità invece dei 32 minimi di STILE.md: con sei orizzontali sopra l’uncino non starebbe nel disco. Deroga annotata nel catalogo della libreria.
+- **Uso di `palm-island`:** esercizio risolto, scelta di Claude non discussa (l’isola su cui ci si riposa dopo l’allenamento).
+- **Nomi delle icone:** `energy-orb` è diventata `star-orb`, con le stelle; `kame-badge` non era nella proposta.
+- **Nuvola dell’indicatore:** la lista delle sezioni è spostata di 12 px a sinistra (`margin-inline-start: -12px`, `padding-inline-start: 12px`). Senza, il taglio della coda (`overflow-x: clip`) tagliava anche la parte della nuvola che sporge dalla prima voce.
+- **Pulsanti secondari del chiaro:** fondo `--color-surface` solo dentro `main` e non sui pulsanti premuti, altrimenti il selettore «Schema / Codice SQL» del modello logico diventava bianco su bianco.
 
 #### Verifiche
 
+Superate:
+
+- `npm run check:themes`: uscita 0, nessun problema sul mondo.
+- `node scripts/classifica-dati.ts --controlla`: uscita 0, con `dragon-ball` (72 esercizi).
+- `node docs/design/contrasto.mjs dragon-ball-chiaro` e `… dragon-ball-scuro`: uscita 0. Colori non cambiati dalla specifica.
+- `npm test` (33 file, 309 test), `npm run lint`, `npm run build`: nessun errore.
+- `npm run test:e2e`: 7 prove superate (provano solo Star Wars e Il Signore degli Anelli).
+- Icone: `python3 tools/validate.py` nella libreria, 0 errori; avvisi di copertura come altre icone del catalogo.
+- Browser integrato con `npm run dev`, a 1280 px: sandbox con la query delle tavole nei due schemi (confrontata con `V-chiaro-1280` e `V-scuro-1280`), Modello logico con la coda lunga, lampo acceso e spento. A 375 px: Addestramento nel chiaro, con nuvola, bastone e capsula. Pagina iniziale: locandina in cima al mucchio dei facili, «In arrivo» di Dragon Ball sparita.
+- Esercizio `ex-003` risolto: +10 punti, saldo del mondo da 210 a 220, progressi solo in `sql-academy:dragon-ball:v2`.
+
+Non eseguite:
+
+- Procedura con `npm run build && npm run preview`: le prove sono state fatte con `npm run dev`, sullo stesso CSS.
+- «Azzera i progressi» del mondo: avrebbe cancellato i progressi di prova di Marco nel browser integrato; la funzione è comune e coperta dai test.
+- Le cinque sezioni diverse dalla Sandbox a 375 px nello scuro, una per una, e la locandina a 375 px.
+
 #### Limiti e lavoro residuo
 
+- Pubblicare (merge di `dev` in `main`) e ripubblicare il servizio della classifica: senza, gli esercizi di Dragon Ball non entrano in classifica. Restano a Marco.
+- Sulla locandina il titolo «Dragon Ball» va su due righe e copre in parte l’isoletta, come nella tavola.
+
 #### Strumento e modello
+
+Claude Code, Opus. Consumo reale non misurato.

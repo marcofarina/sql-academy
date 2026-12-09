@@ -15,6 +15,296 @@
   "difficile": 60
  },
  "themes": {
+  "dragon-ball": {
+   "ex-001": {
+    "difficulty": "facile",
+    "hints": 2
+   },
+   "ex-002": {
+    "difficulty": "facile",
+    "hints": 2
+   },
+   "ex-003": {
+    "difficulty": "facile",
+    "hints": 2
+   },
+   "ex-004": {
+    "difficulty": "facile",
+    "hints": 2
+   },
+   "ex-005": {
+    "difficulty": "facile",
+    "hints": 2
+   },
+   "ex-006": {
+    "difficulty": "facile",
+    "hints": 2
+   },
+   "ex-007": {
+    "difficulty": "facile",
+    "hints": 2
+   },
+   "ex-008": {
+    "difficulty": "facile",
+    "hints": 2
+   },
+   "ex-009": {
+    "difficulty": "facile",
+    "hints": 2
+   },
+   "ex-010": {
+    "difficulty": "facile",
+    "hints": 2
+   },
+   "ex-011": {
+    "difficulty": "facile",
+    "hints": 2
+   },
+   "ex-012": {
+    "difficulty": "facile",
+    "hints": 2
+   },
+   "ex-013": {
+    "difficulty": "medio",
+    "hints": 2
+   },
+   "ex-014": {
+    "difficulty": "medio",
+    "hints": 2
+   },
+   "ex-015": {
+    "difficulty": "medio",
+    "hints": 2
+   },
+   "ex-016": {
+    "difficulty": "medio",
+    "hints": 2
+   },
+   "ex-017": {
+    "difficulty": "medio",
+    "hints": 2
+   },
+   "ex-018": {
+    "difficulty": "medio",
+    "hints": 2
+   },
+   "ex-019": {
+    "difficulty": "medio",
+    "hints": 2
+   },
+   "ex-020": {
+    "difficulty": "medio",
+    "hints": 2
+   },
+   "ex-021": {
+    "difficulty": "medio",
+    "hints": 2
+   },
+   "ex-022": {
+    "difficulty": "medio",
+    "hints": 2
+   },
+   "ex-023": {
+    "difficulty": "difficile",
+    "hints": 2
+   },
+   "ex-024": {
+    "difficulty": "difficile",
+    "hints": 2
+   },
+   "ex-025": {
+    "difficulty": "difficile",
+    "hints": 2
+   },
+   "ex-026": {
+    "difficulty": "difficile",
+    "hints": 2
+   },
+   "ex-027": {
+    "difficulty": "facile",
+    "hints": 2
+   },
+   "ex-028": {
+    "difficulty": "facile",
+    "hints": 2
+   },
+   "ex-029": {
+    "difficulty": "facile",
+    "hints": 2
+   },
+   "ex-030": {
+    "difficulty": "facile",
+    "hints": 2
+   },
+   "ex-031": {
+    "difficulty": "facile",
+    "hints": 2
+   },
+   "ex-032": {
+    "difficulty": "facile",
+    "hints": 2
+   },
+   "ex-033": {
+    "difficulty": "facile",
+    "hints": 2
+   },
+   "ex-034": {
+    "difficulty": "medio",
+    "hints": 2
+   },
+   "ex-035": {
+    "difficulty": "medio",
+    "hints": 2
+   },
+   "ex-036": {
+    "difficulty": "medio",
+    "hints": 2
+   },
+   "ex-037": {
+    "difficulty": "medio",
+    "hints": 2
+   },
+   "ex-038": {
+    "difficulty": "medio",
+    "hints": 2
+   },
+   "ex-039": {
+    "difficulty": "medio",
+    "hints": 2
+   },
+   "ex-040": {
+    "difficulty": "medio",
+    "hints": 2
+   },
+   "ex-041": {
+    "difficulty": "medio",
+    "hints": 2
+   },
+   "ex-042": {
+    "difficulty": "difficile",
+    "hints": 2
+   },
+   "ex-043": {
+    "difficulty": "difficile",
+    "hints": 2
+   },
+   "ex-044": {
+    "difficulty": "difficile",
+    "hints": 2
+   },
+   "ex-045": {
+    "difficulty": "facile",
+    "hints": 2
+   },
+   "ex-046": {
+    "difficulty": "facile",
+    "hints": 2
+   },
+   "ex-047": {
+    "difficulty": "facile",
+    "hints": 2
+   },
+   "ex-048": {
+    "difficulty": "facile",
+    "hints": 2
+   },
+   "ex-049": {
+    "difficulty": "facile",
+    "hints": 2
+   },
+   "ex-050": {
+    "difficulty": "facile",
+    "hints": 2
+   },
+   "ex-051": {
+    "difficulty": "facile",
+    "hints": 2
+   },
+   "ex-052": {
+    "difficulty": "medio",
+    "hints": 2
+   },
+   "ex-053": {
+    "difficulty": "medio",
+    "hints": 2
+   },
+   "ex-054": {
+    "difficulty": "medio",
+    "hints": 2
+   },
+   "ex-055": {
+    "difficulty": "medio",
+    "hints": 2
+   },
+   "ex-056": {
+    "difficulty": "medio",
+    "hints": 2
+   },
+   "ex-057": {
+    "difficulty": "medio",
+    "hints": 2
+   },
+   "ex-058": {
+    "difficulty": "medio",
+    "hints": 2
+   },
+   "ex-059": {
+    "difficulty": "medio",
+    "hints": 2
+   },
+   "ex-060": {
+    "difficulty": "medio",
+    "hints": 2
+   },
+   "ex-061": {
+    "difficulty": "difficile",
+    "hints": 2
+   },
+   "ex-062": {
+    "difficulty": "difficile",
+    "hints": 2
+   },
+   "ex-063": {
+    "difficulty": "difficile",
+    "hints": 2
+   },
+   "ex-064": {
+    "difficulty": "difficile",
+    "hints": 2
+   },
+   "ex-065": {
+    "difficulty": "facile",
+    "hints": 2
+   },
+   "ex-066": {
+    "difficulty": "facile",
+    "hints": 2
+   },
+   "ex-067": {
+    "difficulty": "medio",
+    "hints": 2
+   },
+   "ex-068": {
+    "difficulty": "medio",
+    "hints": 2
+   },
+   "ex-069": {
+    "difficulty": "medio",
+    "hints": 2
+   },
+   "ex-070": {
+    "difficulty": "medio",
+    "hints": 2
+   },
+   "ex-071": {
+    "difficulty": "difficile",
+    "hints": 2
+   },
+   "ex-072": {
+    "difficulty": "difficile",
+    "hints": 2
+   }
+  },
   "lotr": {
    "ex-001": {
     "difficulty": "facile",

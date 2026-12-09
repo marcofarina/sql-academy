@@ -1,2 +1,450 @@
-/* Veste provvisoria: aggiungi qui le regole confinate al tema. */
-.theme[data-theme-id="dragon-ball"] { }
+/*
+ * Veste Dragon Ball (docs/design/dragon-ball.md, approvata in F07 di mondi-v1):
+ * schema chiaro «l’isola sotto il cielo» e schema scuro «la notte del drago».
+ * Ogni selettore comincia con la radice del guscio del tema (vedi
+ * src/themes/contract.ts).
+ *
+ * Carattere del tema: Mochiy Pop One (SIL OFL 1.1, licenza in fonts/), ridotto
+ * ai caratteri latini con pyftsubset. Nuvola e lampo sono i disegni SVG delle
+ * tavole, inclusi come data URI.
+ */
+
+@font-face {
+  font-family: 'Mochiy Pop One';
+  src: url('./fonts/MochiyPopOne-Regular-latino.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+
+/* ---------------------------------------------------------------- comuni */
+
+.theme[data-theme-id='dragon-ball'] {
+  --font-body: 'Atkinson Hyperlegible Next', system-ui, sans-serif;
+  --font-mono: 'Atkinson Hyperlegible Mono', ui-monospace, monospace;
+  --font-display: 'Mochiy Pop One', sans-serif;
+  --display-weight: 400;
+  --display-tracking: 0;
+  --h1-size: 60px;
+  --theme-name-size: 28px;
+  --radius: 14px;
+}
+
+.theme[data-theme-id='dragon-ball'] .page {
+  position: relative;
+}
+
+.theme[data-theme-id='dragon-ball'] main {
+  isolation: isolate;
+}
+
+.theme[data-theme-id='dragon-ball'] h1 {
+  line-height: 1.15;
+}
+
+/* Pulsanti a pillola */
+.theme[data-theme-id='dragon-ball'] button,
+.theme[data-theme-id='dragon-ball'] a.button {
+  padding: 0 22px;
+  border-radius: 999px;
+}
+
+.theme[data-theme-id='dragon-ball'] .scheme-switch button {
+  min-height: 36px;
+  padding: 0 14px;
+  font-size: 15px;
+}
+
+.theme[data-theme-id='dragon-ball'] .sql-editor {
+  border-radius: 16px;
+}
+
+.theme[data-theme-id='dragon-ball'] .table-scroll {
+  border-radius: 12px;
+}
+
+.theme[data-theme-id='dragon-ball'] .schema-panel h2 {
+  font-size: 22px;
+}
+
+.theme[data-theme-id='dragon-ball'] .result figcaption {
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 400;
+}
+
+/* ----------------------------------------- chiaro: l’isola sotto il cielo */
+
+.theme[data-theme-id='dragon-ball'][data-scheme='chiaro'] {
+  --color-bg: #e9f6fc;
+  --color-surface: #ffffff;
+  --color-surface-2: #eaf4fa;
+  --color-border: #9dbbd0;
+  --color-rule: #dce9f2;
+  --color-text: #12233a;
+  --color-muted: #3e5368;
+  --color-accent: #b23a0a;
+  --color-accent-hover: #8a2e08;
+  --color-accent-text: #ffffff;
+  --color-accent-ink: #b23a0a;
+  --color-link: #1e4e9c;
+  --color-link-hover: #123266;
+  --color-control-border: #4f6a85;
+  --focus-color: var(--color-link);
+  --color-null: #6a3d9e;
+  --color-error: #8e1f18;
+  --color-error-bg: #fbe6e0;
+  --color-error-border: #d58c7e;
+  --color-warning: #6e4300;
+  --color-warning-bg: #fcefd2;
+  --color-warning-border: #d9a84a;
+  --color-success: #1d5e37;
+  --color-success-bg: #e2f2e7;
+  --color-success-border: #8dbb9c;
+  --editor-bg: #10213a;
+  --editor-text: #eef3fa;
+  --editor-rule: #2a3c58;
+  --editor-selection: rgba(142, 201, 255, 0.3);
+  --code-gutter: #8e9fb8;
+  --code-keyword: #ffa25a;
+  --code-number: #8ec9ff;
+  --code-punct: #c5cedd;
+  --code-string: #b7e5a4;
+  --code-comment: #a3b1c6;
+  --sections-rule: var(--db-horizon);
+  --db-cloud: #ffd43b;
+  --db-cloud-line: #c98a00;
+  --db-horizon: #f2b33d;
+  --db-title-shadow: #f7b648;
+
+  color-scheme: light;
+  /* Il cielo dell’isola, con due nuvole bianche che scorrono con la pagina */
+  background:
+    radial-gradient(60px 17px at 1040px 150px, #ffffff 98%, transparent) no-repeat,
+    radial-gradient(40px 20px at 1090px 130px, #ffffff 98%, transparent) no-repeat,
+    radial-gradient(80px 15px at 180px 210px, rgba(255, 255, 255, 0.85) 98%, transparent) no-repeat,
+    radial-gradient(35px 15px at 230px 190px, rgba(255, 255, 255, 0.85) 98%, transparent) no-repeat,
+    linear-gradient(180deg, #8fcdf0 0, #c4e6f8 240px, #e9f6fc 520px, #f3fafd 900px, var(--color-bg) 900px) no-repeat,
+    var(--color-bg);
+}
+
+.theme[data-theme-id='dragon-ball'][data-scheme='chiaro'] .site-bar {
+  background: transparent;
+}
+
+.theme[data-theme-id='dragon-ball'][data-scheme='chiaro'] .scheme-switch {
+  background: rgba(255, 255, 255, 0.6);
+}
+
+.theme[data-theme-id='dragon-ball'][data-scheme='chiaro'] .scheme-switch button[aria-pressed='true'] {
+  color: #ffffff;
+}
+
+.theme[data-theme-id='dragon-ball'][data-scheme='chiaro'] h1 {
+  text-shadow: 3px 3px 0 var(--db-title-shadow);
+}
+
+/* L’orizzonte dorato sotto le sezioni, lungo cui corre la coda della nuvola */
+.theme[data-theme-id='dragon-ball'][data-scheme='chiaro'] .sections {
+  border-bottom-width: 2px;
+}
+
+/*
+ * La lista taglia la coda al suo bordo sinistro: la coda parte dalla prima
+ * sezione. Il bordo è spostato di 12 px a sinistra, quanto sporge la nuvola.
+ */
+.theme[data-theme-id='dragon-ball'][data-scheme='chiaro'] .sections ul {
+  overflow-x: clip;
+  margin-inline-start: -12px;
+  padding-inline-start: 12px;
+}
+
+/* L’indicatore sta dietro le voci: il nome della sezione resta sopra la nuvola */
+.theme[data-theme-id='dragon-ball'][data-scheme='chiaro'] .sections-indicator {
+  z-index: 0;
+}
+
+.theme[data-theme-id='dragon-ball'][data-scheme='chiaro'] .sections a {
+  z-index: 1;
+}
+
+/* La nuvola gialla: si allarga con la voce, il contorno resta sottile */
+.theme[data-theme-id='dragon-ball'][data-scheme='chiaro'] .sections-indicator::after {
+  left: -12px;
+  right: -12px;
+  bottom: 3px;
+  height: 32px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 26' preserveAspectRatio='none'%3E%3Cpath d='M8 20C2 20 2 12 9 12C9 5 19 4 22 10C25 3 37 3 39 10C43 4 55 5 55 12C60 7 71 8 70 14C76 10 88 12 86 18C92 19 92 24 86 24L10 24C4 24 3 20 8 20Z' fill='%23FFD43B' stroke='%23C98A00' stroke-width='1.6' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+}
+
+/* La coda: dall’inizio delle sezioni fino al lato sinistro della nuvola */
+.theme[data-theme-id='dragon-ball'][data-scheme='chiaro'] .sections-indicator::before {
+  content: '';
+  position: absolute;
+  right: calc(100% - 2px);
+  bottom: 2px;
+  width: 2000px;
+  height: 7px;
+  border-radius: 0 6px 6px 0;
+  background: linear-gradient(90deg, rgba(255, 212, 59, 0) 0, rgba(255, 212, 59, 0.35) 70%, #ffd43b 100%);
+  box-shadow: inset 0 -1.5px 0 rgba(201, 138, 0, 0.45);
+}
+
+.theme[data-theme-id='dragon-ball'][data-scheme='chiaro'] .sql-editor {
+  border: 2px solid #10213a;
+  box-shadow: 0 6px 0 rgba(16, 33, 58, 0.12);
+}
+
+.theme[data-theme-id='dragon-ball'][data-scheme='chiaro'] button.primary,
+.theme[data-theme-id='dragon-ball'][data-scheme='chiaro'] a.button.primary {
+  box-shadow: 0 3px 0 #7e2a07;
+}
+
+.theme[data-theme-id='dragon-ball'][data-scheme='chiaro'] main button:not(.primary):not([aria-pressed='true']),
+.theme[data-theme-id='dragon-ball'][data-scheme='chiaro'] main a.button:not(.primary) {
+  background: var(--color-surface);
+}
+
+/* I pulsanti della barra stanno sul cielo */
+.theme[data-theme-id='dragon-ball'][data-scheme='chiaro'] .site-back,
+.theme[data-theme-id='dragon-ball'][data-scheme='chiaro'] .site-guide,
+.theme[data-theme-id='dragon-ball'][data-scheme='chiaro'] .site-ranking,
+.theme[data-theme-id='dragon-ball'][data-scheme='chiaro'] .zaino-link {
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.7);
+}
+
+/* ------------------------------------------- scuro: la notte del drago */
+
+.theme[data-theme-id='dragon-ball'][data-scheme='scuro'] {
+  --color-bg: #0a1714;
+  --color-surface: #11231f;
+  --color-surface-2: #173029;
+  --color-border: #2e4a41;
+  --color-rule: #1b332c;
+  --color-text: #e5f1ec;
+  --color-muted: #a5bdb3;
+  --color-accent: #ff8c33;
+  --color-accent-hover: #ffa65c;
+  --color-accent-text: #0a1714;
+  --color-accent-ink: #ffb25c;
+  --color-link: #8fd6b4;
+  --color-link-hover: #c6f0dc;
+  --color-control-border: #6f8d82;
+  --focus-color: var(--color-accent-ink);
+  --color-null: #d3a6ff;
+  --color-error: #ffafa3;
+  --color-error-bg: #2a1815;
+  --color-error-border: #7e3a2e;
+  --color-warning: #ffd27a;
+  --color-warning-bg: #262010;
+  --color-warning-border: #7e6420;
+  --color-success: #a8e0be;
+  --color-success-bg: #12251b;
+  --color-success-border: #2e6b49;
+  --editor-bg: #06100e;
+  --editor-text: #e5f1ec;
+  --editor-rule: #1b332c;
+  --editor-selection: rgba(143, 214, 180, 0.28);
+  --code-gutter: #7f998f;
+  --code-keyword: #ffa35c;
+  --code-number: #9fd8ff;
+  --code-punct: #a9bdb5;
+  --code-string: #b9e6a6;
+  --code-comment: #8a9e96;
+  --sections-rule: var(--color-border);
+  --db-title: #ffe6c9;
+  --db-glow: #ff8c33;
+  --db-bolt: #7fe0a8;
+
+  position: relative;
+  color-scheme: dark;
+  /* Bagliore verde in alto a destra, riflesso arancione in basso a sinistra */
+  background:
+    radial-gradient(ellipse 900px 420px at 85% -120px, rgba(70, 190, 120, 0.28), transparent 70%),
+    radial-gradient(ellipse 700px 400px at 10% 115%, rgba(255, 140, 51, 0.1), transparent 70%),
+    var(--color-bg);
+}
+
+/* Il lampo lontano in alto a destra: ogni 13 s si accende due volte */
+.theme[data-theme-id='dragon-ball'][data-scheme='scuro']::before {
+  content: '';
+  position: absolute;
+  top: 40px;
+  right: 120px;
+  z-index: 0;
+  width: 300px;
+  height: 220px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 220'%3E%3Cpath d='M210 0L168 70L196 74L140 160L158 164L118 220' fill='none' stroke='%237FE0A8' stroke-width='3' stroke-linejoin='round'/%3E%3Cpath d='M168 70L120 92M140 160L96 170' fill='none' stroke='%237FE0A8' stroke-opacity='.64' stroke-width='2'/%3E%3C/svg%3E") center / contain no-repeat;
+  opacity: 0.22;
+  pointer-events: none;
+  animation: db-bolt 13s infinite;
+}
+
+/* Negli stessi istanti tutta la pagina ha la luce verde del lampo */
+.theme[data-theme-id='dragon-ball'][data-scheme='scuro']::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background: rgba(127, 224, 168, 0.06);
+  opacity: 0;
+  pointer-events: none;
+  animation: db-flash 13s infinite;
+}
+
+@keyframes db-bolt {
+  0%,
+  88%,
+  93%,
+  100% {
+    opacity: 0.22;
+  }
+
+  89% {
+    opacity: 0.8;
+  }
+
+  90% {
+    opacity: 0.35;
+  }
+
+  91.5% {
+    opacity: 0.9;
+  }
+}
+
+@keyframes db-flash {
+  0%,
+  88%,
+  93%,
+  100% {
+    opacity: 0;
+  }
+
+  89% {
+    opacity: 0.8;
+  }
+
+  90% {
+    opacity: 0.35;
+  }
+
+  91.5% {
+    opacity: 0.9;
+  }
+}
+
+.theme[data-theme-id='dragon-ball'][data-scheme='scuro'] > * {
+  position: relative;
+  z-index: 1;
+}
+
+.theme[data-theme-id='dragon-ball'][data-scheme='scuro'] .site-bar {
+  background: transparent;
+}
+
+.theme[data-theme-id='dragon-ball'][data-scheme='scuro'] .scheme-switch button[aria-pressed='true'] {
+  color: #0a1714;
+}
+
+.theme[data-theme-id='dragon-ball'][data-scheme='scuro'] h1 {
+  color: var(--db-title);
+  text-shadow: 0 0 22px rgba(255, 140, 51, 0.45);
+}
+
+.theme[data-theme-id='dragon-ball'][data-scheme='scuro'] .schema-panel h2,
+.theme[data-theme-id='dragon-ball'][data-scheme='scuro'] .result figcaption {
+  color: var(--db-title);
+}
+
+.theme[data-theme-id='dragon-ball'][data-scheme='scuro'] .sections {
+  padding-top: 22px;
+}
+
+/* La sfera accesa sopra la voce attiva, senza stelle */
+.theme[data-theme-id='dragon-ball'][data-scheme='scuro'] .sections-indicator::after {
+  top: -14px;
+  left: 50%;
+  right: auto;
+  bottom: auto;
+  width: 14px;
+  height: 14px;
+  margin-left: -7px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff1d6 0 18%, #ffb25c 40%, #e5641a 100%);
+  box-shadow:
+    0 0 10px 3px rgba(255, 140, 51, 0.7),
+    0 0 30px 8px rgba(255, 140, 51, 0.25);
+}
+
+/* La linea accesa sotto la voce attiva */
+.theme[data-theme-id='dragon-ball'][data-scheme='scuro'] .sections-indicator::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: var(--color-accent);
+  box-shadow: 0 0 8px rgba(255, 140, 51, 0.8);
+}
+
+.theme[data-theme-id='dragon-ball'][data-scheme='scuro'] .sql-editor {
+  border-color: #24413a;
+}
+
+.theme[data-theme-id='dragon-ball'][data-scheme='scuro'] button.primary,
+.theme[data-theme-id='dragon-ball'][data-scheme='scuro'] a.button.primary {
+  box-shadow: 0 0 22px -6px rgba(255, 140, 51, 0.9);
+}
+
+.theme[data-theme-id='dragon-ball'][data-scheme='scuro'] .notice-error {
+  box-shadow: 0 0 24px -8px rgba(255, 120, 60, 0.5);
+}
+
+/* Movimento ridotto: lampo fermo all’opacità di base, senza bagliore */
+@media (prefers-reduced-motion: reduce) {
+  .theme[data-theme-id='dragon-ball'][data-scheme='scuro']::before,
+  .theme[data-theme-id='dragon-ball'][data-scheme='scuro']::after {
+    animation: none;
+  }
+}
+
+/* ---------------------------------------------------------------- 375 px */
+
+@media (max-width: 40rem) {
+  .theme[data-theme-id='dragon-ball'] {
+    --h1-size: 46px; /* il guscio lo riduce al 70 %: 32 px, perché «Addestramento» stia nella riga */
+    --theme-name-size: 31px; /* e il nome al 78 %: 24 px */
+  }
+
+  .theme[data-theme-id='dragon-ball'][data-scheme='chiaro'] {
+    background:
+      radial-gradient(35px 10px at 300px 120px, #ffffff 98%, transparent) no-repeat,
+      radial-gradient(20px 11px at 330px 108px, #ffffff 98%, transparent) no-repeat,
+      linear-gradient(180deg, #8fcdf0 0, #c4e6f8 240px, #e9f6fc 520px, #f3fafd 900px, var(--color-bg) 900px) no-repeat,
+      var(--color-bg);
+  }
+
+  .theme[data-theme-id='dragon-ball'][data-scheme='chiaro'] h1 {
+    text-shadow: 2px 2px 0 var(--db-title-shadow);
+  }
+
+  /* Le sezioni scorrono: la coda resta tagliata dalla lista che scorre */
+  .theme[data-theme-id='dragon-ball'][data-scheme='chiaro'] .sections ul {
+    overflow-x: auto;
+  }
+
+  .theme[data-theme-id='dragon-ball'][data-scheme='scuro'] .sections {
+    padding-top: 6px;
+  }
+
+  /* Lo spazio per la sfera sta dentro la lista che scorre, altrimenti la taglia */
+  .theme[data-theme-id='dragon-ball'][data-scheme='scuro'] .sections ul {
+    padding-top: 14px;
+  }
+
+  .theme[data-theme-id='dragon-ball'][data-scheme='scuro']::before {
+    display: none;
+  }
+}
