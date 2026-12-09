@@ -171,7 +171,7 @@
  * di essa, così la scia esce dalla nuvola all’altezza della base delle voci.
  */
 .theme[data-theme-id='dragon-ball'][data-scheme='chiaro'] .sections-indicator::after {
-  top: 4px;
+  top: 0;
   left: -14px;
   right: -14px;
   bottom: auto;
@@ -186,7 +186,7 @@
 .theme[data-theme-id='dragon-ball'][data-scheme='chiaro'] .sections-indicator::before {
   content: '';
   position: absolute;
-  top: 31px;
+  top: 34px;
   right: calc(100% + 13px);
   width: 2000px;
   height: 6px;

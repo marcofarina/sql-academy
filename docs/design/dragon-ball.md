@@ -242,8 +242,8 @@ Il link e le icone d’accento sul cielo in alto sono le coppie più vicine alla
 Decise con Marco il 2026-12-09, durante F09; valgono al posto di ciò che dicono le sezioni sopra.
 
 - **Niente Goku sulla nuvola.** Claude non disegna il personaggio, né preciso né come ombra; la nuvola è sola.
-- **Nuvola dell’indicatore:** disegno di Marco (`~/nuvola.svg`, fuori dal repository), solo il corpo senza la scia, specchiato in orizzontale perché la scia va a sinistra. Due toni: luce `#FDFBD8` e giallo `#FBF37D` (`--db-cloud`), senza contorno. `::after` da 4 px sotto il bordo superiore della voce, alto 66 px, 14 px oltre la voce per lato, deformato solo in larghezza: scende sotto la voce.
-- **Scia:** `::before` pieno `--db-cloud`, alto 6 px, a 31 px dal bordo superiore della voce, cioè dove la nuvola del disegno la attacca (fra il 41 % e il 50 % della sua altezza); va a sinistra fino all’inizio delle sezioni.
+- **Nuvola dell’indicatore:** disegno di Marco (`~/nuvola.svg`, fuori dal repository), solo il corpo senza la scia, specchiato in orizzontale perché la scia va a sinistra. Due toni: luce `#FDFBD8` e giallo `#FBF37D` (`--db-cloud`), senza contorno. `::after` dal bordo superiore della voce, alto 66 px, 14 px oltre la voce per lato, deformato solo in larghezza: scende sotto la voce.
+- **Scia:** `::before` pieno `--db-cloud`, alto 6 px, a 34 px dal bordo superiore della voce, appena sotto il punto dove la nuvola del disegno la attacca (fra il 41 % e il 50 % della sua altezza), su richiesta di Marco; va a sinistra fino all’inizio delle sezioni.
 - **Orizzonte tolto:** nessun filetto sotto le sezioni nel chiaro (`border-bottom: 0`), su richiesta di Marco; spariscono `--db-cloud-line` e `--db-horizon`. Le sezioni hanno 24 px di margine inferiore per la nuvola; a 375 px il margine sta dentro la lista che scorre (28 px).
 - **Contrasti:** testo sulla nuvola 13,73:1, sulla luce 15,04:1; icona sulla nuvola 5,20:1.
 - **Sfere con le stelle:** chieste da Marco; `star-orb`, sfera con tre stelle, è l’emblema dello scuro. La sfera dell’indicatore resta senza stelle.
