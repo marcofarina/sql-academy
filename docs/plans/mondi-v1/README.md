@@ -10,7 +10,7 @@ Costruzione degli otto mondi nuovi di SQL Academy scelti in F08 del piano `porta
 | F04 | Stranger Things: esercizi | F02 | Opus | Sol | `medium` | alto | completata | 2026-12-02 18:21 | [P-F04](#p-f04) | [F04](mondo-stranger-things.md) |
 | F05 | Stranger Things: veste, icone e uscita dalla bozza | F03, F04 | Opus | Sol | `medium` | medio | completata | 2026-12-04 23:55 | [P-F05](#p-f05) | [F05](mondo-stranger-things.md) |
 | F06 | Dragon Ball: dominio, database e traccia | F05 | Opus | Sol | `medium` | medio | completata | 2026-12-06 09:50 | [P-F06](#p-f06) | [F06](mondo-dragon-ball.md) |
-| F07 | Dragon Ball: studio della veste | F06 | Opus | — | `medium` | medio | da fare | — | [P-F07](#p-f07) | [F07](mondo-dragon-ball.md) |
+| F07 | Dragon Ball: studio della veste | F06 | Opus | — | `medium` | medio | completata | 2026-12-09 09:25 | [P-F07](#p-f07) | [F07](mondo-dragon-ball.md) |
 | F08 | Dragon Ball: esercizi | F06 | Opus | Sol | `medium` | alto | da fare | — | [P-F08](#p-f08) | [F08](mondo-dragon-ball.md) |
 | F09 | Dragon Ball: veste, icone e uscita dalla bozza | F07, F08 | Opus | Sol | `medium` | medio | da fare | — | [P-F09](#p-f09) | [F09](mondo-dragon-ball.md) |
 | F10 | Sherlock Holmes: dominio, database e traccia | F05 | Opus | Sol | `medium` | medio | da fare | — | [P-F10](#p-f10) | [F10](mondo-sherlock-holmes.md) |
