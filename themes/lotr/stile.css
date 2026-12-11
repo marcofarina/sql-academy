@@ -172,7 +172,7 @@
 .theme[data-theme-id='lotr'][data-scheme='chiaro'] .sql-editor,
 .theme[data-theme-id='lotr'][data-scheme='chiaro'] .table-scroll,
 .theme[data-theme-id='lotr'][data-scheme='chiaro'] .er-figure,
-.theme[data-theme-id='lotr'][data-scheme='chiaro'] .schema-panel details {
+.theme[data-theme-id='lotr'][data-scheme='chiaro'] .schema-table {
   box-shadow:
     inset 0 0 0 3px var(--color-surface),
     inset 0 0 0 4px var(--color-rule);
@@ -342,7 +342,7 @@
 /* Riquadri: due angoli luminosi, in alto a sinistra e in basso a destra */
 .theme[data-theme-id='lotr'][data-scheme='scuro'] .table-scroll,
 .theme[data-theme-id='lotr'][data-scheme='scuro'] .er-figure,
-.theme[data-theme-id='lotr'][data-scheme='scuro'] .schema-panel details {
+.theme[data-theme-id='lotr'][data-scheme='scuro'] .schema-table {
   background:
     linear-gradient(var(--lotr-ithildin), var(--lotr-ithildin)) top left / 12px 1px no-repeat,
     linear-gradient(var(--lotr-ithildin), var(--lotr-ithildin)) top left / 1px 12px no-repeat,

@@ -339,7 +339,7 @@
   }
 }
 
-.theme[data-theme-id='dragon-ball'][data-scheme='scuro'] > * {
+.theme[data-theme-id='dragon-ball'][data-scheme='scuro'] > :not(.site-navigation) {
   position: relative;
   z-index: 1;
 }

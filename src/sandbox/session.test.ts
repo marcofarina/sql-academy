@@ -28,7 +28,7 @@ test('legge tabelle, colonne, tipi e chiavi dal database', async () => {
       name: 'casate',
       columns: [
         { name: 'id', type: 'INTEGER', primaryKey: true },
-        { name: 'nome', type: 'TEXT', primaryKey: false },
+        { name: 'nome', type: 'TEXT', primaryKey: false, notNull: true },
       ],
       sql: 'CREATE TABLE casate (id INTEGER PRIMARY KEY, nome TEXT NOT NULL)',
     },
@@ -42,6 +42,26 @@ test('legge tabelle, colonne, tipi e chiavi dal database', async () => {
       sql: 'CREATE TABLE maghi (id INTEGER PRIMARY KEY, nome TEXT, casata_id INTEGER REFERENCES casate (id))',
     },
   ]);
+  await sandbox.close();
+});
+
+test('distingue UNIQUE singoli e composti e legge i valori predefiniti', async () => {
+  const sandbox = await openSandbox(engine, {
+    key: 'sandbox-vincoli',
+    script: `
+      CREATE TABLE episodi (
+        id INTEGER PRIMARY KEY,
+        nome TEXT NOT NULL UNIQUE,
+        stagione INTEGER DEFAULT 1,
+        numero INTEGER,
+        UNIQUE (stagione, numero)
+      );
+      CREATE UNIQUE INDEX parziale ON episodi(numero) WHERE stagione = 1;
+      CREATE UNIQUE INDEX espressione ON episodi(lower(nome), numero);
+    `,
+  });
+  expect(sandbox.tables[0].uniqueKeys).toEqual([['nome'], ['stagione', 'numero']]);
+  expect(sandbox.tables[0].columns[2].defaultValue).toBe('1');
   await sandbox.close();
 });
 

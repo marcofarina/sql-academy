@@ -144,7 +144,7 @@
 
 /* Riquadri: due tratti rossi sul bordo superiore, a destra */
 .theme[data-theme-id='star-wars'][data-scheme='chiaro'] .sql-editor::after,
-.theme[data-theme-id='star-wars'][data-scheme='chiaro'] .schema-panel details::after {
+.theme[data-theme-id='star-wars'][data-scheme='chiaro'] .schema-table::after {
   content: '';
   position: absolute;
   top: 0;
@@ -256,7 +256,7 @@
   pointer-events: none;
 }
 
-.theme[data-theme-id='star-wars'][data-scheme='scuro'] > * {
+.theme[data-theme-id='star-wars'][data-scheme='scuro'] > :not(.site-navigation) {
   position: relative;
 }
 
@@ -284,7 +284,7 @@
 }
 
 .theme[data-theme-id='star-wars'][data-scheme='scuro'] .sql-editor::after,
-.theme[data-theme-id='star-wars'][data-scheme='scuro'] .schema-panel details::after {
+.theme[data-theme-id='star-wars'][data-scheme='scuro'] .schema-table::after {
   content: '';
   position: absolute;
   top: 8px;

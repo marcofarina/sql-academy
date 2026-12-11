@@ -71,6 +71,10 @@ export function parseSession(text: string | null, epoch: number, exerciseIds: st
       return undefined;
     }
     const ids = s.exerciseIds as string[];
+    const skippedIds = s.skippedIds;
+    if (skippedIds !== undefined &&
+      (!Array.isArray(skippedIds) || !skippedIds.every((id) => typeof id === 'string' && ids.includes(id)) ||
+        new Set(skippedIds).size !== skippedIds.length)) return undefined;
     if (Object.keys(s.records).some((id) => !ids.includes(id)) || Object.keys(s.baseline).length !== ids.length) {
       return undefined;
     }
@@ -94,6 +98,7 @@ export function parseSession(text: string | null, epoch: number, exerciseIds: st
       exerciseIds: ids,
       index: s.index,
       records: s.records as Record<string, SessionRecord>,
+      ...(skippedIds === undefined ? {} : { skippedIds }),
       baseline: s.baseline as ActiveSession['baseline'],
       finished: false,
       ...(s.review === true ? { review: true as const } : {}),

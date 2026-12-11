@@ -1,3 +1,4 @@
+/** Editor SQL condiviso fra sandbox e addestramento. */
 import { SQLite, sql } from '@codemirror/lang-sql';
 import { HighlightStyle, syntaxHighlighting } from '@codemirror/language';
 import { tags } from '@lezer/highlight';
@@ -58,6 +59,11 @@ function sqlLanguage(tables: TableInfo[]) {
   return sql({ dialect: SQLite, schema, upperCaseKeywords: true });
 }
 
+function insertLineBreak({ state, dispatch }: EditorView): boolean {
+  dispatch(state.update(state.replaceSelection(state.lineBreak), { scrollIntoView: true, userEvent: 'input' }));
+  return true;
+}
+
 /** Editor SQL con evidenziazione, completamento di tabelle e colonne, esecuzione da tastiera. */
 export function SqlEditor({ initialValue, tables, onChange, onRun, label }: SqlEditorProps) {
   const host = useRef<HTMLDivElement>(null);
@@ -80,6 +86,9 @@ export function SqlEditor({ initialValue, tables, onChange, onRun, label }: SqlE
         EditorView.lineWrapping,
         placeholder('Scrivi una query, per esempio SELECT * FROM …;'),
         language.current.of([]),
+        Prec.high(
+          keymap.of([{ key: 'Enter', run: insertLineBreak, shift: insertLineBreak }]),
+        ),
         Prec.highest(
           keymap.of([
             {

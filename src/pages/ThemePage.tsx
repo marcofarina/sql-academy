@@ -72,23 +72,25 @@ export function ThemePage({ theme, section, item, consegna }: { theme: Theme; se
       page="theme"
       theme={{ id, title, emblem: activeIcons.emblem, balance, scheme: schemes ? scheme : undefined, switcher }}
       guide={{ open: guide !== 'chiusa', onOpen: openGuide }}
+      sections={(
+        <nav className="sections" aria-label="Sezioni del tema">
+          <ul>
+            {SECTIONS.map((s) => (
+              <li key={s.id}>
+                <a
+                  href={formatRoute({ page: 'theme', themeId: id, section: s.id })}
+                  aria-current={s.id === section ? 'page' : undefined}
+                >
+                  {sectionIcon(s)}
+                  {s.label}
+                </a>
+              </li>
+            ))}
+            <SectionIndicator section={section} />
+          </ul>
+        </nav>
+      )}
     >
-      <nav className="sections" aria-label="Sezioni del tema">
-        <ul>
-          {SECTIONS.map((s) => (
-            <li key={s.id}>
-              <a
-                href={formatRoute({ page: 'theme', themeId: id, section: s.id })}
-                aria-current={s.id === section ? 'page' : undefined}
-              >
-                {sectionIcon(s)}
-                {s.label}
-              </a>
-            </li>
-          ))}
-          <SectionIndicator section={section} />
-        </ul>
-      </nav>
       <ThemeIconsContext value={activeIcons}>
       <main className="page">
         {guide !== 'chiusa' && <ThemeGuide focus={guide === 'riaperta'} onClose={closeGuide} />}

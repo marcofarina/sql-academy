@@ -38,13 +38,15 @@ interface ExerciseWorkspaceProps {
   training: Extract<TrainingState, { status: 'ready' }>;
   actions: ProgressActions;
   onEvent?(event: WorkspaceEvent): void;
+  /** Esito nella sessione corrente; fuori da una sessione valgono i progressi del tema. */
+  sessionOutcome?: 'risolto' | 'saltato' | null;
   /**
    * Ripasso di un esercizio risolto: editor vuoto, parole chiave nascoste,
    * suggerimenti e soluzione richiusi e riaperti solo in questa pagina.
    */
   review?: { draft: string; hintsRevealed: number; solutionSeen: boolean; onChange(query: string): void };
-  /** Comandi di navigazione sotto l’esercizio. */
-  footer?: ReactNode;
+  /** Comandi di navigazione prima dell’area di lavoro. */
+  navigation?(busy: boolean): ReactNode;
 }
 
 function shown(resultSet: ResultSet): ResultSet {
@@ -102,7 +104,7 @@ function HelpButton({ icon, label, offer, balance, disabled, onClick }: { icon: 
 }
 
 /** Un esercizio: consegna, tabelle, editor, verifica, aiuti e segnalazioni. */
-export function ExerciseWorkspace({ exercise, progress: themeProgress, training, actions, onEvent, review, footer }: ExerciseWorkspaceProps) {
+export function ExerciseWorkspace({ exercise, progress: themeProgress, training, actions, onEvent, sessionOutcome, review, navigation }: ExerciseWorkspaceProps) {
   const themeIcons = useThemeIcons();
   const saved = exerciseProgress(themeProgress, exercise.id);
   // Nel ripasso contano solo gli aiuti aperti nella sessione.
@@ -191,36 +193,37 @@ export function ExerciseWorkspace({ exercise, progress: themeProgress, training,
 
   const tables = training.db.tables.filter((t) => exercise.tables.includes(t.name));
   const hints = exercise.hints.slice(0, progress.hintsRevealed);
+  const outcome = sessionOutcome === undefined && saved.solved ? 'risolto' : sessionOutcome;
 
-  return (
+  const workspace = (
     <div className="sandbox workspace">
       <div className="sandbox-main">
-        <header className="exercise-header">
-          <h2>{exercise.title}</h2>
-          <p className="exercise-meta">
-            <span>{chapterLabel(exercise.chapter)}</span>
-            <span className={`difficulty difficulty-${exercise.difficulty}`}>{DIFFICULTY_LABEL[exercise.difficulty]}</span>
-            {/* Le parole chiave suggeriscono la soluzione: si vedono solo a esercizio risolto. */}
-            {progress.solved && !review &&
-              exercise.keywords.map((k) => (
-                <code key={k} className="keyword">
-                  {k}
-                </code>
-              ))}
-            {progress.solved && (
-              <span className="solved">
-                <Icon name="circle-check" />
-                Risolto
-                {themeIcons.solved && (
-                  <span className="theme-mark">
-                    <Icon svg={themeIcons.solved} />
-                  </span>
-                )}
-              </span>
-            )}
-          </p>
-        </header>
-        <p className="prompt">{exercise.prompt}</p>
+        <div className="exercise-brief" data-outcome={outcome ?? undefined}>
+          <header className="exercise-header">
+            <div className="exercise-title-row">
+              <h2>{exercise.title}</h2>
+              {outcome && (
+                <span className="exercise-outcome">
+                  <Icon name={outcome === 'risolto' ? 'circle-check' : 'circle-minus'} />
+                  {outcome === 'risolto' ? 'Risolto' : 'Saltato'}
+                  {outcome === 'risolto' && themeIcons.solved && <Icon svg={themeIcons.solved} />}
+                </span>
+              )}
+            </div>
+            <p className="exercise-meta">
+              <span>{chapterLabel(exercise.chapter)}</span>
+              <span className={`difficulty difficulty-${exercise.difficulty}`}>{DIFFICULTY_LABEL[exercise.difficulty]}</span>
+              {/* Le parole chiave suggeriscono la soluzione: si vedono solo a esercizio risolto. */}
+              {progress.solved && !review &&
+                exercise.keywords.map((k) => (
+                  <code key={k} className="keyword">
+                    {k}
+                  </code>
+                ))}
+            </p>
+          </header>
+          <p className="prompt">{exercise.prompt}</p>
+        </div>
         <SqlEditor
           initialValue={initialQuery}
           tables={training.db.tables}
@@ -304,9 +307,15 @@ export function ExerciseWorkspace({ exercise, progress: themeProgress, training,
           )}
         </section>
         <ExerciseReport themeId={training.source.key} exerciseId={exercise.id} query={query} />
-        {footer && <nav className="toolbar exercise-nav" aria-label="Navigazione fra gli esercizi">{footer}</nav>}
       </div>
       <SchemaPanel tables={tables} />
     </div>
+  );
+
+  return (
+    <>
+      {navigation?.(busy)}
+      {workspace}
+    </>
   );
 }

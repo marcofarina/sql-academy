@@ -13,6 +13,12 @@ test('conserva posizione, risultati e punti iniziali', () => {
   expect(parseSession(serializeSession(session, 3), 3, ids)).toEqual(session);
 });
 
+test('conserva i salti anche se si torna al primo esercizio', () => {
+  const resumed = { ...session, index: 0, skippedIds: ['b'] };
+  expect(parseSession(serializeSession(resumed, 3), 3, ids)).toEqual(resumed);
+  expect(parseSession(serializeSession({ ...resumed, skippedIds: ['c'] }, 3), 3, ids)).toBeUndefined();
+});
+
 test('scarta versione sconosciuta, epoca diversa, esercizio rimosso e sessione finita', () => {
   expect(parseSession(JSON.stringify({ version: 2, epoch: 3, session }), 3, ids)).toBeUndefined();
   expect(parseSession(serializeSession(session, 3), 4, ids)).toBeUndefined();

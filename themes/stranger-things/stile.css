@@ -378,7 +378,7 @@
   }
 }
 
-.theme[data-theme-id='stranger-things'][data-scheme='scuro'] > * {
+.theme[data-theme-id='stranger-things'][data-scheme='scuro'] > :not(.site-navigation) {
   position: relative;
 }
 

@@ -203,20 +203,20 @@ function ReadyTraining(props: TrainingSectionProps & { training: Extract<Trainin
       progress={progress}
       training={training}
       actions={actions}
-      footer={
-        <>
-          <a className="button" href={link()}>
-            <Icon name="circle-arrow-left" />
-            Torna al percorso
-          </a>
+      navigation={() => (
+        <nav className="toolbar exercise-nav" aria-label="Navigazione fra gli esercizi">
           {next && (
-            <a className="button" href={link(next.id)}>
+            <a className="button primary" href={link(next.id)}>
               <Icon name="circle-arrow-right" />
               Prossimo nel percorso
             </a>
           )}
-        </>
-      }
+          <a className="button" href={link()}>
+            <Icon name="circle-arrow-left" />
+            Torna al percorso
+          </a>
+        </nav>
+      )}
     />
   );
 }

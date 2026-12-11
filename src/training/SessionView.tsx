@@ -1,4 +1,5 @@
-import { useState, type Dispatch, type SetStateAction } from 'react';
+/** Configurazione, navigazione e riepilogo delle sessioni di esercizi. */
+import { useLayoutEffect, useRef, useState, type Dispatch, type SetStateAction } from 'react';
 import { Icon } from '../icons/Icon.tsx';
 import { SessionIcon } from './SessionIcon.tsx';
 import { useThemeIcons } from '../themes/ThemeIconsContext.ts';
@@ -35,6 +36,8 @@ export interface ActiveSession {
   exerciseIds: string[];
   index: number;
   records: Record<string, SessionRecord>;
+  /** Esercizi lasciati senza risolverli nelle sessioni libere. */
+  skippedIds?: string[];
   /** Punti incassati e spesi su ogni esercizio all’avvio: il riepilogo conta la differenza. */
   baseline: Record<string, PointsSnapshot>;
   finished: boolean;
@@ -200,7 +203,7 @@ function Summary({
   const { consegna } = session;
   return (
     <div className="session-summary">
-      <h2>
+      <h2 tabIndex={-1}>
         <Icon name="flag" />
         {review ? 'Riepilogo del ripasso' : consegna ? 'Riepilogo della consegna' : 'Riepilogo della sessione'}
       </h2>
@@ -268,7 +271,8 @@ function Summary({
                 <td>
                   <span className="status">
                     <Icon name={(review ? r.review === 'riuscito' : r.solved) ? 'circle-check' : 'circle'} />
-                    {review ? REVIEW_OUTCOME[r.review ?? 'assente'] : r.solved ? 'Risolto' : 'Non risolto'}
+                    {review ? REVIEW_OUTCOME[r.review ?? 'assente'] : r.solved ? 'Risolto'
+                      : session.skippedIds?.includes(r.id) ? 'Saltato' : 'Non risolto'}
                   </span>
                 </td>
                 <td className="number">{r.attempts}</td>
@@ -306,9 +310,16 @@ function Summary({
   );
 }
 
-/** La sessione configurabile: configurazione, esercizi uno dopo l’altro, riepilogo. */
+/** La sessione configurabile: configurazione, esercizi e riepilogo. */
 export function SessionView({ themeId, training, progress, actions, session, onSession }: SessionViewProps) {
   const byId = new Map(training.exercises.map((e) => [e.id, e]));
+  const view = useRef<HTMLDivElement>(null);
+
+  useLayoutEffect(() => {
+    const target = view.current?.querySelector<HTMLElement>('.session-status, .session-summary h2');
+    target?.focus({ preventScroll: true });
+    (target?.closest('.session-nav') ?? target)?.scrollIntoView({ block: 'nearest' });
+  }, [session?.index, session?.finished]);
 
   if (!session) {
     return (
@@ -329,7 +340,9 @@ export function SessionView({ themeId, training, progress, actions, session, onS
   }
   if (session.finished) {
     return (
-      <Summary session={session} progress={progress} exercises={byId} themeId={themeId} onNew={() => onSession(undefined)} />
+      <div ref={view}>
+        <Summary session={session} progress={progress} exercises={byId} themeId={themeId} onNew={() => onSession(undefined)} />
+      </div>
     );
   }
 
@@ -338,7 +351,14 @@ export function SessionView({ themeId, training, progress, actions, session, onS
   const last = session.index === session.exerciseIds.length - 1;
 
   const review = session.review === true;
+  const free = !review && !session.consegna;
+  // Nelle sessioni salvate prima del menu si poteva solo avanzare.
+  const skippedIds = session.skippedIds ?? session.exerciseIds
+    .slice(0, session.index)
+    .filter((exerciseId) => !session.records[exerciseId]?.solved);
   const current = session.records[id] ?? EMPTY_RECORD;
+  const solvedHere = review ? current.review === 'riuscito' : current.solved;
+  const outcome = solvedHere ? 'risolto' : free && skippedIds.includes(id) ? 'saltato' : null;
   // Nel ripasso l’esito si registra una volta sola: alla risposta corretta, alla soluzione aperta o al salto.
   const pending = review && current.review === undefined;
   const conclude = (success: boolean): SessionRecord['review'] => {
@@ -364,26 +384,22 @@ export function SessionView({ themeId, training, progress, actions, session, onS
       return { ...now, records: { ...now.records, [id]: next } };
     });
   };
-  const advance = () => {
+  const move = (index: number) => {
     const skipped = pending ? { [id]: { ...current, review: conclude(false) } } : {};
     const records = { ...session.records, ...skipped };
-    onSession(
-      last ? { ...session, records, finished: true, finishedAt: Date.now() }
-        : { ...session, records, index: session.index + 1, reviewDraft: undefined },
-    );
+    const next = { ...session, records };
+    if (free) next.skippedIds = current.solved || skippedIds.includes(id) ? skippedIds : [...skippedIds, id];
+    onSession(index === session.exerciseIds.length
+      ? { ...next, finished: true, finishedAt: Date.now() }
+      : { ...next, index, reviewDraft: undefined });
   };
+  const nextLabel = last
+    ? pending ? 'Salta e vai al riepilogo' : 'Vai al riepilogo'
+    : current.solved ? 'Prossimo esercizio' : 'Salta e vai al prossimo';
+  const endLabel = free ? 'Termina sessione' : 'Interrompi e vai al riepilogo';
 
   return (
-    <div className="session">
-      <p className="session-status">
-        <span>
-          {review ? 'Ripasso' : session.consegna ? 'Consegna' : 'Sessione'}: esercizio {session.index + 1} di{' '}
-          {session.exerciseIds.length}
-        </span>
-        <button type="button" className="link-button" onClick={() => onSession({ ...session, finished: true, finishedAt: Date.now() })}>
-          Interrompi e vai al riepilogo
-        </button>
-      </p>
+    <div className="session" ref={view}>
       <ExerciseWorkspace
         key={id}
         exercise={exercise}
@@ -391,20 +407,58 @@ export function SessionView({ themeId, training, progress, actions, session, onS
         training={training}
         actions={actions}
         onEvent={record}
+        sessionOutcome={outcome}
         review={review ? {
           draft: session.reviewDraft ?? '',
           hintsRevealed: current.hints,
           solutionSeen: current.solutionSeen,
           onChange: (query) => onSession((now) => now && { ...now, reviewDraft: query.slice(0, MAX_QUERY_LENGTH) }),
         } : undefined}
-        footer={
-          <button type="button" className="primary" onClick={advance}>
-            <Icon name={last ? 'flag' : 'circle-arrow-right'} />
-            {pending
-              ? last ? 'Salta e vai al riepilogo' : 'Salta e vai al prossimo'
-              : last ? 'Vai al riepilogo' : current.solved ? 'Prossimo esercizio' : 'Salta e vai al prossimo'}
-          </button>
-        }
+        navigation={(busy) => (
+          <nav className="session-nav" data-free={free} aria-label="Navigazione fra gli esercizi">
+            <div className="session-nav-top">
+              <p className="session-status" tabIndex={-1}>
+                {!free && (review ? 'Ripasso · ' : 'Consegna · ')}
+                Esercizio {session.index + 1} di {session.exerciseIds.length}
+              </p>
+              <button type="button" className="primary session-next" aria-label={nextLabel} disabled={busy}
+                onClick={() => move(session.index + 1)}>
+                <Icon name={last ? 'flag' : 'circle-arrow-right'} />
+                <span className="session-next-label">{nextLabel}</span>
+                {free && <span className="session-next-short">{last ? 'Riepilogo' : solvedHere ? 'Prossimo' : 'Salta'}</span>}
+              </button>
+              {(!last || pending) && (
+                <button type="button" className={free ? 'session-end session-tip-trigger' : 'link-button session-end'}
+                  aria-label={endLabel} disabled={busy}
+                  onClick={() => onSession({ ...session, ...(free ? { skippedIds } : {}), finished: true, finishedAt: Date.now() })}>
+                  {free ? <><Icon name="flag" /><span className="session-tip" aria-hidden="true">{endLabel}</span></> : endLabel}
+                </button>
+              )}
+            </div>
+            {free && (
+              <ol className="session-steps">
+                {session.exerciseIds.map((exerciseId, index) => {
+                  const solved = session.records[exerciseId]?.solved;
+                  const skipped = !solved && skippedIds.includes(exerciseId);
+                  const active = index === session.index;
+                  const state = solved ? 'Risolto' : skipped ? 'Saltato' : active ? 'In corso' : 'Non iniziato';
+                  return (
+                    <li key={exerciseId}>
+                      <button type="button" className="session-step session-tip-trigger" data-state={state}
+                        aria-current={active ? 'step' : undefined} aria-label={`Esercizio ${index + 1}, ${state.toLowerCase()}`}
+                        disabled={busy} onClick={() => { if (!active) move(index); }}>
+                        {index + 1}
+                        {solved && <Icon name="circle-check" />}
+                        {skipped && <Icon name="circle-minus" />}
+                        <span className="session-tip" aria-hidden="true">{state}</span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ol>
+            )}
+          </nav>
+        )}
       />
     </div>
   );

@@ -17,6 +17,8 @@ export interface ColumnInfo {
   /** Tipo dichiarato nello schema; stringa vuota se manca. */
   type: string;
   primaryKey: boolean;
+  notNull?: true;
+  defaultValue?: string;
   /** La colonna e la tabella a cui rimanda, se è (parte di) una chiave esterna. */
   foreignKey?: { table: string; column: string };
 }
@@ -24,6 +26,8 @@ export interface ColumnInfo {
 export interface TableInfo {
   name: string;
   columns: ColumnInfo[];
+  /** Colonne che devono essere univoche, singolarmente o come gruppo. */
+  uniqueKeys?: string[][];
   /** L’istruzione `CREATE TABLE` così come è stata scritta in `schema.sql`. */
   sql: string;
 }
@@ -44,7 +48,7 @@ export interface Sandbox {
 }
 
 const SCHEMA_QUERY = `
-  SELECT m.name, m.sql, p.name, p.type, p.pk
+  SELECT m.name, m.sql, p.name, p.type, p.pk, p."notnull", p.dflt_value
   FROM sqlite_schema AS m JOIN pragma_table_info(m.name) AS p
   WHERE m.type = 'table' AND m.name NOT LIKE 'sqlite_%'
   ORDER BY m.name, p.cid`;
@@ -54,17 +58,34 @@ const FOREIGN_KEY_QUERY = `
   FROM sqlite_schema AS m JOIN pragma_foreign_key_list(m.name) AS f
   WHERE m.type = 'table' AND m.name NOT LIKE 'sqlite_%'`;
 
-/** Tabelle, colonne, chiavi primarie ed esterne del database, in ordine alfabetico di tabella. */
+// Un indice parziale o su un’espressione non rende univoco l’intero gruppo di colonne.
+const UNIQUE_KEY_QUERY = `
+  SELECT m.name, c.seqno, c.name
+  FROM sqlite_schema AS m
+  JOIN pragma_index_list(m.name) AS i
+  JOIN pragma_index_info(i.name) AS c
+  WHERE m.type = 'table' AND m.name NOT LIKE 'sqlite_%'
+    AND i."unique" = 1 AND i.origin <> 'pk' AND i.partial = 0
+    AND NOT EXISTS (SELECT 1 FROM pragma_index_info(i.name) WHERE cid < 0)
+  ORDER BY m.name, i.name, c.seqno`;
+
+/** Tabelle, colonne e vincoli del database, in ordine alfabetico di tabella. */
 export async function readTables(database: SqlDatabase): Promise<TableInfo[]> {
   const [schema] = (await database.run(SCHEMA_QUERY, { maxRows: 10_000 })).resultSets;
   const tables: TableInfo[] = [];
-  for (const [table, sql, column, type, pk] of schema?.rows ?? []) {
+  for (const [table, sql, column, type, pk, notNull, defaultValue] of schema?.rows ?? []) {
     let current = tables.at(-1);
     if (current?.name !== table) {
       current = { name: String(table), columns: [], sql: String(sql) };
       tables.push(current);
     }
-    current.columns.push({ name: String(column), type: String(type ?? ''), primaryKey: Number(pk) > 0 });
+    current.columns.push({
+      name: String(column),
+      type: String(type ?? ''),
+      primaryKey: Number(pk) > 0,
+      ...(notNull === 1 ? { notNull: true } : {}),
+      ...(defaultValue == null ? {} : { defaultValue: String(defaultValue) }),
+    });
   }
 
   const [foreignKeys] = (await database.run(FOREIGN_KEY_QUERY, { maxRows: 10_000 })).resultSets;
@@ -76,9 +97,20 @@ export async function readTables(database: SqlDatabase): Promise<TableInfo[]> {
       to === null ? tables.find((t) => t.name === target)?.columns.find((c) => c.primaryKey)?.name : String(to);
     column.foreignKey = { table: String(target), column: targetColumn ?? '' };
   }
+  const [uniqueKeys] = (await database.run(UNIQUE_KEY_QUERY, { maxRows: 10_000 })).resultSets;
+  let key: string[] | undefined;
+  for (const [table, position, column] of uniqueKeys?.rows ?? []) {
+    if (position === 0) {
+      key = [];
+      const current = tables.find((t) => t.name === table)!;
+      (current.uniqueKeys ??= []).push(key);
+    }
+    key?.push(String(column));
+  }
   return tables;
 }
 
+/** Apre il database iniziale del tema e ne legge lo schema. */
 export async function openSandbox(engine: SqlEngine, source: DatabaseSource): Promise<Sandbox> {
   const database = await engine.open(source);
   const tables = await readTables(database);
