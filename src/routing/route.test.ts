@@ -33,9 +33,15 @@ test('un hash con codifica malformata apre la pagina non trovata', () => {
 
 test('formatRoute è l’inverso di parseRoute', () => {
   expect(formatRoute({ page: 'home' })).toBe('#/');
-  const hash = formatRoute({ page: 'theme', themeId: 'star-wars', section: 'er' });
-  expect(hash).toBe('#/star-wars/er');
-  expect(parseRoute(hash)).toEqual({ page: 'theme', themeId: 'star-wars', section: 'er' });
+  const hash = formatRoute({ page: 'theme', themeId: 'star-wars', section: 'logico' });
+  expect(hash).toBe('#/star-wars/logico');
+  expect(parseRoute(hash)).toEqual({ page: 'theme', themeId: 'star-wars', section: 'logico' });
+});
+
+test('la vecchia sezione dello schema ER porta alla traccia', () => {
+  expect(parseRoute('#/star-wars/er')).toEqual({ page: 'theme', themeId: 'star-wars', section: 'traccia' });
+  expect(canonicalHash('#/star-wars/er')).toBe('#/star-wars/traccia');
+  expect(parseRoute('#/star-wars/er/x')).toEqual({ page: 'not-found' });
 });
 
 test('hash canonico', () => {

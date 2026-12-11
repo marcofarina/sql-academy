@@ -22,10 +22,10 @@ export function ThemeGuide({ focus, onClose }: { focus: boolean; onClose(): void
           Come si usa questo mondo
         </h2>
         <p>
-          In alto trovi sei sezioni. Nella «Sandbox» esegui qualunque query sul database del mondo;
+          In alto trovi cinque sezioni. Nella «Sandbox» esegui qualunque query sul database del mondo;
           nell’«Addestramento» risolvi esercizi che il sito verifica e che danno punti; «Tutte le query» elenca gli
-          esercizi in un’unica pagina. «Traccia», «Schema ER» e «Modello logico» descrivono il database: la traccia è il testo
-          da cui nasce, gli altri due ne mostrano entità e tabelle.
+          esercizi in un’unica pagina. «Traccia ed ER» e «Modello logico» descrivono il database: la traccia è il testo
+          da cui nasce, con lo schema ER delle entità accanto; il modello logico ne mostra le tabelle.
         </p>
         <p>
           Le query si scrivono nell’editor e si eseguono con «Esegui» oppure con <kbd>Ctrl</kbd>+<kbd>Invio</kbd> (

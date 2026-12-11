@@ -6,6 +6,9 @@
  * classifica (`#/classifica/<tema>` per un mondo) e `#/informativa` quella dei dati: nessun tema può usare
  * questi nomi come `id`.
  *
+ * `#/<tema>/er`, la vecchia sezione dello schema ER, porta alla traccia: dal
+ * 2026-12-11 lo schema sta accanto al testo.
+ *
  * Solo l’addestramento ha un elemento in più: `#/<tema>/addestramento/<id>` apre
  * un esercizio, `#/<tema>/addestramento/sessione` la sessione configurabile,
  * `#/<tema>/addestramento/consegna/<codice>[/<titolo>]` una consegna del docente
@@ -16,14 +19,16 @@ export const SECTIONS = [
   { id: 'sandbox', label: 'Sandbox', icon: 'terminal-window' },
   { id: 'addestramento', label: 'Addestramento', icon: 'bullseye' },
   { id: 'query', label: 'Tutte le query', icon: 'list' },
-  { id: 'traccia', label: 'Traccia', icon: 'file-lines' },
-  { id: 'er', label: 'Schema ER', icon: 'entity-relationship' },
+  { id: 'traccia', label: 'Traccia ed ER', icon: 'file-lines' },
   { id: 'logico', label: 'Modello logico', icon: 'table' },
 ] as const;
 
 export type SectionId = (typeof SECTIONS)[number]['id'];
 
 export const DEFAULT_SECTION: SectionId = 'sandbox';
+
+/** La sezione dello schema ER, unita alla traccia: i link vecchi restano validi. */
+const LEGACY_ER_SECTION = 'er';
 
 /** L’elemento dell’addestramento che apre la sessione; nessun esercizio può avere questo `id`. */
 export const SESSION_ITEM = 'sessione';
@@ -73,7 +78,8 @@ export function parseRoute(hash: string): Route {
   if (parts.length === 0) return { page: 'home' };
   if (parts.length === 1 && isPortalPage(parts[0])) return { page: parts[0] };
   if (parts[0] === 'classifica' && parts.length === 2) return { page: 'classifica', themeId: parts[1] };
-  const [themeId, section = DEFAULT_SECTION, ...rest] = parts;
+  const [themeId, given = DEFAULT_SECTION, ...rest] = parts;
+  const section = given === LEGACY_ER_SECTION && rest.length === 0 ? 'traccia' : given;
   if (!isSection(section)) return { page: 'not-found' };
   if (rest.length === 0) return { page: 'theme', themeId, section };
   if (rest.length === 1 && section === 'addestramento') return { page: 'theme', themeId, section, item: rest[0] };

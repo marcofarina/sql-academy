@@ -12,7 +12,6 @@ import { SectionIndicator } from './SectionIndicator.tsx';
 import { SiteLayout } from './SiteLayout.tsx';
 import { useProgress } from '../progress/useProgress.ts';
 import { TraceSection } from '../trace/TraceSection.tsx';
-import { ErSection } from '../er/ErSection.tsx';
 import { LogicalSection } from '../logical/LogicalSection.tsx';
 import { CatalogSection } from '../training/CatalogSection.tsx';
 import { TrainingSection } from '../training/TrainingSection.tsx';
@@ -122,8 +121,6 @@ export function ThemePage({ theme, section, item, consegna }: { theme: Theme; se
           <CatalogSection themeId={id} training={training} progress={progress} />
         ) : section === 'traccia' ? (
           <TraceSection theme={theme} icon={sectionIcon(current)} />
-        ) : section === 'er' ? (
-          <ErSection theme={theme} />
         ) : section === 'logico' ? (
           <LogicalSection theme={theme} controller={sandbox} />
         ) : (

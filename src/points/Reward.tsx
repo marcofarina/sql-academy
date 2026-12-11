@@ -9,8 +9,9 @@ export function Reward({ exercise, state }: { exercise: PointsExercise; state: E
   const description = rewardDescription(exercise, state);
   return (
     <span className={`reward is-${status}`} title={description}>
-      <Icon name={status === 'earned' ? 'circle-check' : 'coin'} />
-      <span aria-hidden="true">{status === 'earned' ? state.pointsEarned : status === 'lost' ? 0 : REWARD[exercise.difficulty]}</span>
+      {/* La moneta è solo dei punti: lo stato «risolto» ha la sua spunta accanto al titolo. */}
+      <Icon name="coin" />
+      <span aria-hidden="true">{status === 'earned' ? `+${state.pointsEarned}` : status === 'lost' ? 0 : REWARD[exercise.difficulty]}</span>
       <span className="visually-hidden">{description}</span>
     </span>
   );

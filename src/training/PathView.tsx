@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Icon } from '../icons/Icon.tsx';
 import { exerciseProgress, type ThemeProgress } from '../progress/progress.ts';
 import { formatRoute, SESSION_ITEM } from '../routing/route.ts';
@@ -29,6 +30,15 @@ interface PathViewProps {
   onAbandon?: () => void;
 }
 
+/** Quali esercizi mostra il percorso: la scelta vale per la visita e non si salva. */
+type PathFilter = 'tutti' | 'da-risolvere' | 'risolti';
+
+const FILTERS: { id: PathFilter; label: string }[] = [
+  { id: 'tutti', label: 'Tutti' },
+  { id: 'da-risolvere', label: 'Da risolvere' },
+  { id: 'risolti', label: 'Risolti' },
+];
+
 function solvedCount(exercises: Exercise[], progress: ThemeProgress): number {
   return exercises.filter((e) => exerciseProgress(progress, e.id).solved).length;
 }
@@ -53,6 +63,7 @@ function ReviewNote({ review }: { review: PathViewProps['review'] }) {
 export function PathView({ themeId, exercises, progress, sessionStatus, sessionKind = 'sessione', review, last, onReset, onResume, onReview, onAbandon }: PathViewProps) {
   const link = (item: string) => formatRoute({ page: 'theme', themeId, section: 'addestramento', item });
   const themeIcons = useThemeIcons();
+  const [filter, setFilter] = useState<PathFilter>('tutti');
 
   const reset = () => {
     if (window.confirm('Azzerare i progressi di questo tema? Esercizi risolti, punti, suggerimenti, query salvate e sessione in corso andranno persi.')) {
@@ -96,6 +107,21 @@ export function PathView({ themeId, exercises, progress, sessionStatus, sessionK
         </button>
       </div>
       {!sessionStatus && <ReviewNote review={review} />}
+      <fieldset className="path-filter">
+        <legend>Mostra</legend>
+        <div className="segmented">
+          {FILTERS.map((f) => {
+            const solved = solvedCount(exercises, progress);
+            const count = f.id === 'tutti' ? exercises.length : f.id === 'risolti' ? solved : exercises.length - solved;
+            return (
+              <label key={f.id}>
+                <input type="radio" name="path-filter" checked={filter === f.id} onChange={() => setFilter(f.id)} />
+                {f.label} <span className="segmented-count">{count}</span>
+              </label>
+            );
+          })}
+        </div>
+      </fieldset>
       <p className="lead">
         {solvedCount(exercises, progress) === 1 ? 'Risolto' : 'Risolti'} {solvedCount(exercises, progress)} su{' '}
         {plural(exercises.length, 'esercizio', 'esercizi')}. Gli esercizi seguono i capitoli del{' '}
@@ -103,6 +129,7 @@ export function PathView({ themeId, exercises, progress, sessionStatus, sessionK
       </p>
       {buildPath(exercises).map(({ chapter, exercises: group }) => {
         const solved = solvedCount(group, progress);
+        const shown = group.filter((e) => filter === 'tutti' || exerciseProgress(progress, e.id).solved === (filter === 'risolti'));
         return (
           <section key={chapter} className="chapter" aria-labelledby={`chapter-${chapter}`}>
             <h2 id={`chapter-${chapter}`}>{chapterLabel(chapter)}</h2>
@@ -110,15 +137,18 @@ export function PathView({ themeId, exercises, progress, sessionStatus, sessionK
               <progress max={group.length} value={solved} aria-hidden="true" />
               {solved} di {group.length} {solved === 1 ? 'risolto' : 'risolti'}
             </p>
+            {shown.length === 0 && (
+              <p className="hint-text">{filter === 'risolti' ? 'Nessun esercizio risolto in questo capitolo.' : 'Tutti risolti.'}</p>
+            )}
             <ul className="exercise-list">
-              {group.map((exercise) => {
+              {shown.map((exercise) => {
                 const state = exerciseProgress(progress, exercise.id);
                 const done = state.solved;
                 return (
                   <li key={exercise.id}>
-                    <a href={link(exercise.id)}>
+                    <a href={link(exercise.id)} className={done ? 'is-solved' : undefined} title={exercise.title}>
                       <Icon name={done ? 'circle-check' : 'circle'} title={done ? 'Risolto' : 'Da fare'} />
-                      <span className="exercise-title">{exercise.title}</span>
+                      <span className="exercise-title"><span>{exercise.title}</span></span>
                       <span className={`difficulty difficulty-${exercise.difficulty}`}>
                         {DIFFICULTY_LABEL[exercise.difficulty]}
                       </span>

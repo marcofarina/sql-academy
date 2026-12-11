@@ -204,7 +204,7 @@ function Summary({
   return (
     <div className="session-summary">
       <h2 tabIndex={-1}>
-        <Icon name="flag" />
+        <Icon name="flag-checkered" />
         {review ? 'Riepilogo del ripasso' : consegna ? 'Riepilogo della consegna' : 'Riepilogo della sessione'}
       </h2>
       {consegna && (
@@ -416,25 +416,16 @@ export function SessionView({ themeId, training, progress, actions, session, onS
         } : undefined}
         navigation={(busy) => (
           <nav className="session-nav" data-free={free} aria-label="Navigazione fra gli esercizi">
-            <div className="session-nav-top">
-              <p className="session-status" tabIndex={-1}>
-                {!free && (review ? 'Ripasso · ' : 'Consegna · ')}
-                Esercizio {session.index + 1} di {session.exerciseIds.length}
-              </p>
-              <button type="button" className="primary session-next" aria-label={nextLabel} disabled={busy}
-                onClick={() => move(session.index + 1)}>
-                <Icon name={last ? 'flag' : 'circle-arrow-right'} />
-                <span className="session-next-label">{nextLabel}</span>
-                {free && <span className="session-next-short">{last ? 'Riepilogo' : solvedHere ? 'Prossimo' : 'Salta'}</span>}
-              </button>
-              {(!last || pending) && (
-                <button type="button" className={free ? 'session-end session-tip-trigger' : 'link-button session-end'}
-                  aria-label={endLabel} disabled={busy}
-                  onClick={() => onSession({ ...session, ...(free ? { skippedIds } : {}), finished: true, finishedAt: Date.now() })}>
-                  {free ? <><Icon name="flag" /><span className="session-tip" aria-hidden="true">{endLabel}</span></> : endLabel}
-                </button>
-              )}
-            </div>
+            <p className="session-status" tabIndex={-1}>
+              {!free && (review ? 'Ripasso · ' : 'Consegna · ')}
+              Esercizio {session.index + 1} di {session.exerciseIds.length}
+            </p>
+            <button type="button" className="primary session-next" aria-label={nextLabel} disabled={busy}
+              onClick={() => move(session.index + 1)}>
+              <Icon name={last ? 'flag-checkered' : 'circle-arrow-right'} />
+              <span className="session-next-label">{nextLabel}</span>
+              {free && <span className="session-next-short">{last ? 'Riepilogo' : solvedHere ? 'Prossimo' : 'Salta'}</span>}
+            </button>
             {free && (
               <ol className="session-steps">
                 {session.exerciseIds.map((exerciseId, index) => {
@@ -442,20 +433,35 @@ export function SessionView({ themeId, training, progress, actions, session, onS
                   const skipped = !solved && skippedIds.includes(exerciseId);
                   const active = index === session.index;
                   const state = solved ? 'Risolto' : skipped ? 'Saltato' : active ? 'In corso' : 'Non iniziato';
+                  const difficulty = byId.get(exerciseId)!.difficulty;
                   return (
                     <li key={exerciseId}>
                       <button type="button" className="session-step session-tip-trigger" data-state={state}
-                        aria-current={active ? 'step' : undefined} aria-label={`Esercizio ${index + 1}, ${state.toLowerCase()}`}
+                        aria-current={active ? 'step' : undefined}
+                        aria-label={`Esercizio ${index + 1}, ${DIFFICULTY_LABEL[difficulty].toLowerCase()}, ${state.toLowerCase()}`}
                         disabled={busy} onClick={() => { if (!active) move(index); }}>
-                        {index + 1}
-                        {solved && <Icon name="circle-check" />}
-                        {skipped && <Icon name="circle-minus" />}
-                        <span className="session-tip" aria-hidden="true">{state}</span>
+                        <span className="session-step-number">
+                          {solved && <Icon name="circle-check" />}
+                          {skipped && <Icon name="circle-minus" />}
+                          {index + 1}
+                        </span>
+                        {/* Una, due o tre tacche: la difficoltà si legge anche senza colori. */}
+                        <span className={`session-step-ticks difficulty-${difficulty}`} aria-hidden="true">
+                          {DIFFICULTIES.map((d) => <i key={d} />)}
+                        </span>
+                        <span className="session-tip" aria-hidden="true">{DIFFICULTY_LABEL[difficulty]} · {state}</span>
                       </button>
                     </li>
                   );
                 })}
               </ol>
+            )}
+            {(!last || pending) && (
+              <button type="button" className={free ? 'session-end' : 'link-button session-end'}
+                aria-label={endLabel} disabled={busy}
+                onClick={() => onSession({ ...session, ...(free ? { skippedIds } : {}), finished: true, finishedAt: Date.now() })}>
+                {free ? <><Icon name="flag-checkered" /><span className="session-end-label">Termina</span></> : endLabel}
+              </button>
             )}
           </nav>
         )}

@@ -1,6 +1,6 @@
 # SQL Academy
 
-Portale di addestramento a SQL che accompagna il *Manuale dell’Archivista*, terzo volume di *Python Doesn’t Byte*. Ogni **tema** è un universo narrativo con un proprio database SQLite, interrogabile nel browser, i propri esercizi e una propria veste grafica. Scelto un tema, lo studente trova sei sezioni: sandbox, addestramento, tutte le query, traccia, schema ER e modello logico.
+Portale di addestramento a SQL che accompagna il *Manuale dell’Archivista*, terzo volume di *Python Doesn’t Byte*. Ogni **tema** è un universo narrativo con un proprio database SQLite, interrogabile nel browser, i propri esercizi e una propria veste grafica. Scelto un tema, lo studente trova cinque sezioni: sandbox, addestramento, tutte le query, traccia con lo schema ER accanto e modello logico.
 
 Temi presenti: Star Wars (`themes/star-wars/`) e Il Signore degli Anelli (`themes/lotr/`).
 
@@ -112,7 +112,7 @@ Sono obbligatori solo `theme.ts`, `schema.sql` e `dati.sql`. Verifica il caricam
 sqlite3 :memory: "PRAGMA foreign_keys=ON;" ".read themes/<id>/schema.sql" ".read themes/<id>/dati.sql" "PRAGMA foreign_key_check;"
 ```
 
-Poi esegui `npm run check:themes` e apri le sezioni «Schema ER» e «Modello logico» in `npm run dev`. Lo script controlla la coerenza fra ER e tabelle e, per il modello logico, che ogni tabella abbia una posizione e che le linee delle chiavi esterne non attraversino i riquadri né si sovrappongano; la leggibilità del disegno la giudichi tu. Nel modello logico conviene mettere vicine le tabelle collegate: una linea fra colonne non adiacenti passa per una corsia orizzontale e allarga il diagramma. Senza `logico.ts` le tabelle si dispongono tre per riga.
+Poi esegui `npm run check:themes` e apri le sezioni «Traccia ed ER» (con «Mostra lo schema ER») e «Modello logico» in `npm run dev`. Lo script controlla la coerenza fra ER e tabelle e, per il modello logico, che ogni tabella abbia una posizione e che le linee delle chiavi esterne non attraversino i riquadri né si sovrappongano; la leggibilità del disegno la giudichi tu. Nel modello logico conviene mettere vicine le tabelle collegate: una linea fra colonne non adiacenti passa per una corsia orizzontale e allarga il diagramma. Senza `logico.ts` le tabelle si dispongono tre per riga.
 
 ### 3. Scrivi gli esercizi
 

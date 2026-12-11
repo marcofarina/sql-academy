@@ -117,7 +117,7 @@ Tutte decorative (`aria-hidden="true"` o pseudo-elementi), senza immagini dell�
 ### Chiaro, il club di audiovisivi
 
 - **Fondo:** plastica rigata, `repeating-linear-gradient(180deg, rgba(255,255,255,.18) 0 1px, transparent 1px 4px)` sopra `--color-bg`.
-- **Intestazione:** `linear-gradient(180deg,#E6E7E6,#D2D5D7)`; dopo il nome del tema e il LED, una griglia d’altoparlante di 96 × 30 px, raggio 4 px, puntini di 1,6 px `#5D646D` ogni 8 px su `#CDD0D2`, ombra interna `inset 0 1px 2px rgba(0,0,0,.25)`. Nascosta a 375 px.
+- **Intestazione:** `linear-gradient(180deg,#E6E7E6,#D2D5D7)`; dopo il nome del tema solo il LED, nascosto a 375 px. La griglia d’altoparlante prevista all’inizio è stata tolta il 2026-12-11, su richiesta di Marco: nella barra si leggeva come una fila di segni senza senso.
 - **Profilo:** sotto l’intestazione una fascia di 14 px: 6 px `--st-red`, 2 px `#ECEDEC`, 6 px `--st-blue`.
 - **Tasti delle sezioni:** la barra è un piano `--st-deck` con ombra interna `inset 0 3px 5px rgba(0,0,0,.18)` e margine interno 10 px 48 px 12 px (10 / 16 / 12 px a 375 px). Ogni voce è un tasto: `linear-gradient(180deg,#FAFAF8,#E2E3E1)`, bordo 1 px `#8E949B` con 5 px in basso, raggio 3 px in alto e 6 px in basso, 8 px fra i tasti. La voce attiva (`a[aria-current="page"]`) è premuta: scende di 4 px, bordo inferiore 1 px, `linear-gradient(180deg,#E2E3E1,#EFEFED)`, ombra `inset 0 2px 4px rgba(0,0,0,.2)`, icona in `--color-accent-ink`.
 - **Indicatore della sezione:** `.sections-indicator::after` è il LED del tasto premuto, cerchio di 7 px `#FF3B30` con alone `0 0 6px 2px rgba(255,59,48,.65)`, centrato in orizzontale e a 5 px dal bordo superiore del tasto; il guscio lo sposta da un tasto all’altro.
@@ -144,7 +144,7 @@ Classi e componenti sono quelli del guscio comune; la veste li tocca attraverso 
 
 | Parte | Indicazioni |
 | --- | --- |
-| Intestazione | «Tutti i temi» con `circle-arrow-left`, grassetto, colore link; poi emblema, nome del tema, nel chiaro LED e griglia; a destra punti, zaino, classifica, selettore |
+| Intestazione | «Tutti i temi» con `circle-arrow-left`, grassetto, colore link; poi emblema, nome del tema, nel chiaro il LED; a destra punti, zaino, classifica, selettore |
 | Sezioni | sei voci con la loro icona comune, 15 px 700, altezza minima 44 px nel chiaro (tasti) e 46 px nello scuro. A 375 px scorrono in orizzontale |
 | Titolo della sezione | icona della sezione 44 px (34 px a 375 px) in `--color-accent-ink`, testo in `--font-display` |
 | Barra dei comandi | «Esegui» primario con `circle-play`, «Ripristina database» secondario con `circle-arrow-rotate-left`, scorciatoia in `--color-muted` 14 px, nascosta a 375 px |

@@ -107,23 +107,16 @@
   line-height: 1;
 }
 
-/* Dopo il nome: il LED di accensione e la griglia dell’altoparlante */
+/* Dopo il nome: il LED di accensione */
 .theme[data-theme-id='stranger-things'][data-scheme='chiaro'] .theme-name::after {
   content: '';
   flex: none;
-  width: 122px;
-  height: 30px;
-  margin-inline-start: 4px;
-  border-radius: 4px;
-  background:
-    radial-gradient(circle at 6px 15px, var(--st-red) 0 4px, #8c9197 4px 6px, rgba(181, 18, 27, 0.35) 6px 8px, transparent 9px) 0 0 / 20px 30px no-repeat,
-    radial-gradient(circle, #5d646d 0 1.6px, transparent 2.2px) 26px 0 / 8px 8px,
-    linear-gradient(180deg, rgba(0, 0, 0, 0.12), transparent 4px) 26px 0 / 96px 30px no-repeat,
-    linear-gradient(#cdd0d2, #cdd0d2) 26px 0 / 96px 30px no-repeat;
-  background-repeat: no-repeat, repeat-x, no-repeat, no-repeat;
-  background-clip: border-box;
-  /* I puntini della griglia restano nel suo riquadro */
-  mask: linear-gradient(#000, #000) 0 0 / 20px 30px no-repeat, linear-gradient(#000, #000) 26px 0 / 96px 30px no-repeat;
+  width: 8px;
+  height: 8px;
+  margin-inline: 10px 4px;
+  border-radius: 50%;
+  background: var(--st-red);
+  box-shadow: 0 0 0 2px #8c9197, 0 0 6px 1px rgba(181, 18, 27, 0.7);
 }
 
 /* Il piano dei tasti delle sezioni, largo quanto la pagina */

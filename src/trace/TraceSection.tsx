@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
+import { ErSection } from '../er/ErSection.tsx';
 import { Icon } from '../icons/Icon.tsx';
 import type { Theme } from '../themes/contract.ts';
 import { parseMarkdown, type Block, type Inline } from './markdown.ts';
@@ -6,10 +7,39 @@ import { parseMarkdown, type Block, type Inline } from './markdown.ts';
 type TraceState = { status: 'loading' } | { status: 'missing' } | { status: 'failed'; message: string } | { status: 'ready'; text: string };
 
 /**
+ * La sezione «Traccia ed ER»: il testo del problema e, sotto, lo schema ER del tema a tutta larghezza,
+ * perché un diagramma leggibile è largo quanto la pagina. Lo schema parte chiuso, così chi vuole
+ * ricavarlo dal testo non se lo trova già davanti; aprendolo, la pagina scorre fino a lui.
+ */
+export function TraceSection({ theme, icon }: { theme: Theme; icon: ReactNode }) {
+  const [erOpen, setErOpen] = useState(false);
+  const erId = useId();
+  const er = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    if (erOpen) er.current?.scrollIntoView({ block: 'start' });
+  }, [erOpen]);
+
+  return (
+    <div className="trace-layout">
+      <TraceText theme={theme} icon={icon} />
+      <button type="button" className="trace-er-toggle" aria-expanded={erOpen} aria-controls={erId}
+        onClick={() => setErOpen((open) => !open)}>
+        <Icon name="entity-relationship" />
+        {erOpen ? 'Nascondi lo schema ER' : 'Mostra lo schema ER'}
+      </button>
+      <section id={erId} ref={er} className="trace-er" aria-label="Schema ER" hidden={!erOpen}>
+        {erOpen && <ErSection theme={theme} />}
+      </section>
+    </div>
+  );
+}
+
+/**
  * La traccia del tema, scritta in `themes/<id>/traccia.md`: il testo del problema da cui nasce il database.
  * La pagina non ha il titolo della sezione: l’`h1` è il titolo del testo, con l’icona della sezione accanto.
  */
-export function TraceSection({ theme, icon }: { theme: Theme; icon: ReactNode }) {
+function TraceText({ theme, icon }: { theme: Theme; icon: ReactNode }) {
   const [state, setState] = useState<TraceState>({ status: 'loading' });
 
   useEffect(() => {
@@ -26,10 +56,10 @@ export function TraceSection({ theme, icon }: { theme: Theme; icon: ReactNode })
   if (state.status === 'ready') return <ReadyTrace text={state.text} icon={icon} />;
   // Finché il testo non c’è, il titolo della pagina è il nome della sezione.
   return (
-    <>
+    <div>
       <h1>
         {icon}
-        Traccia
+        Traccia ed ER
       </h1>
       {state.status === 'loading' ? (
         <p className="placeholder">Caricamento della traccia…</p>
@@ -44,7 +74,7 @@ export function TraceSection({ theme, icon }: { theme: Theme; icon: ReactNode })
           </div>
         </div>
       )}
-    </>
+    </div>
   );
 }
 
