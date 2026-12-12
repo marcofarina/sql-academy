@@ -114,10 +114,7 @@ function ConsegnaPage({ themes }: { themes: Theme[] }) {
 
   return (
     <main className="page docente-page">
-      <h1>
-        <Icon name="link" />
-        Crea una consegna
-      </h1>
+      <h2>Crea una consegna</h2>
       <p className="lead">
         Scegli un tema e alcuni esercizi: ottieni un link da condividere con la classe, per esempio in Classroom o nel registro
         elettronico. Chi lo apre trova gli stessi esercizi nello stesso ordine e li svolge con i punti di sempre. Il sito non
@@ -351,5 +348,8 @@ function ConsegnaPage({ themes }: { themes: Theme[] }) {
 }
 
 export function DocentePage({ themes, tab }: { themes: Theme[]; tab?: 'verifica' | 'correggi' }) {
-  return <><nav className="page docente-tabs" aria-label="Che cosa vuoi preparare"><a href="#/docente" aria-current={!tab ? 'page' : undefined}>Consegna con un link</a><a href="#/docente/verifica" aria-current={tab === 'verifica' ? 'page' : undefined}>Verifica</a><a href="#/docente/correggi" aria-current={tab === 'correggi' ? 'page' : undefined}>Correggi le prove</a></nav>{!tab ? <ConsegnaPage themes={themes} /> : tab === 'verifica' ? <VerificaBuilder themes={themes} /> : <main className="page"><h1>Correggi le prove</h1><p>La ricorrezione sarà disponibile in una fase successiva.</p></main>}</>;
+  return <><header className="page docente-heading"><h1>Pagina del docente</h1><p className="lead">Prepari una consegna o una verifica e la distribuisci con un link. Nessun server: gli studenti lavorano nel loro browser.</p></header>
+    <nav className="page docente-tabs" aria-label="Che cosa vuoi preparare"><a href="#/docente" aria-current={!tab ? 'page' : undefined}>Consegna con un link</a><a href="#/docente/verifica" aria-current={tab === 'verifica' ? 'page' : undefined}>Verifica</a><a href="#/docente/correggi" aria-current={tab === 'correggi' ? 'page' : undefined}>Correggi le prove</a></nav>
+    {!tab ? <ConsegnaPage themes={themes} /> : tab === 'verifica' ? <main className="page docente-page"><VerificaBuilder themes={themes} /></main> : <main className="page"><h2>Correggi le prove</h2><p>La ricorrezione sarà disponibile in una fase successiva.</p></main>}
+  </>;
 }

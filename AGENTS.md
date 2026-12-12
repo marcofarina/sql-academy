@@ -93,7 +93,9 @@ Repo git indipendente dentro il workspace `~/Developer/github/`, ignorato dal re
 
 | 2026-12-12 | F03 di `verifiche-v1` in corso: formato del link, rotta e prima interfaccia docente; verifiche automatiche superate e primi flussi provati in Chrome. Restano l’aderenza alla tavola e il collaudo finale a 1280 px: vedere il dettaglio della fase. |
 
-**Prossimo passo** — riprendere F03 del piano `verifiche-v1` (preparare la verifica nella pagina del docente; Claude Sonnet o Codex Terra), oppure F10 del piano `mondi-v1` (Sherlock Holmes: dominio, database e traccia; Claude Opus o Codex Sol). Restano anche le prove di Stranger Things sul sito pubblicato con lo zaino aperto, l’anteprima nei servizi di condivisione e l’uso senza rete.
+| 2026-12-13 | F03 di `verifiche-v1` completata: link versionati per prove fisse o con estrazione, rotta e pagina docente a tre schede; verifiche automatiche e collaudo Chrome a 1280 px superati. Svolgimento, SEB e ricorrezione nelle fasi successive. |
+
+**Prossimo passo** — F04 del piano `verifiche-v1` (costruire il motore della prova; Claude Opus o Codex Sol), oppure F10 del piano `mondi-v1` (Sherlock Holmes: dominio, database e traccia; Claude Opus o Codex Sol). Restano anche le prove di Stranger Things sul sito pubblicato con lo zaino aperto, l’anteprima nei servizi di condivisione e l’uso senza rete.
 
 ## Requisiti di Marco
 

@@ -8,10 +8,12 @@ const exercise = { id: 'ex-003', chapter: 'una-tabella', difficulty: 'facile', k
 describe('link verifica', () => {
   it('conserva le configurazioni e accetta un punto finale', () => {
     for (const config of [fixed, random]) expect(decodeVerifica(`${encodeVerifica(config)}.`)).toEqual(config);
-    expect(decodeVerifica('1.e.30.t.f.60.0-5-5.kgroup_by,having')?.mode).toBe('e');
+    const keywords: Verifica = { ...random, mode: 'e', counts: { facile: 0, medio: 5, difficile: 5 }, scope: { type: 'parola-chiave', keywords: ['GROUP BY', 'HAVING'] } };
+    expect(decodeVerifica(encodeVerifica(keywords))).toEqual(keywords);
+    expect(decodeVerifica('1.e.30.t.f.60.0-5-5.kgroup_by,having')).toMatchObject({ scope: keywords.scope });
   });
   it('rifiuta versioni, limiti, ripetizioni e campi malformati', () => {
-    for (const code of ['2.f.0.n.s.60.1', '1.f.01.n.s.60.1', '1.f.241.n.s.60.1', '1.f.0.n.s.0.1', '1.f.0.n.s.60.1.1', '1.e.0.n.s.60.0-0-0.c6', '1.e.0.n.s.60.30-1-0.c6', '1.e.0.n.s.60.1-0-0.c76', '1.e.0.n.s.60.1-0-0.k||', '1.e.0.n.s.60.1-0-0.kselect', '1.f.0.n.s.60.1.extra.'.repeat(50)]) expect(decodeVerifica(code)).toBeUndefined();
+    for (const code of ['2.f.0.n.s.60.1', '1.f.01.n.s.60.1', '1.f.241.n.s.60.1', '1.f.0.n.s.0.1', '1.f.0.n.s.60.1.1', '1.e.0.n.s.60.0-0-0.c6', '1.e.0.n.s.60.30-1-0.c6', '1.e.0.n.s.60.1-0-0.c76', '1.e.0.n.s.60.1-0-0.k||', '1.e.0.n.s.60.1-0-0.kselect', '1.f.0.n.s.60.1.001', '1.e.0.n.s.60.01-0-0.c6', '1.e.0.n.s.60.1-0-0.c66', '1.e.0.n.s.60.1-0-0.kwhere,where', '1.f.0.n.s.60.' + Array.from({ length: 31 }, (_, i) => i + 1).join('.'), '1.f.0.n.s.60.1.extra.'.repeat(50)]) expect(decodeVerifica(code)).toBeUndefined();
   });
   it('conta gli esercizi mancanti e verifica la disponibilità', () => {
     expect(readVerifica(encodeVerifica(fixed), '  Prova  ', [exercise])).toMatchObject({ ok: true, missing: 2, title: 'Prova' });
@@ -20,5 +22,8 @@ describe('link verifica', () => {
     expect(availability([exercise], random.scope).facile).toBe(1);
     expect(enough([exercise], random)).toBe(true);
     expect(enough([], random)).toBe(false);
+    const keywords = { type: 'parola-chiave' as const, keywords: ['WHERE'] };
+    expect(availability([exercise], keywords).facile).toBe(1);
+    expect(availability([exercise], { type: 'parola-chiave', keywords: ['JOIN'] }).facile).toBe(0);
   });
 });

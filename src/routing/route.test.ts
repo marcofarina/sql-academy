@@ -140,6 +140,10 @@ test('consegna: troppi elementi o fuori dall’addestramento, pagina non trovata
 test('la pagina per i docenti', () => {
   expect(parseRoute('#/docente')).toEqual({ page: 'docente' });
   expect(formatRoute({ page: 'docente' })).toBe('#/docente');
+  for (const tab of ['verifica', 'correggi'] as const) {
+    expect(parseRoute(`#/docente/${tab}`)).toEqual({ page: 'docente', tab });
+    expect(formatRoute({ page: 'docente', tab })).toBe(`#/docente/${tab}`);
+  }
   expect(returnLink('#/docente', () => undefined)).toEqual({ href: '#/docente', label: 'Torna alla pagina per i docenti' });
 });
 
