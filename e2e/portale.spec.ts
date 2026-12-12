@@ -13,7 +13,10 @@ test.beforeEach(async ({ page }) => {
 for (const [id, title, table] of [['star-wars', 'Star Wars', 'pianeti'], ['lotr', 'Il Signore degli Anelli', 'personaggi']]) {
   test(`home e sandbox: ${title}`, async ({ page }) => {
     await page.goto('/');
-    await page.getByRole('button', { name: `Apri la scheda di ${title}` }).click();
+    // Dalla tastiera: il clic dipende da dove la pagina iniziale sparge le locandine.
+    const poster = page.getByRole('button', { name: `Apri la scheda di ${title}` });
+    await poster.focus();
+    await page.keyboard.press('Enter');
     await page.getByRole('link', { name: 'Entra' }).click();
     await expect(page).toHaveURL(new RegExp(`#/${id}/sandbox`));
     const editor = page.getByRole('textbox', { name: 'Query SQL' });
