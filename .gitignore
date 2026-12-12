@@ -19,3 +19,4 @@ playwright-report/
 # Piani di lavoro: solo nel coordinatore, mai nel repo pubblico
 docs/plans/
 docs/verifiche.md
+docs/design/verifica.md
