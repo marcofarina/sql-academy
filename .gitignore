@@ -20,3 +20,4 @@ playwright-report/
 docs/plans/
 docs/verifiche.md
 docs/design/verifica.md
+docs/design/*.local.mjs
