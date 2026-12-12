@@ -132,6 +132,8 @@ Fissati il 2026-11-16. Valgono finché il piano non li rivede insieme a Marco.
 
 ## Piano e decisioni
 
+**I piani non sono nel repository.** `docs/plans/` e `docs/verifiche.md` sono nel `.gitignore` (dal 2026-12-12): il repo è pubblico e piani, bozze e specifiche delle verifiche non devono starci. Restano sul disco di Marco e vanno modificati lì, senza commit; non riaggiungerli all’indice. I percorsi `docs/plans/…` e `docs/verifiche.md` citati in questo file valgono per la copia locale. Una sessione nel cloud non li raggiunge.
+
 Il lavoro segue due piani: `docs/plans/mondi-v1/README.md`, che costruisce i mondi nuovi, e `docs/plans/verifiche-v1/README.md`, che aggiunge la modalità verifica per i docenti e un mondo riservato alle verifiche; `docs/plans/portale-v2/README.md`, tutto completato, resta il riferimento per il portale. Ogni piano ha indice delle fasi, prompt di apertura, vincoli, autonomia e strategia dei modelli. Ogni fase si esegue in una sessione propria, con la skill `piani-multisessione`. Le fasi girano su Claude Code o su Codex: l’indice del piano dà il modello per ciascuno, e il prompt dice se una fase è solo per Claude (Artifact «Design», icone nuove). Gli ID delle fasi (F01…) sono propri di ciascun piano: le fasi citate nella tabella «Stato» fino al 2026-11-20 sono del piano archiviato `docs/plans/archivio/portale-v1/README.md`, le cui decisioni condivise restano valide.
 
 Decisioni prese da Marco il 2026-11-16; motivi e dettagli nella sezione «Decisioni condivise» del piano.
@@ -180,6 +182,7 @@ Il symlink esiste solo in locale (è in `.gitignore`): una sessione nel cloud no
 - Lavora sul branch `dev`; il merge in `main` lo chiede Marco. Messaggi di commit secondo i *Conventional Commits*, descrizione in italiano: `feat(temi): aggiungi il registro dei temi`.
 - Icone: rb-icons. Solo RB Icons, sempre tramite la skill `icone-rb` (repo pubblico: niente Font Awesome Pro). Le icone nuove si disegnano solo su Claude Code: Codex usa quelle già nel progetto e, se ne serve una nuova, si ferma e lascia un segnaposto. Il progetto collauda la skill; procedimento e registro nel piano, sezione «Icone». Comuni in `src/assets/icons/`, di un tema in `themes/<id>/icone/`.
 - Nessun push e nessuna pubblicazione senza il via di Marco.
+- Piani e specifiche delle verifiche (`docs/plans/`, `docs/verifiche.md`): ignorati da git, mai committati (vedi «Piano e decisioni»).
 - Codice: commento in italiano in testa a ogni modulo e su ogni funzione esportata, come nel codice esistente; segui lo stile dei file vicini, senza comprimere più istruzioni su una riga.
 - Commit: chiudi il messaggio con la riga che identifica strumento e modello, `Co-Authored-By: Claude <modello> <noreply@anthropic.com>` o `Co-Authored-By: Codex <modello> <noreply@openai.com>`: l’autore Git è sempre Marco.
 - Dati nel browser: ogni dato nuovo va cancellato sia da «Azzera i progressi» sia da «Esci dallo zaino» (decisione «Dati nel browser» del piano `portale-v2`).
