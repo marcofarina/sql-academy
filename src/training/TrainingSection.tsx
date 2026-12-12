@@ -5,7 +5,7 @@ import { clearGuide } from '../guide/guide.ts';
 import { clearSiteScheme } from '../scheme/siteScheme.ts';
 import { lastExercise } from './resume.ts';
 import { Icon } from '../icons/Icon.tsx';
-import type { ThemeProgress } from '../progress/progress.ts';
+import { exerciseProgress, type ThemeProgress } from '../progress/progress.ts';
 import type { ProgressActions } from '../progress/useProgress.ts';
 import { CONSEGNA_ITEM, formatRoute, SESSION_ITEM, type ThemeRoute } from '../routing/route.ts';
 import { readConsegna, sameConsegna } from '../consegna/consegna.ts';
@@ -195,6 +195,7 @@ function ReadyTraining(props: TrainingSectionProps & { training: Extract<Trainin
   }
   const exercise = ordered[index];
   const next = ordered[index + 1];
+  const solved = exerciseProgress(progress, exercise.id).solved;
 
   return (
     <ExerciseWorkspace
@@ -205,18 +206,18 @@ function ReadyTraining(props: TrainingSectionProps & { training: Extract<Trainin
       actions={actions}
       navigation={() => (
         <nav className="toolbar exercise-nav" aria-label="Navigazione fra gli esercizi">
-          {next && (
-            <a className="button primary" href={link(next.id)}>
-              <Icon name="circle-arrow-right" />
-              Prossimo nel percorso
-            </a>
-          )}
           <a className="button" href={link()}>
             <Icon name="circle-arrow-left" />
             Torna al percorso
           </a>
         </nav>
       )}
+      advance={next && (() => (
+        <a className={solved ? 'button primary session-next' : 'button session-next quiet'} href={link(next.id)}>
+          Prossimo nel percorso
+          <Icon name="circle-arrow-right" />
+        </a>
+      ))}
     />
   );
 }
