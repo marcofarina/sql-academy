@@ -10,13 +10,17 @@ import type { ActiveSession } from './SessionView.tsx';
 export const SESSION_LENGTHS = [5, 10, 20] as const;
 export type SessionLength = (typeof SESSION_LENGTHS)[number];
 
+/** Come si scelgono gli esercizi: per capitolo del libro oppure per parola chiave, mai insieme. */
+export type SessionScope = 'capitolo' | 'parola-chiave';
+
 export interface SessionConfig {
   length: SessionLength;
   /** Una difficoltà sola, oppure `bilanciata`: le tre difficoltà in parti il più possibile uguali. */
   difficulty: Difficulty | 'bilanciata';
-  /** Capitoli ammessi; almeno uno. */
+  scope: SessionScope;
+  /** Capitoli ammessi, se si sceglie per capitolo. */
   chapters: Chapter[];
-  /** Parole chiave da allenare: entra un esercizio che ne usa almeno una. Vuoto: tutte. */
+  /** Parole chiave da allenare, se si sceglie per parola chiave: entra un esercizio che ne usa almeno una. */
   keywords: string[];
 }
 
@@ -24,9 +28,10 @@ export interface SessionConfig {
 export function eligibleExercises(exercises: Exercise[], config: SessionConfig): Exercise[] {
   return exercises.filter(
     (e) =>
-      config.chapters.includes(e.chapter) &&
       (config.difficulty === 'bilanciata' || e.difficulty === config.difficulty) &&
-      (config.keywords.length === 0 || e.keywords.some((k) => config.keywords.includes(k))),
+      (config.scope === 'capitolo'
+        ? config.chapters.includes(e.chapter)
+        : e.keywords.some((k) => config.keywords.includes(k))),
   );
 }
 

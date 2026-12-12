@@ -16,6 +16,7 @@ const bank: Exercise[] = [
 const all: SessionConfig = {
   length: 5,
   difficulty: 'bilanciata',
+  scope: 'capitolo',
   chapters: ['una-tabella', 'join', 'aggregazioni', 'sottoquery-viste'],
   keywords: [],
 };
@@ -55,8 +56,16 @@ test('bilanciata con una difficoltà scarsa: le altre colmano la differenza', ()
 test('difficoltà singola, capitoli e parole chiave filtrano gli esercizi', () => {
   expect(generateSession(bank, { ...all, difficulty: 'medio' }).every((e) => e.difficulty === 'medio')).toBe(true);
   expect(generateSession(bank, { ...all, chapters: ['join'] }).every((e) => e.chapter === 'join')).toBe(true);
-  const withJoin = eligibleExercises(bank, { ...all, keywords: ['JOIN', 'GROUP BY'] });
+  const withJoin = eligibleExercises(bank, { ...all, scope: 'parola-chiave', keywords: ['JOIN', 'GROUP BY'] });
   expect(withJoin.map((e) => e.id)).toEqual(['m0', 'm1', 'm2', 'm3', 'd0', 'd1']);
+});
+
+test('capitoli e parole chiave non si combinano: vale solo il criterio scelto', () => {
+  const byChapter = { ...all, chapters: ['join' as const], keywords: ['WHERE'] };
+  expect(eligibleExercises(bank, byChapter).every((e) => e.chapter === 'join')).toBe(true);
+  const byKeyword = { ...byChapter, scope: 'parola-chiave' as const };
+  expect(eligibleExercises(bank, byKeyword).map((e) => e.id)).toEqual(['f0', 'f1', 'f2', 'f3', 'f4', 'f5']);
+  expect(eligibleExercises(bank, { ...byKeyword, keywords: [] })).toEqual([]);
 });
 
 test('filtri che non trovano abbastanza esercizi: sessione più corta, mai esercizi fuori dai filtri', () => {

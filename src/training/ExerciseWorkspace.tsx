@@ -20,6 +20,9 @@ import type { TrainingState } from './useTraining.ts';
 import { ExerciseNotice } from './ExerciseNotice.tsx';
 import { ExerciseReport } from './ExerciseReport.tsx';
 
+/** Su Mac la scorciatoia per eseguire usa Cmd invece di Ctrl. */
+const MAC = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform);
+
 /** Righe del risultato dello studente mostrate sotto l’esito della verifica. */
 const SHOWN_ROWS = 200;
 
@@ -47,6 +50,8 @@ interface ExerciseWorkspaceProps {
   review?: { draft: string; hintsRevealed: number; solutionSeen: boolean; onChange(query: string): void };
   /** Comandi di navigazione prima dell’area di lavoro. */
   navigation?(busy: boolean): ReactNode;
+  /** Il comando per proseguire, in fondo alla barra sotto l’editor, dove finisce il lavoro. */
+  advance?(busy: boolean): ReactNode;
 }
 
 function shown(resultSet: ResultSet): ResultSet {
@@ -104,7 +109,7 @@ function HelpButton({ icon, label, offer, balance, disabled, onClick }: { icon: 
 }
 
 /** Un esercizio: consegna, tabelle, editor, verifica, aiuti e segnalazioni. */
-export function ExerciseWorkspace({ exercise, progress: themeProgress, training, actions, onEvent, sessionOutcome, review, navigation }: ExerciseWorkspaceProps) {
+export function ExerciseWorkspace({ exercise, progress: themeProgress, training, actions, onEvent, sessionOutcome, review, navigation, advance }: ExerciseWorkspaceProps) {
   const themeIcons = useThemeIcons();
   const saved = exerciseProgress(themeProgress, exercise.id);
   // Nel ripasso contano solo gli aiuti aperti nella sessione.
@@ -198,32 +203,82 @@ export function ExerciseWorkspace({ exercise, progress: themeProgress, training,
   const workspace = (
     <div className="sandbox workspace">
       <div className="sandbox-main">
-        <div className="exercise-brief" data-outcome={outcome ?? undefined}>
-          <header className="exercise-header">
-            <div className="exercise-title-row">
-              <h2>{exercise.title}</h2>
-              {outcome && (
-                <span className="exercise-outcome">
-                  <Icon name={outcome === 'risolto' ? 'circle-check' : 'circle-minus'} />
-                  {outcome === 'risolto' ? 'Risolto' : 'Saltato'}
-                  {outcome === 'risolto' && themeIcons.solved && <Icon svg={themeIcons.solved} />}
-                </span>
-              )}
-            </div>
-            <p className="exercise-meta">
-              <span>{chapterLabel(exercise.chapter)}</span>
-              <span className={`difficulty difficulty-${exercise.difficulty}`}>{DIFFICULTY_LABEL[exercise.difficulty]}</span>
-              {/* Le parole chiave suggeriscono la soluzione: si vedono solo a esercizio risolto. */}
-              {progress.solved && !review &&
-                exercise.keywords.map((k) => (
-                  <code key={k} className="keyword">
-                    {k}
-                  </code>
+        <article className="exercise-brief" data-outcome={outcome ?? undefined} aria-labelledby={`${exercise.id}-titolo`}>
+          <div className="exercise-brief-body">
+            <header className="exercise-header">
+              <div className="exercise-title-row">
+                <h2 id={`${exercise.id}-titolo`}>{exercise.title}</h2>
+                {outcome && (
+                  <span className="exercise-outcome">
+                    <Icon name={outcome === 'risolto' ? 'circle-check' : 'circle-minus'} />
+                    {outcome === 'risolto' ? 'Risolto' : 'Saltato'}
+                    {outcome === 'risolto' && themeIcons.solved && <Icon svg={themeIcons.solved} />}
+                  </span>
+                )}
+                <ExerciseReport themeId={training.source.key} exerciseId={exercise.id} query={query} />
+              </div>
+              <p className="exercise-meta">
+                <span>{chapterLabel(exercise.chapter)}</span>
+                <span className={`difficulty difficulty-${exercise.difficulty}`}>{DIFFICULTY_LABEL[exercise.difficulty]}</span>
+                {/* Le parole chiave suggeriscono la soluzione: si vedono solo a esercizio risolto. */}
+                {progress.solved && !review &&
+                  exercise.keywords.map((k) => (
+                    <code key={k} className="keyword">
+                      {k}
+                    </code>
+                  ))}
+              </p>
+            </header>
+            <p className="prompt">{exercise.prompt}</p>
+            {hints.length > 0 && (
+              <ol className="hints" aria-label="Suggerimenti">
+                {hints.map((hint, index) => (
+                  <li key={index}>
+                    <Icon name="lightbulb" />
+                    <span>
+                      <strong>Suggerimento {index + 1}</strong> · {hint}
+                    </span>
+                  </li>
                 ))}
-            </p>
-          </header>
-          <p className="prompt">{exercise.prompt}</p>
-        </div>
+              </ol>
+            )}
+            {progress.solutionSeen && (
+              <figure className="solution">
+                <figcaption>
+                  <Icon name="key" />
+                  Una soluzione possibile
+                </figcaption>
+                <pre>
+                  <code>{formatQuery(exercise.expectedQuery)}</code>
+                </pre>
+              </figure>
+            )}
+          </div>
+          {(hint.status !== 'unavailable' || solution.status !== 'unavailable') && (
+            <section className="help-actions" aria-label="Aiuti">
+              <span className="help-actions-label" aria-hidden="true">Aiuti</span>
+              {hint.status !== 'unavailable' && (
+                <HelpButton
+                  icon="lightbulb"
+                  label={`Suggerimento ${progress.hintsRevealed + 1} di ${exercise.hints.length}`}
+                  offer={hint}
+                  balance={wallet.balance}
+                  onClick={revealHint}
+                />
+              )}
+              {solution.status !== 'unavailable' && (
+                <HelpButton
+                  icon="key"
+                  label="Soluzione"
+                  offer={solution}
+                  balance={wallet.balance}
+                  disabled={!!review && busy}
+                  onClick={revealSolution}
+                />
+              )}
+            </section>
+          )}
+        </article>
         <SqlEditor
           initialValue={initialQuery}
           tables={training.db.tables}
@@ -231,18 +286,20 @@ export function ExerciseWorkspace({ exercise, progress: themeProgress, training,
           onRun={run}
           label="La tua risposta"
         />
-        <div className="toolbar">
+        <div className="toolbar answer-toolbar">
           <button type="button" onClick={run} disabled={!canAct}>
             <Icon name="circle-play" />
             Esegui
           </button>
-          <button ref={verifyButton} type="button" className="primary" onClick={verify} disabled={query.trim() === ''} aria-disabled={busy}>
+          <button ref={verifyButton} type="button" className={outcome === 'risolto' ? undefined : 'primary'} onClick={verify}
+            disabled={query.trim() === ''} aria-disabled={busy}>
             <Icon name="circle-check" />
             Verifica
           </button>
           <span className="shortcut">
-            «Esegui» mostra il risultato, «Verifica» lo confronta con quello atteso.
+            <kbd>{MAC ? 'Cmd' : 'Ctrl'}</kbd>+<kbd>Invio</kbd> esegue
           </span>
+          {advance && <span className="answer-toolbar-advance">{advance(busy)}</span>}
         </div>
         <ExerciseNotice exercise={exercise} balance={wallet.balance} notice={notice} onClose={closeNotice} />
         <div aria-live="polite">
@@ -259,54 +316,6 @@ export function ExerciseWorkspace({ exercise, progress: themeProgress, training,
             </div>
           ) : null}
         </div>
-
-        <section className="help" aria-label="Aiuti">
-          {hints.length > 0 && (
-            <ol className="hints">
-              {hints.map((hint, index) => (
-                <li key={index}>
-                  <Icon name="lightbulb" />
-                  <span>{hint}</span>
-                </li>
-              ))}
-            </ol>
-          )}
-          {(hint.status !== 'unavailable' || solution.status !== 'unavailable') && (
-            <div className="help-actions">
-              {hint.status !== 'unavailable' && (
-                <HelpButton
-                  icon="lightbulb"
-                  label={`${progress.hintsRevealed === 0 ? 'Mostra un suggerimento' : 'Mostra il suggerimento successivo'} (${progress.hintsRevealed + 1} di ${exercise.hints.length})`}
-                  offer={hint}
-                  balance={wallet.balance}
-                  onClick={revealHint}
-                />
-              )}
-              {solution.status !== 'unavailable' && (
-                <HelpButton
-                  icon="key"
-                  label="Mostra la soluzione"
-                  offer={solution}
-                  balance={wallet.balance}
-                  disabled={!!review && busy}
-                  onClick={revealSolution}
-                />
-              )}
-            </div>
-          )}
-          {progress.solutionSeen && (
-            <figure className="solution">
-              <figcaption>
-                <Icon name="key" />
-                Una soluzione possibile
-              </figcaption>
-              <pre>
-                <code>{formatQuery(exercise.expectedQuery)}</code>
-              </pre>
-            </figure>
-          )}
-        </section>
-        <ExerciseReport themeId={training.source.key} exerciseId={exercise.id} query={query} />
       </div>
       <SchemaPanel tables={tables} />
     </div>

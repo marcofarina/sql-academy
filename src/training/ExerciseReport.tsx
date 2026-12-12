@@ -39,7 +39,7 @@ export function ExerciseReport({ themeId, exerciseId, query }: { themeId: string
       <button type="button" className="exercise-report-open" aria-haspopup="dialog" ref={opener}
         onClick={() => dialog.current?.showModal()}>
         <Icon name="flag" />
-        Segnala un problema
+        Segnala<span className="visually-hidden"> un problema</span>
       </button>
       <dialog ref={dialog} className="exercise-report-dialog" aria-modal="true" aria-labelledby={titleId}
         onClose={() => opener.current?.focus()}

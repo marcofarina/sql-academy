@@ -1,5 +1,5 @@
 /** Configurazione, navigazione e riepilogo delle sessioni di esercizi. */
-import { useLayoutEffect, useRef, useState, type Dispatch, type SetStateAction } from 'react';
+import { useLayoutEffect, useRef, useState, type Dispatch, type ReactNode, type SetStateAction } from 'react';
 import { Icon } from '../icons/Icon.tsx';
 import { SessionIcon } from './SessionIcon.tsx';
 import { useThemeIcons } from '../themes/ThemeIconsContext.ts';
@@ -7,8 +7,9 @@ import { exerciseProgress, MAX_QUERY_LENGTH, type ThemeProgress } from '../progr
 import { pointsLabel } from '../points/labels.ts';
 import type { ProgressActions } from '../progress/useProgress.ts';
 import { formatRoute } from '../routing/route.ts';
-import { CHAPTERS, DIFFICULTIES, type Chapter, type Exercise } from '../themes/contract.ts';
-import { chapterLabel, DIFFICULTY_LABEL, keywordsOf, plural } from './exercises.ts';
+import { CHAPTERS, DIFFICULTIES, type Chapter, type Difficulty, type Exercise } from '../themes/contract.ts';
+import { CHAPTER_INFO, DIFFICULTY_LABEL, plural } from './exercises.ts';
+import { keywordGroups } from './keywordGroups.ts';
 import { ExerciseWorkspace, type WorkspaceEvent } from './ExerciseWorkspace.tsx';
 import {
   baselineOf,
@@ -73,6 +74,11 @@ const REVIEW_OUTCOME = { riuscito: 'Riuscito', fallito: 'Non riuscito', assente:
 
 const EMPTY_RECORD: SessionRecord = { attempts: 0, hints: 0, solutionSeen: false, solved: false };
 
+/** La sessione chiusa adesso, con l’ora di chiusura per il riepilogo. */
+function finished(session: ActiveSession): ActiveSession {
+  return { ...session, finished: true, finishedAt: Date.now() };
+}
+
 interface SessionViewProps {
   themeId: string;
   training: Extract<TrainingState, { status: 'ready' }>;
@@ -82,14 +88,66 @@ interface SessionViewProps {
   onSession: Dispatch<SetStateAction<ActiveSession | undefined>>;
 }
 
+/** Tre tacche: la difficoltà si legge dal loro numero, anche senza colori. */
+function DifficultyTicks({ difficulty }: { difficulty: Difficulty }) {
+  return (
+    <span className={`difficulty-ticks difficulty-${difficulty}`} aria-hidden="true">
+      {DIFFICULTIES.map((d) => <i key={d} />)}
+    </span>
+  );
+}
+
+/** Un gruppo di scelte esclusive mostrato come selettore a segmenti, con veri pulsanti radio. */
+function Segmented<T extends string | number>({ legend, name, options, value, onChange }: {
+  legend: string;
+  name: string;
+  options: readonly { value: T; label: ReactNode }[];
+  value: T;
+  onChange(value: T): void;
+}) {
+  return (
+    <fieldset className="segmented-field">
+      <legend className="config-label">{legend}</legend>
+      <div className="config-segments">
+        {options.map((option) => (
+          <label key={option.value}>
+            <input type="radio" className="visually-hidden" name={name} checked={value === option.value}
+              onChange={() => onChange(option.value)} />
+            <span>{option.label}</span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
+const DIFFICULTY_TEXT: Record<SessionConfig['difficulty'], string> = {
+  bilanciata: 'Facili, medi e difficili in parti uguali',
+  facile: 'Solo esercizi facili',
+  medio: 'Solo esercizi medi',
+  difficile: 'Solo esercizi difficili',
+};
+
 function ConfigForm({ exercises, onStart }: { exercises: Exercise[]; onStart(config: SessionConfig): void }) {
   const chapters = CHAPTERS.filter((c) => exercises.some((e) => e.chapter === c));
-  const keywords = keywordsOf(exercises);
-  const [config, setConfig] = useState<SessionConfig>({ length: 5, difficulty: 'bilanciata', chapters, keywords: [] });
+  const groups = keywordGroups(exercises);
+  const [config, setConfig] = useState<SessionConfig>({
+    length: 5,
+    difficulty: 'bilanciata',
+    scope: 'capitolo',
+    chapters,
+    keywords: [],
+  });
   const available = eligibleExercises(exercises, config).length;
+  const size = Math.min(available, config.length);
   const themeIcons = useThemeIcons();
 
   const toggle = <T,>(list: T[], item: T) => (list.includes(item) ? list.filter((x) => x !== item) : [...list, item]);
+  const fitsDifficulty = (e: Exercise) => config.difficulty === 'bilanciata' || e.difficulty === config.difficulty;
+  const count = (match: (e: Exercise) => boolean) => exercises.filter((e) => fitsDifficulty(e) && match(e)).length;
+  const byChapter = config.scope === 'capitolo';
+  const nothingChosen = byChapter ? config.chapters.length === 0 : config.keywords.length === 0;
+  const chosenChapters = chapters.filter((c) => config.chapters.includes(c));
 
   return (
     <form
@@ -100,79 +158,115 @@ function ConfigForm({ exercises, onStart }: { exercises: Exercise[]; onStart(con
       }}
     >
       <p className="lead">
-        La sessione ti propone alcuni esercizi scelti a caso, senza ripetizioni, e alla fine ti mostra un riepilogo.
-        Gli esercizi che risolvi qui risultano risolti anche nel percorso.
+        Esercizi scelti a caso, senza ripetizioni, con un riepilogo alla fine. Quelli che risolvi qui risultano
+        risolti anche nel percorso.
       </p>
-      <fieldset>
-        <legend>Quanti esercizi</legend>
-        {SESSION_LENGTHS.map((length) => (
-          <label key={length}>
-            <input
-              type="radio"
-              name="length"
-              checked={config.length === length}
-              onChange={() => setConfig({ ...config, length: length as SessionLength })}
-            />
-            {length}
-          </label>
-        ))}
-      </fieldset>
-      <fieldset>
-        <legend>Difficoltà</legend>
-        {(['bilanciata', ...DIFFICULTIES] as const).map((difficulty) => (
-          <label key={difficulty}>
-            <input
-              type="radio"
-              name="difficulty"
-              checked={config.difficulty === difficulty}
-              onChange={() => setConfig({ ...config, difficulty })}
-            />
-            {difficulty === 'bilanciata' ? 'Bilanciata' : DIFFICULTY_LABEL[difficulty]}
-          </label>
-        ))}
-      </fieldset>
-      <fieldset>
-        <legend>Capitoli</legend>
-        {chapters.map((chapter: Chapter) => (
-          <label key={chapter}>
-            <input
-              type="checkbox"
-              checked={config.chapters.includes(chapter)}
-              onChange={() => setConfig({ ...config, chapters: toggle(config.chapters, chapter) })}
-            />
-            {chapterLabel(chapter)}
-          </label>
-        ))}
-      </fieldset>
-      <fieldset>
-        <legend>Parole chiave da allenare</legend>
-        <p className="hint-text">Se non ne scegli nessuna, valgono tutte. Nella sessione entrano gli esercizi che ne usano almeno una.</p>
-        <div className="keyword-choices">
-          {keywords.map((keyword) => (
-            <label key={keyword}>
-              <input
-                type="checkbox"
-                checked={config.keywords.includes(keyword)}
-                onChange={() => setConfig({ ...config, keywords: toggle(config.keywords, keyword) })}
-              />
-              <code>{keyword}</code>
-            </label>
-          ))}
+      <div className="session-config-grid">
+        <div className="session-config-choices">
+          <div className="session-config-row">
+            <Segmented legend="Quanti esercizi" name="length" value={config.length}
+              options={SESSION_LENGTHS.map((length) => ({ value: length, label: length }))}
+              onChange={(length) => setConfig({ ...config, length: length as SessionLength })} />
+            <Segmented legend="Difficoltà" name="difficulty" value={config.difficulty}
+              options={(['bilanciata', ...DIFFICULTIES] as const).map((difficulty) => ({
+                value: difficulty,
+                label: difficulty === 'bilanciata' ? 'Bilanciata'
+                  : <><DifficultyTicks difficulty={difficulty} />{DIFFICULTY_LABEL[difficulty]}</>,
+              }))}
+              onChange={(difficulty) => setConfig({ ...config, difficulty })} />
+          </div>
+          <div className="session-config-scope">
+            <Segmented legend="Che cosa alleni" name="scope" value={config.scope}
+              options={[{ value: 'capitolo', label: 'Per capitolo' }, { value: 'parola-chiave', label: 'Per parola chiave' }] as const}
+              onChange={(scope) => setConfig({ ...config, scope })} />
+            {byChapter ? (
+              <fieldset className="chapter-choices">
+                <legend className="visually-hidden">Capitoli</legend>
+                {chapters.map((chapter: Chapter) => (
+                  <label key={chapter} className="choice-card">
+                    <input type="checkbox" className="visually-hidden" checked={config.chapters.includes(chapter)}
+                      onChange={() => setConfig({ ...config, chapters: toggle(config.chapters, chapter) })} />
+                    <span className="choice-card-head">
+                      <span className="choice-box" aria-hidden="true" />
+                      <span>Capitolo {CHAPTER_INFO[chapter].number}</span>
+                      <span className="choice-card-count">{plural(count((e) => e.chapter === chapter), 'esercizio', 'esercizi')}</span>
+                    </span>
+                    <span className="choice-card-title">{CHAPTER_INFO[chapter].title}</span>
+                    <span className="choice-card-keywords" aria-hidden="true">
+                      {groups.filter((g) => g.chapter === chapter).flatMap((g) => g.keywords).slice(0, 5).join(' · ')}
+                    </span>
+                  </label>
+                ))}
+              </fieldset>
+            ) : (
+              <div className="keyword-groups">
+                {groups.map((group, index) => {
+                  const all = group.keywords.every((k) => config.keywords.includes(k));
+                  const others = config.keywords.filter((k) => !group.keywords.includes(k));
+                  return (
+                    <div key={group.title} className="keyword-group" role="group" aria-labelledby={`gruppo-${index}`}>
+                      <span className="keyword-group-title" id={`gruppo-${index}`}>{group.title}</span>
+                      <p className="keyword-group-meta">
+                        {group.chapter && <>Capitolo {CHAPTER_INFO[group.chapter].number} · </>}
+                        <button type="button" className="link-button"
+                          onClick={() => setConfig({ ...config, keywords: all ? others : [...others, ...group.keywords] })}>
+                          {all ? 'nessuna' : 'tutte'}
+                          <span className="visually-hidden"> le parole di «{group.title}»</span>
+                        </button>
+                      </p>
+                      <div className="keyword-chips">
+                        {group.keywords.map((keyword) => (
+                          <label key={keyword} className="keyword-chip">
+                            <input type="checkbox" className="visually-hidden" checked={config.keywords.includes(keyword)}
+                              onChange={() => setConfig({ ...config, keywords: toggle(config.keywords, keyword) })} />
+                            <span>
+                              <code>{keyword}</code>
+                              <small>
+                                {count((e) => e.keywords.includes(keyword))}
+                                <span className="visually-hidden"> esercizi</span>
+                              </small>
+                            </span>
+                          </label>
+                        ))}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
         </div>
-      </fieldset>
-      <p role="status" className={available === 0 ? 'empty-state' : undefined}>
-        {available === 0 && themeIcons.empty && <Icon svg={themeIcons.empty} />}
-        {available === 0
-          ? 'Nessun esercizio corrisponde a questi filtri.'
-          : available < config.length
-            ? `Solo ${plural(available, 'esercizio corrisponde', 'esercizi corrispondono')} a questi filtri: la sessione ne avrà ${available}.`
-            : `Esercizi che corrispondono a questi filtri: ${available}.`}
-      </p>
-      <div className="toolbar">
-        <button type="submit" className="primary" disabled={available === 0}>
-          <SessionIcon />
-          Avvia la sessione
-        </button>
+        <aside className="session-config-summary" aria-label="La tua sessione">
+          <p className="config-label">La tua sessione</p>
+          <p className="session-config-size">
+            <strong>{plural(size, 'esercizio', 'esercizi')}</strong>
+            <span>{DIFFICULTY_TEXT[config.difficulty]}</span>
+          </p>
+          <p className="session-config-scope-text">
+            <span>{byChapter ? 'Capitoli' : 'Parole chiave'}</span>
+            <strong>
+              {byChapter
+                ? chosenChapters.length === chapters.length ? 'Tutti'
+                  : chosenChapters.length === 0 ? 'Nessuno'
+                    : chosenChapters.map((c) => CHAPTER_INFO[c].number).join(', ')
+                : config.keywords.length === 0 ? 'Nessuna' : config.keywords.join(', ')}
+            </strong>
+          </p>
+          <p role="status" className={available === 0 ? 'empty-state' : undefined}>
+            {available === 0 && themeIcons.empty && <Icon svg={themeIcons.empty} />}
+            {nothingChosen
+              ? byChapter ? 'Scegli almeno un capitolo.' : 'Scegli almeno una parola chiave.'
+              : available === 0
+                ? 'Nessun esercizio corrisponde a questa scelta.'
+                : available < config.length
+                  ? `Solo ${plural(available, 'esercizio corrisponde', 'esercizi corrispondono')}: la sessione ne avrà ${available}.`
+                  : `Pescati a caso fra ${plural(available, 'esercizio', 'esercizi')}.`}
+          </p>
+          <button type="submit" className="primary" disabled={available === 0}>
+            <SessionIcon />
+            Avvia la sessione
+          </button>
+        </aside>
       </div>
     </form>
   );
@@ -390,13 +484,21 @@ export function SessionView({ themeId, training, progress, actions, session, onS
     const next = { ...session, records };
     if (free) next.skippedIds = current.solved || skippedIds.includes(id) ? skippedIds : [...skippedIds, id];
     onSession(index === session.exerciseIds.length
-      ? { ...next, finished: true, finishedAt: Date.now() }
+      ? finished(next)
       : { ...next, index, reviewDraft: undefined });
   };
+  // Nel ripasso l’esercizio è concluso anche quando la soluzione aperta lo fa fallire.
+  const done = solvedHere || (review && !pending);
   const nextLabel = last
-    ? pending ? 'Salta e vai al riepilogo' : 'Vai al riepilogo'
-    : current.solved ? 'Prossimo esercizio' : 'Salta e vai al prossimo';
-  const endLabel = free ? 'Termina sessione' : 'Interrompi e vai al riepilogo';
+    ? done ? 'Vai al riepilogo' : 'Salta e vai al riepilogo'
+    : done ? 'Prossimo esercizio' : 'Salta';
+  const endLabel = free ? 'Termina' : 'Interrompi';
+  const solvedCount = session.exerciseIds.filter((exerciseId) => session.records[exerciseId]?.solved).length;
+  const skippedCount = free ? skippedIds.filter((exerciseId) => !session.records[exerciseId]?.solved).length : 0;
+  const tally = review ? undefined : [
+    solvedCount > 0 && `${solvedCount} ${solvedCount === 1 ? 'risolto' : 'risolti'}`,
+    skippedCount > 0 && `${skippedCount} ${skippedCount === 1 ? 'saltato' : 'saltati'}`,
+  ].filter(Boolean).join(' · ') || undefined;
 
   return (
     <div className="session" ref={view}>
@@ -414,18 +516,22 @@ export function SessionView({ themeId, training, progress, actions, session, onS
           solutionSeen: current.solutionSeen,
           onChange: (query) => onSession((now) => now && { ...now, reviewDraft: query.slice(0, MAX_QUERY_LENGTH) }),
         } : undefined}
+        advance={(busy) => (
+          <button type="button" className={done ? 'primary session-next' : 'session-next quiet'} disabled={busy}
+            onClick={() => move(session.index + 1)}>
+            {nextLabel}
+            <Icon name={last ? 'flag-checkered' : 'circle-arrow-right'} />
+          </button>
+        )}
         navigation={(busy) => (
           <nav className="session-nav" data-free={free} aria-label="Navigazione fra gli esercizi">
-            <p className="session-status" tabIndex={-1}>
-              {!free && (review ? 'Ripasso · ' : 'Consegna · ')}
-              Esercizio {session.index + 1} di {session.exerciseIds.length}
-            </p>
-            <button type="button" className="primary session-next" aria-label={nextLabel} disabled={busy}
-              onClick={() => move(session.index + 1)}>
-              <Icon name={last ? 'flag-checkered' : 'circle-arrow-right'} />
-              <span className="session-next-label">{nextLabel}</span>
-              {free && <span className="session-next-short">{last ? 'Riepilogo' : solvedHere ? 'Prossimo' : 'Salta'}</span>}
-            </button>
+            <div className="session-heading">
+              <span className="session-kind">{review ? 'Ripasso' : session.consegna ? 'Consegna' : 'Sessione'}</span>
+              <p className="session-status" tabIndex={-1}>
+                Esercizio {session.index + 1} di {session.exerciseIds.length}
+              </p>
+              {tally && <span className="session-tally">{tally}</span>}
+            </div>
             {free && (
               <ol className="session-steps">
                 {session.exerciseIds.map((exerciseId, index) => {
@@ -445,10 +551,7 @@ export function SessionView({ themeId, training, progress, actions, session, onS
                           {skipped && <Icon name="circle-minus" />}
                           {index + 1}
                         </span>
-                        {/* Una, due o tre tacche: la difficoltà si legge anche senza colori. */}
-                        <span className={`session-step-ticks difficulty-${difficulty}`} aria-hidden="true">
-                          {DIFFICULTIES.map((d) => <i key={d} />)}
-                        </span>
+                        <DifficultyTicks difficulty={difficulty} />
                         <span className="session-tip" aria-hidden="true">{DIFFICULTY_LABEL[difficulty]} · {state}</span>
                       </button>
                     </li>
@@ -457,10 +560,11 @@ export function SessionView({ themeId, training, progress, actions, session, onS
               </ol>
             )}
             {(!last || pending) && (
-              <button type="button" className={free ? 'session-end' : 'link-button session-end'}
-                aria-label={endLabel} disabled={busy}
-                onClick={() => onSession({ ...session, ...(free ? { skippedIds } : {}), finished: true, finishedAt: Date.now() })}>
-                {free ? <><Icon name="flag-checkered" /><span className="session-end-label">Termina</span></> : endLabel}
+              <button type="button" className="session-end" disabled={busy}
+                aria-label={free ? 'Termina sessione' : 'Interrompi e vai al riepilogo'}
+                onClick={() => onSession(finished({ ...session, ...(free ? { skippedIds } : {}) }))}>
+                <Icon name="flag-checkered" />
+                {endLabel}
               </button>
             )}
           </nav>

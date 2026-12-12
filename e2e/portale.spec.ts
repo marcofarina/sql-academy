@@ -33,9 +33,9 @@ test('risposta errata, risultato corretto e suggerimenti', async ({ page }) => {
   await page.getByRole('button', { name: 'Verifica' }).click();
   await expect(page.getByText(/Hai guadagnato 10 punti/).first()).toBeVisible();
   await page.goto('/#/star-wars/addestramento/ex-002');
-  await page.getByRole('button', { name: /Mostra un suggerimento/ }).click();
-  await expect(page.getByRole('button', { name: /Mostra il suggerimento successivo.*punti/ })).toBeEnabled();
-  await page.getByRole('button', { name: /Mostra il suggerimento successivo/ }).click();
+  await page.getByRole('button', { name: /Suggerimento 1 di/ }).click();
+  await expect(page.getByRole('button', { name: /Suggerimento 2 di.*punti/ })).toBeEnabled();
+  await page.getByRole('button', { name: /Suggerimento 2 di/ }).click();
   await expect(page.getByRole('img', { name: 'Punti: 7' })).toBeVisible();
   await expect(page.getByText(/Dopo SELECT le colonne/)).toBeVisible();
 });
