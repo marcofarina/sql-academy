@@ -1,4 +1,5 @@
 /** Sceglie il contenuto del portale e la destinazione del ritorno. */
+import { VerificaPage } from './verifica/VerificaPage.tsx';
 import { ClassificaPage } from './classifica/ClassificaPage.tsx';
 import { DocentePage } from './consegna/DocentePage.tsx';
 import { InformativaPage } from './classifica/InformativaPage.tsx';
@@ -14,6 +15,11 @@ import { findTheme, themes } from './themes/registry.ts';
 /** Mostra la pagina corrispondente all’indirizzo corrente. */
 export function App() {
   const { route, previousHash } = useHashRoute();
+
+  if (route.page === 'verifica') {
+    const theme = findTheme(route.themeId);
+    return theme ? <VerificaPage theme={theme} code={route.code} title={route.title} /> : <NotFoundPage message="Il tema della verifica non esiste." />;
+  }
 
   if (route.page === 'theme') {
     const theme = findTheme(route.themeId);
@@ -37,7 +43,7 @@ export function App() {
       {page === 'zaino' ? <ZainoPage themes={themes} />
         : page === 'classifica' ? <ClassificaPage themes={themes} mondo={mondoClassifica} />
         : page === 'informativa' ? <InformativaPage />
-        : page === 'docente' ? <DocentePage themes={themes} />
+        : page === 'docente' ? <DocentePage themes={themes} tab={route.page === 'docente' ? route.tab : undefined} />
         : <NotFoundPage message={error} />}
     </SiteLayout>
   );

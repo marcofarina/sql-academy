@@ -59,9 +59,10 @@ function isPortalPage(value: string): value is PortalPage {
 }
 
 /** Una pagina del portale; distribuita su ogni nome, così `route.page` restringe il tipo. */
-export type PortalRoute = { page: 'zaino' | 'informativa' | 'docente' } | { page: 'classifica'; themeId?: string };
+export type PortalRoute = { page: 'zaino' | 'informativa' } | { page: 'docente'; tab?: 'verifica' | 'correggi' } | { page: 'classifica'; themeId?: string };
 
-export type Route = { page: 'home' } | PortalRoute | ThemeRoute | { page: 'not-found' };
+export type VerificaRoute = { page: 'verifica'; themeId: string; code: string; title?: string };
+export type Route = { page: 'home' } | PortalRoute | ThemeRoute | VerificaRoute | { page: 'not-found' };
 
 function isSection(value: string): value is SectionId {
   return SECTIONS.some((section) => section.id === value);
@@ -77,7 +78,9 @@ export function parseRoute(hash: string): Route {
   }
   if (parts.length === 0) return { page: 'home' };
   if (parts.length === 1 && isPortalPage(parts[0])) return { page: parts[0] };
+  if (parts[0] === 'docente' && parts.length === 2 && (parts[1] === 'verifica' || parts[1] === 'correggi')) return { page: 'docente', tab: parts[1] };
   if (parts[0] === 'classifica' && parts.length === 2) return { page: 'classifica', themeId: parts[1] };
+  if (parts[1] === 'verifica' && (parts.length === 3 || parts.length === 4)) return { page: 'verifica', themeId: parts[0], code: parts[2], ...(parts[3] === undefined ? {} : { title: parts[3] }) };
   const [themeId, given = DEFAULT_SECTION, ...rest] = parts;
   const section = given === LEGACY_ER_SECTION && rest.length === 0 ? 'traccia' : given;
   if (!isSection(section)) return { page: 'not-found' };
@@ -91,8 +94,10 @@ export function parseRoute(hash: string): Route {
 }
 
 /** Scrive l’indirizzo di una pagina o di una sezione del portale. */
-export function formatRoute(route: { page: 'home' } | PortalRoute | ThemeRoute): string {
+export function formatRoute(route: { page: 'home' } | PortalRoute | ThemeRoute | VerificaRoute): string {
   if (route.page === 'home') return '#/';
+  if (route.page === 'docente' && route.tab) return `#/docente/${route.tab}`;
+  if (route.page === 'verifica') return `#/${encodeURIComponent(route.themeId)}/verifica/${encodeURIComponent(route.code)}${route.title === undefined ? '' : `/${encodeURIComponent(route.title)}`}`;
   if (route.page === 'classifica' && route.themeId) return `#/classifica/${encodeURIComponent(route.themeId)}`;
   if (route.page !== 'theme') return `#/${route.page}`;
   const base = `#/${encodeURIComponent(route.themeId)}/${route.section}`;

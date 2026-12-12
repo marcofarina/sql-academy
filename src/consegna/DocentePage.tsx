@@ -4,6 +4,7 @@
  * pagina non salva nulla: la consegna vive solo nel link.
  */
 import { useEffect, useState } from 'react';
+import { VerificaBuilder } from '../verifica/VerificaBuilder.tsx';
 import { Icon } from '../icons/Icon.tsx';
 import { CONSEGNA_ITEM, formatRoute } from '../routing/route.ts';
 import { CHAPTERS, DIFFICULTIES, type Chapter, type Difficulty, type Exercise, type Theme } from '../themes/contract.ts';
@@ -48,7 +49,7 @@ function consegnaUrl(themeId: string, ids: string[], title: string): string {
 }
 
 /** La pagina per i docenti: scelta del tema e degli esercizi, titolo, link da copiare. */
-export function DocentePage({ themes }: { themes: Theme[] }) {
+function ConsegnaPage({ themes }: { themes: Theme[] }) {
   const [themeId, setThemeId] = useState(themes[0]?.manifest.id ?? '');
   const [caricati, setCaricati] = useState<Caricati>();
   const [selected, setSelected] = useState<string[]>([]);
@@ -347,4 +348,8 @@ export function DocentePage({ themes }: { themes: Theme[] }) {
       </section>
     </main>
   );
+}
+
+export function DocentePage({ themes, tab }: { themes: Theme[]; tab?: 'verifica' | 'correggi' }) {
+  return <><nav className="page docente-tabs" aria-label="Che cosa vuoi preparare"><a href="#/docente" aria-current={!tab ? 'page' : undefined}>Consegna con un link</a><a href="#/docente/verifica" aria-current={tab === 'verifica' ? 'page' : undefined}>Verifica</a><a href="#/docente/correggi" aria-current={tab === 'correggi' ? 'page' : undefined}>Correggi le prove</a></nav>{!tab ? <ConsegnaPage themes={themes} /> : tab === 'verifica' ? <VerificaBuilder themes={themes} /> : <main className="page"><h1>Correggi le prove</h1><p>La ricorrezione sarà disponibile in una fase successiva.</p></main>}</>;
 }

@@ -91,7 +91,9 @@ Repo git indipendente dentro il workspace `~/Developer/github/`, ignorato dal re
 | 2026-12-12 | F01 di `verifiche-v1` completata: specifica della modalità verifica in `docs/verifiche.md` (indirizzo `#/<tema>/verifica/<codice>[/<titolo>]`, impronta, stati, registro delle uscite a episodi, estrazione con seme, salvataggio in `sql-academy:verifica:<impronta>` cancellato anche dopo 30 giorni, punteggio, file JSON, desktop e SEB). Risposte di Marco alle domande aperte nella specifica. Nessun codice. |
 | 2026-12-12 | F02 di `verifiche-v1` completata: sette tavole della modalità verifica approvate da Marco nell’Artifact «Design» «SQL Academy — modalità verifica», specifica `docs/design/verifica.md` (pagina del docente a tre schede, barra della prova senza barra comune né piè di pagina, consultazione in un pannello laterale, coperta opaca), palette `verifica` in `contrasto.mjs`. Sette icone da copiare dalla libreria RB, nessuna da disegnare. Nessun codice. |
 
-**Prossimo passo** — F03 del piano `verifiche-v1` (preparare la verifica nella pagina del docente; Claude Sonnet o Codex Terra), oppure F10 del piano `mondi-v1` (Sherlock Holmes: dominio, database e traccia; Claude Opus o Codex Sol). Restano anche le prove di Stranger Things sul sito pubblicato con lo zaino aperto, l’anteprima nei servizi di condivisione e l’uso senza rete.
+| 2026-12-12 | F03 di `verifiche-v1` in corso: formato del link, rotta e prima interfaccia docente; verifiche automatiche superate e primi flussi provati in Chrome. Restano l’aderenza alla tavola e il collaudo finale a 1280 px: vedere il dettaglio della fase. |
+
+**Prossimo passo** — riprendere F03 del piano `verifiche-v1` (preparare la verifica nella pagina del docente; Claude Sonnet o Codex Terra), oppure F10 del piano `mondi-v1` (Sherlock Holmes: dominio, database e traccia; Claude Opus o Codex Sol). Restano anche le prove di Stranger Things sul sito pubblicato con lo zaino aperto, l’anteprima nei servizi di condivisione e l’uso senza rete.
 
 ## Requisiti di Marco
 

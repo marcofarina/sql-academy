@@ -1,0 +1,24 @@
+import { describe, expect, it } from 'vitest';
+import { decodeVerifica, encodeVerifica, readVerifica, availability, enough, type Verifica } from './link.ts';
+import type { Exercise } from '../themes/contract.ts';
+
+const fixed: Verifica = { mode: 'f', minutes: 50, hints: 'p', feedback: 'f', threshold: 60, ids: ['ex-003', 'ex-017', 'custom-id'] };
+const random: Verifica = { mode: 'e', minutes: 0, hints: 'n', feedback: 's', threshold: 55, counts: { facile: 1, medio: 0, difficile: 0 }, scope: { type: 'capitolo', chapters: ['una-tabella', 'join'] } };
+const exercise = { id: 'ex-003', chapter: 'una-tabella', difficulty: 'facile', keywords: ['WHERE'] } as Exercise;
+describe('link verifica', () => {
+  it('conserva le configurazioni e accetta un punto finale', () => {
+    for (const config of [fixed, random]) expect(decodeVerifica(`${encodeVerifica(config)}.`)).toEqual(config);
+    expect(decodeVerifica('1.e.30.t.f.60.0-5-5.kgroup_by,having')?.mode).toBe('e');
+  });
+  it('rifiuta versioni, limiti, ripetizioni e campi malformati', () => {
+    for (const code of ['2.f.0.n.s.60.1', '1.f.01.n.s.60.1', '1.f.241.n.s.60.1', '1.f.0.n.s.0.1', '1.f.0.n.s.60.1.1', '1.e.0.n.s.60.0-0-0.c6', '1.e.0.n.s.60.30-1-0.c6', '1.e.0.n.s.60.1-0-0.c76', '1.e.0.n.s.60.1-0-0.k||', '1.e.0.n.s.60.1-0-0.kselect', '1.f.0.n.s.60.1.extra.'.repeat(50)]) expect(decodeVerifica(code)).toBeUndefined();
+  });
+  it('conta gli esercizi mancanti e verifica la disponibilità', () => {
+    expect(readVerifica(encodeVerifica(fixed), '  Prova  ', [exercise])).toMatchObject({ ok: true, missing: 2, title: 'Prova' });
+    expect(readVerifica(encodeVerifica(fixed), undefined, [])).toEqual({ ok: false, reason: 'vuota' });
+    if (random.mode !== 'e') throw Error();
+    expect(availability([exercise], random.scope).facile).toBe(1);
+    expect(enough([exercise], random)).toBe(true);
+    expect(enough([], random)).toBe(false);
+  });
+});

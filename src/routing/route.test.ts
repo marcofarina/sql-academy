@@ -1,4 +1,4 @@
-import { expect, test } from 'vitest';
+import { describe, expect, it, test } from 'vitest';
 import { canonicalHash, formatRoute, parseRoute, returnLink } from './route.ts';
 
 test('hash vuoto o radice: elenco dei temi', () => {
@@ -141,4 +141,13 @@ test('la pagina per i docenti', () => {
   expect(parseRoute('#/docente')).toEqual({ page: 'docente' });
   expect(formatRoute({ page: 'docente' })).toBe('#/docente');
   expect(returnLink('#/docente', () => undefined)).toEqual({ href: '#/docente', label: 'Torna alla pagina per i docenti' });
+});
+
+describe('rotta della verifica', () => {
+  it('legge e riscrive il codice e il titolo', () => {
+    const route = parseRoute('#/star-wars/verifica/1.f.50.p.f.60.3/Join%20e%20gruppi');
+    expect(route).toEqual({ page: 'verifica', themeId: 'star-wars', code: '1.f.50.p.f.60.3', title: 'Join e gruppi' });
+    if (route.page === 'verifica') expect(formatRoute(route)).toBe('#/star-wars/verifica/1.f.50.p.f.60.3/Join%20e%20gruppi');
+    expect(parseRoute('#/star-wars/verifica/1.f.0.n.s.60.3/a/b')).toEqual({ page: 'not-found' });
+  });
 });
