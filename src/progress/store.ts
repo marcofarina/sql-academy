@@ -12,8 +12,9 @@
  * - `subscribeLocalChanges`: solo le modifiche fatte in questa pagina, per far
  *   partire la sincronizzazione dello zaino.
  */
+import { clearExams } from '../verifica/storage.ts';
 import { storageDi, suCambioArea } from '../zaino/area.ts';
-import { emptyProgress, parseProgress, progressKey, serializeProgress, type ThemeProgress } from './progress.ts';
+import { emptyProgress, parseProgress, progressKey, resetProgress, serializeProgress, type ThemeProgress } from './progress.ts';
 
 const KEY_PATTERN = /^sql-academy:([a-z0-9]+(?:-[a-z0-9]+)*):v2$/;
 
@@ -91,6 +92,12 @@ export function storedThemeIds(): string[] {
     // Archivio non raggiungibile: restano i progressi in memoria.
   }
   return [...ids].sort();
+}
+
+/** Azzera il tema e cancella le verifiche di questo browser («Azzera i progressi»). */
+export function resetThemeProgress(themeId: string): void {
+  clearExams(storageDi('local'));
+  updateProgress(themeId, resetProgress);
 }
 
 /** Toglie dall’area corrente i progressi di tutti i temi («Esci dallo zaino»). */

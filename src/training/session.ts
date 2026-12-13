@@ -35,7 +35,8 @@ export function eligibleExercises(exercises: Exercise[], config: SessionConfig):
   );
 }
 
-function shuffle<T>(items: T[], random: () => number): T[] {
+/** Mescola una copia con Fisher–Yates usando il generatore fornito. */
+export function shuffle<T>(items: readonly T[], random: () => number): T[] {
   const copy = [...items];
   for (let i = copy.length - 1; i > 0; i--) {
     const j = Math.floor(random() * (i + 1));

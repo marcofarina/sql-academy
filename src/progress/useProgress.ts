@@ -3,8 +3,8 @@ import { useCallback, useMemo, useSyncExternalStore } from 'react';
 import { withHint, withSolution, withVerification, type PointsExercise } from '../points/points.ts';
 import { withReview } from '../training/review.ts';
 import { anticipaSalvataggioZaino } from '../zaino/sincronizza.ts';
-import { balanceOf, exerciseProgress, resetProgress, withQuery, type ThemeProgress } from './progress.ts';
-import { readProgress, subscribeProgress, updateProgress } from './store.ts';
+import { balanceOf, exerciseProgress, withQuery, type ThemeProgress } from './progress.ts';
+import { readProgress, resetThemeProgress, subscribeProgress, updateProgress } from './store.ts';
 
 /**
  * Punti assegnati per la risposta corretta o motivo per cui il premio è zero.
@@ -63,7 +63,7 @@ export function useProgress(themeId: string): ProgressController {
       openHint: (exercise) => update((current) => withHint(current, exercise)),
       openSolution: (exercise) => update((current) => withSolution(current, exercise)),
       recordReview: (id, success) => update((current) => withReview(current, id, success)),
-      reset: () => update(resetProgress),
+      reset: () => resetThemeProgress(themeId),
     };
   }, [themeId]);
 

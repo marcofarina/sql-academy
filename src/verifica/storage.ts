@@ -1,0 +1,154 @@
+/** Archivio locale delle verifiche. La modalità temporanea dello zaino usa un’altra area. */
+import { cleanTitle } from '../consegna/consegna.ts';
+import { THEME_ID_PATTERN } from '../themes/contract.ts';
+import { isOpen, startAttempt, type Attempt, type AttemptContext, type AttemptView } from './attempt.ts';
+import { advanceAttempt, type AttemptAction, type GradeQuery } from './grading.ts';
+import { decodeVerifica, encodeVerifica, type Verifica } from './link.ts';
+import { object, validAttempt } from './savedAttempt.ts';
+import type { Exam } from './selection.ts';
+
+const PREFIX = 'sql-academy:verifica:';
+const KEY_PATTERN = /^sql-academy:verifica:[0-9a-f]{12}$/;
+const RETENTION_MS = 30 * 24 * 60 * 60 * 1000;
+
+interface SavedExam {
+  version: 1;
+  tema: string;
+  codice: string;
+  titolo: string;
+  tentativi: unknown[];
+}
+
+export interface ExamArchive {
+  attempts: readonly Attempt[];
+  /** Copia letta dall’archivio, per rilevare modifiche e cancellazioni prima di scrivere. */
+  text: string | null;
+}
+
+function readSavedExam(text: string | null): { saved: SavedExam; config: Verifica } | undefined {
+  try {
+    const data: unknown = JSON.parse(text ?? 'null');
+    if (!object(data) || data.version !== 1 || typeof data.tema !== 'string' || !THEME_ID_PATTERN.test(data.tema) ||
+      typeof data.codice !== 'string' || typeof data.titolo !== 'string' || (cleanTitle(data.titolo) ?? '') !== data.titolo ||
+      !Array.isArray(data.tentativi)) return;
+    const config = decodeVerifica(data.codice);
+    if (!config || encodeVerifica(config) !== data.codice) return;
+    const { tema, codice, titolo, tentativi } = data;
+    return { saved: { version: 1, tema, codice, titolo, tentativi }, config };
+  } catch {
+    return undefined;
+  }
+}
+
+function isExpired(attempt: Attempt, now: number): boolean {
+  const last = isOpen(attempt) ? attempt.ultimoSegno : (attempt.chiusuraFinale ?? attempt.chiusura)!.at;
+  return now - last > RETENTION_MS;
+}
+
+function storageKeys(storage: Storage): string[] {
+  return Array.from({ length: storage.length }, (_, i) => storage.key(i)).filter((key) => key !== null);
+}
+
+/** Legge i tentativi della prova, nell’ordine di creazione, scartando quelli illeggibili o fuori conservazione. */
+export function loadExam(
+  storage: Storage | null, exam: Exam, exerciseIds: ReadonlySet<string>, now: number,
+): ExamArchive {
+  try {
+    const text = storage?.getItem(PREFIX + exam.impronta) ?? null;
+    const data = readSavedExam(text);
+    if (!data || data.saved.tema !== exam.tema || data.saved.codice !== exam.codice || data.saved.titolo !== exam.titolo) {
+      return { attempts: [], text };
+    }
+    const attempts = data.saved.tentativi.filter(
+      (value): value is Attempt => validAttempt(value, data.config, exerciseIds) && !isExpired(value, now),
+    );
+    // Uno storico valido può contenere più tentativi, di cui al massimo uno aperto.
+    return { attempts: attempts.filter((a, i) => !isOpen(a) || i === attempts.findLastIndex(isOpen)), text };
+  } catch {
+    return { attempts: [], text: null };
+  }
+}
+
+/** Restituisce prima il tentativo in corso, altrimenti il riepilogo dell’ultimo, se esiste. */
+export function currentAttemptIndex(archive: ExamArchive): number {
+  const open = archive.attempts.findIndex(isOpen);
+  return open >= 0 ? open : archive.attempts.length - 1;
+}
+
+function writeAttempt(
+  storage: Storage | null, exam: Exam, archive: ExamArchive, index: number, view: AttemptView,
+): ExamArchive | undefined {
+  const attempts = [...archive.attempts];
+  attempts[index] = view.attempt;
+  if (attempts.filter(isOpen).length > 1) return;
+  const { tema, codice, titolo, impronta } = exam;
+  const key = PREFIX + impronta;
+  try {
+    // Una correzione in ritardo non ripristina dati cancellati o già modificati da un’altra pagina.
+    if (!storage || storage.getItem(key) !== archive.text) return;
+    const text = JSON.stringify({ version: 1, tema, codice, titolo, tentativi: attempts });
+    storage.setItem(key, text);
+    return { attempts, text };
+  } catch {
+    return undefined;
+  }
+}
+
+/** Avvia e salva un nuovo tentativo prima di mostrarlo. Il chiamante raccoglie nome, seme e conferma. */
+export function beginExamAttempt(
+  storage: Storage | null, exam: Exam, archive: ExamArchive, exercises: AttemptContext['exercises'],
+  student: { name: string; seb: boolean; seed: number | null }, at: number,
+) {
+  if (archive.attempts.some(isOpen)) return;
+  const view = startAttempt({ config: exam.config, exercises }, student.name, student.seb, student.seed, at);
+  if (!view) return;
+  const index = archive.attempts.length;
+  const saved = writeAttempt(storage, exam, archive, index, view);
+  if (saved) return { archive: saved, index, view };
+}
+
+/** Applica un evento e salva la transizione. Se l’archivio è cambiato, il chiamante deve rileggerlo. */
+export async function applyExamAction(
+  storage: Storage | null, exam: Exam, archive: ExamArchive, index: number, view: AttemptView,
+  action: AttemptAction, at: number, exercises: AttemptContext['exercises'], grade: GradeQuery,
+) {
+  if (archive.attempts[index] !== view.attempt) return;
+  if (action.tipo === 'sblocco' && archive.attempts.some(isOpen)) return;
+  const next = await advanceAttempt(view, action, at, { config: exam.config, exercises }, grade);
+  if (next === view) return { archive, view };
+  const saved = writeAttempt(storage, exam, archive, index, next);
+  if (saved) return { archive: saved, view: next };
+}
+
+/** Cancella tutte le chiavi delle verifiche, anche di versioni future, dall’archivio ricevuto. */
+export function clearExams(storage: Storage | null): void {
+  if (!storage) return;
+  try {
+    for (const key of storageKeys(storage)) {
+      if (key.startsWith(PREFIX)) storage.removeItem(key);
+    }
+  } catch {
+    // Il browser nega l’accesso all’archivio.
+  }
+}
+
+/** All’avvio elimina i tentativi scaduti e le chiavi vuote del formato corrente. */
+export function pruneExams(storage: Storage | null, now: number): void {
+  if (!storage) return;
+  try {
+    for (const key of storageKeys(storage)) {
+      if (!KEY_PATTERN.test(key)) continue;
+      const text = storage.getItem(key);
+      const data = readSavedExam(text);
+      if (!data) continue;
+      const attempts = data.saved.tentativi.filter((value) => validAttempt(value, data.config) && !isExpired(value, now));
+      if (storage.getItem(key) !== text) continue;
+      if (attempts.length === 0) storage.removeItem(key);
+      else if (attempts.length !== data.saved.tentativi.length) {
+        storage.setItem(key, JSON.stringify({ ...data.saved, tentativi: attempts }));
+      }
+    }
+  } catch {
+    // Il browser nega l’accesso all’archivio.
+  }
+}
