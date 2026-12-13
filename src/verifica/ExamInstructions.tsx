@@ -81,7 +81,7 @@ export function ExamInstructions({ title, themeTitle, config, exercises, seb, bu
       ['file-lines', <>Se la prova si copre, premi «Torna alla prova». Il docente trova gli eventi nel riepilogo e nel file della prova.</>],
     ] as const),
     ['entity-relationship', <>Dalla barra della prova puoi consultare la traccia, lo schema ER e il modello logico.</>],
-    ['terminal-window', <>Il browser salva le query mentre scrivi.{!seb && ' Se la pagina si chiude, riapri lo stesso link nello stesso browser per riprendere.'}</>],
+    ['terminal-window', <>Il browser salva le query mentre scrivi.{!seb && ' Se la pagina si chiude, riapri lo stesso link nello stesso browser per riprendere.'} Se cade la rete, non ricaricare la pagina e continua nella stessa scheda.</>],
     ['download', <>Alla fine scarica il <strong>file della prova</strong> e consegnalo come ti ha indicato il docente.{seb && ' Controlla che il file sia stato salvato prima di chiudere Safe Exam Browser.'}</>],
   ] as const;
 
