@@ -1,7 +1,7 @@
 /** Archivio locale delle verifiche. La modalità temporanea dello zaino usa un’altra area. */
 import { cleanTitle } from '../consegna/consegna.ts';
 import { THEME_ID_PATTERN } from '../themes/contract.ts';
-import { isOpen, startAttempt, type Attempt, type AttemptContext, type AttemptView } from './attempt.ts';
+import { isOpen, reduceAttempt, startAttempt, type Action, type Attempt, type AttemptContext, type AttemptView } from './attempt.ts';
 import { advanceAttempt, type AttemptAction, type GradeQuery } from './grading.ts';
 import { decodeVerifica, encodeVerifica, type Verifica } from './link.ts';
 import { object, validAttempt } from './savedAttempt.ts';
@@ -113,7 +113,24 @@ export function beginExamAttempt(
   if (saved) return { archive: saved, index, view };
 }
 
-/** Applica un evento e salva la transizione. Se l’archivio è cambiato, il chiamante deve rileggerlo. */
+/** Salva subito query ed eventi del browser, anche se la pagina si sta chiudendo. */
+export function saveExamAction(
+  storage: Storage | null, exam: Exam, archive: ExamArchive, index: number, view: AttemptView,
+  action: Exclude<Action, { risposte: unknown }>, at: number, exercises: AttemptContext['exercises'],
+) {
+  if (archive.attempts[index] !== view.attempt) return;
+  if (action.tipo === 'sblocco' && archive.attempts.some(isOpen)) return;
+  const next = reduceAttempt(view, action, at, { config: exam.config, exercises });
+  return saveTransition(storage, exam, archive, index, view, next);
+}
+
+function saveTransition(storage: Storage | null, exam: Exam, archive: ExamArchive, index: number, view: AttemptView, next: AttemptView) {
+  if (next === view) return { archive, view };
+  const saved = writeAttempt(storage, exam, archive, index, next);
+  if (saved) return { archive: saved, view: next };
+}
+
+/** Applica un evento ed esegue l’eventuale correzione prima di salvare la chiusura. */
 export async function applyExamAction(
   storage: Storage | null, exam: Exam, archive: ExamArchive, index: number, view: AttemptView,
   action: AttemptAction, at: number, exercises: AttemptContext['exercises'], grade: GradeQuery,
@@ -121,9 +138,7 @@ export async function applyExamAction(
   if (archive.attempts[index] !== view.attempt) return;
   if (action.tipo === 'sblocco' && archive.attempts.some(isOpen)) return;
   const next = await advanceAttempt(view, action, at, { config: exam.config, exercises }, grade);
-  if (next === view) return { archive, view };
-  const saved = writeAttempt(storage, exam, archive, index, next);
-  if (saved) return { archive: saved, view: next };
+  return saveTransition(storage, exam, archive, index, view, next);
 }
 
 /** Cancella tutte le chiavi delle verifiche, anche di versioni future, dall’archivio ricevuto. */

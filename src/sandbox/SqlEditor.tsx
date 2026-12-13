@@ -12,6 +12,7 @@ interface SqlEditorProps {
   initialValue: string;
   tables: TableInfo[];
   onChange(value: string): void;
+  onPaste?(characters: number): void;
   /** Chiamata con Ctrl+Invio (Cmd+Invio su Mac). */
   onRun(): void;
   label: string;
@@ -65,14 +66,14 @@ function insertLineBreak({ state, dispatch }: EditorView): boolean {
 }
 
 /** Editor SQL con evidenziazione, completamento di tabelle e colonne, esecuzione da tastiera. */
-export function SqlEditor({ initialValue, tables, onChange, onRun, label }: SqlEditorProps) {
+export function SqlEditor({ initialValue, tables, onChange, onPaste, onRun, label }: SqlEditorProps) {
   const host = useRef<HTMLDivElement>(null);
   const view = useRef<EditorView>(null);
   const language = useRef(new Compartment());
-  const callbacks = useRef({ onChange, onRun });
+  const callbacks = useRef({ onChange, onPaste, onRun });
 
   useEffect(() => {
-    callbacks.current = { onChange, onRun };
+    callbacks.current = { onChange, onPaste, onRun };
   });
 
   useEffect(() => {
@@ -102,6 +103,12 @@ export function SqlEditor({ initialValue, tables, onChange, onRun, label }: SqlE
         ),
         EditorView.updateListener.of((update) => {
           if (update.docChanged) callbacks.current.onChange(update.state.doc.toString());
+        }),
+        EditorView.domEventObservers({
+          paste(event) {
+            const characters = event.clipboardData?.getData('text/plain').length ?? 0;
+            if (characters) callbacks.current.onPaste?.(characters);
+          },
         }),
         EditorView.contentAttributes.of({ 'aria-label': label }),
       ],

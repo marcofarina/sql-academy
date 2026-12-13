@@ -39,7 +39,7 @@ export function TraceSection({ theme, icon }: { theme: Theme; icon: ReactNode })
  * La traccia del tema, scritta in `themes/<id>/traccia.md`: il testo del problema da cui nasce il database.
  * La pagina non ha il titolo della sezione: l’`h1` è il titolo del testo, con l’icona della sezione accanto.
  */
-function TraceText({ theme, icon }: { theme: Theme; icon: ReactNode }) {
+export function TraceText({ theme, icon }: { theme: Theme; icon?: ReactNode }) {
   const [state, setState] = useState<TraceState>({ status: 'loading' });
 
   useEffect(() => {

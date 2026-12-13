@@ -1,7 +1,9 @@
+/** Il docente costruisce i due tipi di verifica e apre i link. */
 import { expect, test } from '@playwright/test';
 
 test('il docente prepara link fissi ed estratti e vede gli errori', async ({ browser }) => {
-  const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, permissions: ['clipboard-read', 'clipboard-write'] });
+  const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, screen: { width: 1280, height: 900 },
+    permissions: ['clipboard-read', 'clipboard-write'] });
   const page = await context.newPage();
   const errors: string[] = [];
   page.on('pageerror', error => errors.push(error.message));
@@ -23,7 +25,8 @@ test('il docente prepara link fissi ed estratti e vede gli errori', async ({ bro
   const popupPromise = page.waitForEvent('popup');
   await page.getByRole('link', { name: 'Prova la verifica' }).click();
   const popup = await popupPromise;
-  await expect(popup.getByText('ex-001')).toBeVisible();
+  await expect(popup.getByRole('heading', { name: 'Prova SQL' })).toBeVisible();
+  await expect(popup.getByText('1, nello stesso ordine per tutti')).toBeVisible();
   await popup.close();
 
   await page.getByRole('button', { name: 'Estratti per ogni studente' }).click();
@@ -42,7 +45,7 @@ test('il docente prepara link fissi ed estratti e vede gli errori', async ({ bro
   const randomPopupPromise = page.waitForEvent('popup');
   await page.getByRole('link', { name: 'Prova la verifica' }).click();
   const randomPopup = await randomPopupPromise;
-  await expect(randomPopup.getByText('WHERE')).toBeVisible();
+  await expect(randomPopup.getByText('1 per la tua prova (1 facile)')).toBeVisible();
   await randomPopup.goto('/#/star-wars/verifica/2.f.0.n.s.60.1');
   await expect(randomPopup.getByRole('alert')).toContainText('non è valido');
   await page.getByRole('button', { name: 'Scuro' }).click();

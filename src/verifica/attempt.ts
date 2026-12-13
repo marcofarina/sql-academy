@@ -35,6 +35,8 @@ export interface Attempt {
   inizio: number;
   seme: number | null;
   esercizi: string[];
+  /** Ultimo esercizio aperto, assente nei tentativi salvati prima di F05. */
+  esercizioCorrente?: string;
   stato: 'in-corso' | 'chiusa' | 'sbloccata' | 'chiusa-dopo-sblocco';
   risposte: Record<string, Answer>;
   registro: LogEvent[];
@@ -54,6 +56,7 @@ export interface AttemptView {
 export type Action =
   | { tipo: 'ricarica' | 'rientro' | 'segno' | 'sblocco' }
   | { tipo: 'uscita'; esercizio: string; segnale: ExitSignal }
+  | { tipo: 'navigazione'; esercizio: string }
   | { tipo: 'query'; esercizio: string; query: string }
   | { tipo: 'incolla'; esercizio: string; caratteri: number }
   | { tipo: 'aiuto'; esercizio: string }
@@ -194,6 +197,8 @@ export function reduceAttempt(view: AttemptView, action: Action, at: number, con
   }
   if (isCovered(view)) return view;
   switch (action.tipo) {
+    case 'navigazione':
+      return id === attempt.esercizioCorrente ? view : save({ ...attempt, esercizioCorrente: id });
     case 'incolla':
       return action.caratteri > 0 && Number.isSafeInteger(action.caratteri)
         ? save(log(attempt, { ...action, at }))

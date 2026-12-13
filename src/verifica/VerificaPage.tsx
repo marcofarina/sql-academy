@@ -1,10 +1,91 @@
+/** Carica la configurazione e mostra la modalità verifica fuori dalla navigazione del portale. */
 import { useEffect, useState } from 'react';
-import type { Theme } from '../themes/contract.ts';
-import { readVerifica } from './link.ts';
+import type { DatabaseSource } from '../sql/engine.ts';
+import type { Exercise, Theme } from '../themes/contract.ts';
+import { storageDi } from '../zaino/area.ts';
+import { ExamDesktopNotice, ExamHeader, ExamInstructions } from './ExamInstructions.tsx';
+import { ExamRoom } from './ExamRoom.tsx';
+import { isOpen } from './attempt.ts';
+import { decodeVerifica } from './link.ts';
+import { identifyExam, type Exam } from './selection.ts';
+import { loadExam, type ExamArchive } from './storage.ts';
+import { useExam } from './useExam.ts';
+import './verifica.css';
 
+type LoadedExam = {
+  exam: Exam;
+  exercises: Exercise[];
+  source: DatabaseSource;
+  storage: Storage | null;
+  archive: ExamArchive;
+};
+type Load = { ready: LoadedExam } | { error: string };
+
+function ExamMessage({ title, themeTitle, message, error }: { title: string; themeTitle: string; message: string; error?: boolean }) {
+  return (
+    <>
+      <ExamHeader themeTitle={themeTitle} />
+      <main className="exam-message">
+        <h1>{title}</h1>
+        <p role={error ? 'alert' : 'status'}>{message}</p>
+      </main>
+    </>
+  );
+}
+
+function LoadedVerifica({ theme, data }: { theme: Theme; data: LoadedExam }) {
+  const { exam, exercises, source, storage, archive } = data;
+  const controller = useExam(exam, exercises, source, storage, archive);
+  const title = exam.titolo || `Verifica di ${theme.manifest.title}`;
+  const themeTitle = theme.manifest.title;
+  const attempt = controller.view?.attempt;
+
+  if (!controller.desktop) {
+    return <ExamDesktopNotice title={title} themeTitle={themeTitle} started={!!attempt && isOpen(attempt)} />;
+  }
+  if (controller.blocked) return <ExamMessage title={title} themeTitle={themeTitle} message={controller.error} error />;
+  if (!attempt) {
+    return <ExamInstructions title={title} themeTitle={themeTitle} config={exam.config} exercises={exercises}
+      busy={controller.busy} error={controller.error} onStart={(name) => void controller.enter({ name })} />;
+  }
+  if (!isOpen(attempt)) {
+    const message = attempt.chiusura?.motivo === 'scadenza' ? 'Tempo scaduto. La prova è chiusa.' : 'La prova è chiusa.';
+    return <ExamMessage title={title} themeTitle={themeTitle} message={message} />;
+  }
+  return <ExamRoom theme={theme} title={title} exam={exam} exercises={exercises} source={source}
+    controller={controller} view={controller.view!} />;
+}
+
+/** Apre un link della verifica con gli esercizi e il database iniziale del tema. */
 export function VerificaPage({ theme, code, title }: { theme: Theme; code: string; title?: string }) {
-  const [result, setResult] = useState<ReturnType<typeof readVerifica>>();
-  const [failed, setFailed] = useState(false);
-  useEffect(() => { let cancelled = false; theme.loadExercises().then(exercises => { if (!cancelled) setResult(readVerifica(code, title, exercises)); }).catch(() => { if (!cancelled) setFailed(true); }); return () => { cancelled = true; }; }, [theme, code, title]);
-  return <main className="page"><h1>{result?.ok && result.title ? result.title : 'Verifica'}</h1><p>{theme.manifest.title}</p>{failed ? <p role="alert">Non è stato possibile caricare gli esercizi.</p> : !result ? <p>Caricamento…</p> : !result.ok ? <p role="alert">{result.reason === 'vuota' ? 'Nessuno degli esercizi della verifica è disponibile in questo tema.' : 'Il link della verifica non è valido: chiedi al docente un nuovo link.'}</p> : <><p>Configurazione della verifica. Lo svolgimento sarà disponibile in una fase successiva.</p>{result.missing > 0 && <p role="alert">Esercizi non più disponibili: {result.missing}.</p>}<pre>{JSON.stringify(result.config, null, 2)}</pre></>}</main>;
+  const [load, setLoad] = useState<Load>();
+  const themeId = theme.manifest.id;
+  const themeTitle = theme.manifest.title;
+
+  useEffect(() => {
+    if (!decodeVerifica(code)) return;
+    let cancelled = false;
+    Promise.all([
+      identifyExam(themeId, code, title, window.crypto.subtle),
+      theme.loadExercises(),
+      theme.loadDatabaseScript(),
+    ]).then(([exam, exercises, script]) => {
+      if (cancelled || !exam) return;
+      const storage = storageDi('local');
+      const archive = loadExam(storage, exam, new Set(exercises.map(({ id }) => id)), Date.now());
+      setLoad({ ready: { exam, exercises, source: { key: themeId, script }, storage, archive } });
+    }).catch(() => {
+      if (!cancelled) setLoad({ error: 'Non è stato possibile aprire la prova. Ricarica la pagina per riprovare.' });
+    });
+    return () => { cancelled = true; };
+  }, [theme, themeId, code, title]);
+
+  if (!decodeVerifica(code)) {
+    return <ExamMessage title="Verifica" themeTitle={themeTitle} message="Il link della verifica non è valido. Chiedi al docente un nuovo link." error />;
+  }
+  if (!load || 'error' in load) {
+    return <ExamMessage title={title || 'Verifica'} themeTitle={themeTitle}
+      message={load?.error ?? 'Caricamento…'} error={!!load} />;
+  }
+  return <LoadedVerifica theme={theme} data={load.ready} />;
 }

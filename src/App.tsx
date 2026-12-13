@@ -18,7 +18,7 @@ export function App() {
 
   if (route.page === 'verifica') {
     const theme = findTheme(route.themeId);
-    return theme ? <VerificaPage theme={theme} code={route.code} title={route.title} /> : <NotFoundPage message="Il tema della verifica non esiste." />;
+    return theme ? <VerificaPage key={JSON.stringify([route.themeId, route.code, route.title])} theme={theme} code={route.code} title={route.title} /> : <NotFoundPage message="Il tema della verifica non esiste." />;
   }
 
   if (route.page === 'theme') {

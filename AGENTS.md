@@ -98,7 +98,9 @@ Repo git indipendente dentro il workspace `~/Developer/github/`, ignorato dal re
 | 2026-12-13 | F04 di `verifiche-v1` completata: motore della prova in `src/verifica/`, estrazione con seme, durata, registro, correzione e archivio locale con ripresa e cancellazione. Test, lint e build superati. Revisione con Claude Code Opus prima di F05. |
 | 2026-12-13 | Revisione di F04 fatta da Claude: la query si salva anche a prova coperta e i tentativi chiusi restano nel browser se il tema perde un esercizio. Test, lint e build superati. |
 
-**Prossimo passo** — F05 del piano `verifiche-v1` (svolgere la prova a schermo intero; Claude Opus o Codex Sol). In alternativa, F10 del piano `mondi-v1` (Sherlock Holmes: dominio, database e traccia; Claude Opus o Codex Sol). Restano anche le prove di Stranger Things sul sito pubblicato con lo zaino aperto, l’anteprima nei servizi di condivisione e l’uso senza rete.
+| 2026-12-13 | F05 di `verifiche-v1` completata. Istruzioni, prova a schermo intero, editor e consultazione, registro delle uscite, ripresa delle query e dell’esercizio, tempo e chiusura alla scadenza. Collaudi desktop e test automatici superati. Restano segnaposto per quattro icone RB. |
+
+**Prossimo passo** — F06 del piano `verifiche-v1` (consegna, riepilogo, sblocco e file della prova. Claude Opus o Codex Sol). In alternativa, F10 del piano `mondi-v1` (Sherlock Holmes: dominio, database e traccia; Claude Opus o Codex Sol). Restano anche le prove di Stranger Things sul sito pubblicato con lo zaino aperto, l’anteprima nei servizi di condivisione e l’uso senza rete.
 
 ## Requisiti di Marco
 

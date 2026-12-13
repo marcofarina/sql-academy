@@ -80,6 +80,7 @@ export function validAttempt(value: unknown, config: Verifica, exerciseIds?: Rea
     (exerciseIds === undefined || exerciseIds.has(id))) || new Set(ids).size !== ids.length) return false;
   if (config.mode === 'f' && !ids.every((id, i) => config.ids.indexOf(id) > (i === 0 ? -1 : config.ids.indexOf(ids[i - 1])))) return false;
   if (config.mode === 'e' && ids.length > config.counts.facile + config.counts.medio + config.counts.difficile) return false;
+  if (value.esercizioCorrente !== undefined && !eventExercise(value.esercizioCorrente, ids)) return false;
 
   if (!object(risposte) || !Object.entries(risposte).every(([id, answer]) => ids.includes(id) && validAnswer(answer, config))) return false;
   if (uscitaAperta !== null && !validExit(uscitaAperta, ids)) return false;
