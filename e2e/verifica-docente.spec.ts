@@ -20,6 +20,13 @@ test('il docente prepara link fissi ed estratti e vede gli errori', async ({ bro
   await page.getByLabel('Minuti').fill('50');
   await page.getByLabel('Titolo, facoltativo').fill('Prova SQL');
   await page.getByRole('button', { name: 'Copia il link' }).click();
+  await page.getByLabel('Password di apertura del file').fill('apertura di prova');
+  const sebPending = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Scarica il file per Safe Exam Browser' }).click();
+  const seb = await sebPending;
+  expect(seb.suggestedFilename()).toBe('verifica-sql-academy.seb');
+  await expect(page.getByLabel('Password di apertura del file')).toHaveValue('');
+  await expect(page.getByText('apertura di prova', { exact: true })).toBeVisible();
   const fixed = await page.evaluate(() => navigator.clipboard.readText());
   expect(fixed).toContain('/verifica/1.f.50.n.f.60.1/Prova%20SQL');
   const popupPromise = page.waitForEvent('popup');

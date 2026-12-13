@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { SebDownload } from './SebDownload.tsx';
 import { cleanTitle } from '../consegna/consegna.ts';
 import { Icon } from '../icons/Icon.tsx';
 import { formatRoute } from '../routing/route.ts';
@@ -115,7 +116,7 @@ export function VerificaBuilder({ themes }: { themes: Theme[] }) {
     <label htmlFor="verifica-link">Indirizzo</label><input id="verifica-link" readOnly value={link || invalid} onFocus={e => e.currentTarget.select()} />
     <div className="toolbar"><button type="button" className="primary" disabled={!link} onClick={async () => { try { await navigator.clipboard.writeText(link); setCopied(link); } catch { (document.getElementById('verifica-link') as HTMLInputElement | null)?.select(); setCopied('errore'); } }}><Icon name="copy" /> Copia il link</button>{link && <a className="button" href={link} target="_blank" rel="noopener"><Icon name="circle-arrow-right" /> Prova la verifica</a>}</div>
     <p role="status">{copied === link && link ? 'Link copiato.' : copied === 'errore' ? 'Il link è selezionato: copialo con la tastiera.' : ''}</p><p className="hint-text">«Prova la verifica» la apre in una scheda nuova: il tuo tentativo resta nel tuo browser e puoi cancellarlo con «Azzera i progressi».</p>
-    </section><section className="zaino-scheda"><h2><Icon name="shield-check" /> Safe Exam Browser</h2><p>Se la scuola usa Safe Exam Browser, potrai scaricare il file della verifica e distribuirlo al posto del link.</p><button type="button" disabled><Icon name="download" /> Scarica il file .seb</button><p className="hint-text">Il file sarà disponibile in una fase successiva.</p></section>
+    </section><SebDownload key={link} link={link} />
     <div className="notice notice-warning"><Icon name="triangle-exclamation" /><p>Fuori da SEB il sito <strong>registra</strong> le uscite dallo schermo intero, i cambi di finestra e le ricariche, ma <strong>non le impedisce</strong>. Le trovi nel riepilogo di ogni studente.</p></div>
   </aside></div>;
 }

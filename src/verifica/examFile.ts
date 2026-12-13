@@ -4,6 +4,7 @@ import { formatRoute } from '../routing/route.ts';
 import type { Exercise } from '../themes/contract.ts';
 import { answerOf, deadlineOf, isOpen, type Attempt, type Closure, type LogEvent } from './attempt.ts';
 import { examScore } from './grading.ts';
+import { SEB_NOTE } from './seb.ts';
 import type { Exam } from './selection.ts';
 
 function slug(value: string) {
@@ -47,7 +48,7 @@ export function examFile(
     versione: 1,
     prova: { tema, codice, titolo, impronta, indirizzo: `${location.origin}${location.pathname}${route}` },
     studente: attempt.studente,
-    ambiente: { seb: attempt.seb, userAgent: attempt.userAgent ?? userAgent },
+    ambiente: { seb: attempt.seb, userAgent: attempt.userAgent ?? userAgent, ...(attempt.seb ? { nota: SEB_NOTE } : {}) },
     estrazione: attempt.seme === null ? null : { seme: attempt.seme },
     inizio: iso(attempt.inizio),
     scadenza: deadline === null ? null : iso(deadline),

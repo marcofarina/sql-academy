@@ -50,7 +50,10 @@ function LoadedVerifica({ theme, data }: { theme: Theme; data: LoadedExam }) {
   }
   if (!attempt || controller.newAttempt) {
     return <ExamInstructions title={title} themeTitle={themeTitle} config={exam.config} exercises={exercises}
-      busy={controller.busy} error={controller.error} onStart={(name) => void controller.enter({ name })} />;
+      seb={controller.seb} busy={controller.busy} error={controller.error} onStart={(name) => void controller.enter({ name })} />;
+  }
+  if (attempt.seb !== controller.seb) {
+    return <ExamMessage title={title} themeTitle={themeTitle} message="Riapri la verifica nell’ambiente in cui l’hai cominciata." error />;
   }
   return <ExamRoom theme={theme} title={title} exam={exam} exercises={exercises} source={source}
     controller={controller} view={controller.view!} />;

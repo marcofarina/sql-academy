@@ -68,9 +68,9 @@ export function ExamDesktopNotice({ title, themeTitle, started }: { title: strin
 }
 
 /** Mostra le regole del link e raccoglie il nome prima di chiedere lo schermo intero. */
-export function ExamInstructions({ title, themeTitle, config, exercises, busy, error, onStart }: {
+export function ExamInstructions({ title, themeTitle, config, exercises, seb, busy, error, onStart }: {
   title: string; themeTitle: string; config: Verifica; exercises: readonly Exercise[];
-  busy: boolean; error: string; onStart(name: string): void;
+  seb: boolean; busy: boolean; error: string; onStart(name: string): void;
 }) {
   const [name, setName] = useState('');
   const selection = selectExamExercises(config, exercises, config.mode === 'e' ? 0 : null);
@@ -93,8 +93,8 @@ export function ExamInstructions({ title, themeTitle, config, exercises, busy, e
           <h1>{title}</h1>
           <h2>Prima di cominciare</h2>
           <ul>
-            {INSTRUCTIONS.map(([icon, text], i) => (
-              <li key={i}>{icon ? <Icon name={icon} /> : <ExamIconPlaceholder />}<span>{text}</span></li>
+            {INSTRUCTIONS.map(([icon, text], i) => seb && (i === 0 || i === 1) ? null : (
+              <li key={i}>{icon ? <Icon name={icon} /> : <ExamIconPlaceholder />}<span>{seb && i === 3 ? 'Il browser salva le query mentre scrivi. Scarica il file della prova prima di chiudere SEB.' : text}</span></li>
             ))}
           </ul>
         </section>
@@ -123,7 +123,8 @@ export function ExamInstructions({ title, themeTitle, config, exercises, busy, e
               <input id="exam-student" autoComplete="name" placeholder="Anna Bianchi" value={name}
                 onChange={(event) => setName(event.target.value)} aria-describedby="exam-name-info" />
               <p id="exam-name-info">Il nome resta in questo browser e nel file della prova.</p>
-              <button type="submit" className="primary" disabled={!valid || busy}><ExamIconPlaceholder /> Comincia a schermo intero</button>
+              {seb && <p className="notice">Sei in Safe Exam Browser. La prova si apre direttamente nell’app.</p>}
+              <button type="submit" className="primary" disabled={!valid || busy}><ExamIconPlaceholder /> {seb ? 'Comincia la prova' : 'Comincia a schermo intero'}</button>
               {!valid && <p>Scrivi nome e cognome per cominciare.</p>}
               {error && <p role="alert">{error}</p>}
             </form>

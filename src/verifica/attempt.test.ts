@@ -63,10 +63,12 @@ test('un episodio conserva il primo esercizio, assorbe tutti i segnali e si chiu
   expect(exitCount(run.view.attempt)).toBe(2);
 });
 
-test('in SEB ignora il segnale di schermo intero e registra l’ambiente', () => {
+test('in SEB ignora i segnali di uscita e registra l’ambiente', () => {
   const run = setup(context, true);
   const initial = run.view;
-  expect(run.apply({ tipo: 'uscita', esercizio: 'ex-001', segnale: 'schermo-intero' }, 100)).toBe(initial);
+  for (const segnale of ['schermo-intero', 'fuoco', 'scheda'] as const) {
+    expect(run.apply({ tipo: 'uscita', esercizio: 'ex-001', segnale }, 100)).toBe(initial);
+  }
   expect(initial.attempt.registro[0]).toEqual({ tipo: 'inizio', at: start, seb: true });
 });
 

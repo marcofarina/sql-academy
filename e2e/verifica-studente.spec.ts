@@ -205,3 +205,29 @@ test.describe('schermo piccolo', () => {
     expect(await savedAttempt(page)).toBeNull();
   });
 });
+
+test.describe('verifica in modalità SEB', () => {
+  test.use({ userAgent: 'Mozilla/5.0 SEB/3.7.2' });
+
+  test('consegna e scarica il file senza richiedere lo schermo intero', async ({ page }) => {
+    await page.addInitScript(() => {
+      Object.defineProperty(document, 'fullscreenEnabled', { value: false });
+      document.documentElement.requestFullscreen = () => Promise.reject(new Error('Schermo intero indisponibile'));
+    });
+    await page.goto(FIXED);
+    await page.getByRole('textbox', { name: 'Nome e cognome' }).fill('Anna Bianchi');
+    await page.getByRole('button', { name: 'Comincia la prova' }).click();
+    await page.getByRole('textbox', { name: 'La tua risposta' }).fill(QUERY);
+    await page.evaluate(() => window.dispatchEvent(new Event('blur')));
+    await page.reload();
+    await expect(page.getByRole('textbox', { name: 'La tua risposta' })).toHaveText(QUERY);
+    await confirm(page, 'Consegnare la prova?', 'Consegna');
+    const quit = page.getByRole('link', { name: 'Chiudi Safe Exam Browser' });
+    await expect(quit).toHaveCount(0);
+    const { file } = await downloadFile(page);
+    expect(file.ambiente).toMatchObject({ seb: true, nota: expect.stringContaining('falsificare') });
+    expect(file.registro).toContainEqual(expect.objectContaining({ tipo: 'inizio', seb: true }));
+    expect(file.registro.filter((event: { tipo: string }) => ['uscita', 'ricarica'].includes(event.tipo))).toHaveLength(0);
+    await expect(quit).toHaveAttribute('href', 'http://127.0.0.1:4173/?uscita=seb');
+  });
+});

@@ -2,6 +2,7 @@
 import { useEffect, useRef } from 'react';
 import { Icon } from '../icons/Icon.tsx';
 import { REWARD } from '../points/points.ts';
+import { SEB_NOTE, sebQuitUrl } from './seb.ts';
 import type { Exercise } from '../themes/contract.ts';
 import { DIFFICULTY_LABEL } from '../training/exercises.ts';
 import { ExamConfirmation } from './ExamConfirmation.tsx';
@@ -139,6 +140,7 @@ export function ExamSummary({ title, themeTitle, exam, exercises, attempt, contr
   useEffect(() => { heading.current?.focus(); }, []);
   const score = examScore(attempt, { config: exam.config, exercises });
   const { chiusura, sblocco, chiusuraFinale } = attempt;
+  const downloaded = attempt.registro.findLast((event) => ['scaricamento', 'scadenza', 'consegna'].includes(event.tipo))?.tipo === 'scaricamento';
   const previous = controller.archive.attempts.flatMap((item, index) =>
     index === controller.activeIndex ? [] : [{ attempt: item, index }]);
 
@@ -150,6 +152,7 @@ export function ExamSummary({ title, themeTitle, exam, exercises, attempt, contr
           {sblocco && chiusuraFinale && `, sbloccata alle ${CLOCK.format(sblocco.at)}, consegnata di nuovo alle ${CLOCK.format(chiusuraFinale.at)}`}
         </p>
         <h1 ref={heading} tabIndex={-1}>{title}</h1>
+        {attempt.seb && <p>Safe Exam Browser rilevato. {SEB_NOTE}</p>}
         <p>{attempt.studente} · cominciata alle {CLOCK.format(attempt.inizio)} · {exam.config.minutes ? `${exam.config.minutes} min` : 'senza limite di tempo'} · {exam.config.feedback === 's' ? 'esito dopo ogni verifica' : 'esito alla fine'}</p>
       </header>
       <div className="exam-summary-grid">
@@ -166,10 +169,13 @@ export function ExamSummary({ title, themeTitle, exam, exercises, attempt, contr
               <Icon name="download" /> Scarica il file della prova
             </button>
             <p className="exam-file-name">{examFileName(exam, attempt)}</p>
-            <p>Puoi scaricarlo di nuovo da questo link, nello stesso browser, per 30 giorni dalla chiusura.</p>
+            {controller.seb ? <>
+              <p>Prima di chiudere SEB, controlla che il download sia terminato. Alla riapertura potresti perdere l’accesso al riepilogo.</p>
+              {downloaded && <a className="button" href={sebQuitUrl(window.location)}>Chiudi Safe Exam Browser</a>}
+            </> : <p>Puoi scaricarlo di nuovo da questo link, nello stesso browser, per 30 giorni dalla chiusura.</p>}
             {controller.error && <p role="alert">{controller.error}</p>}
           </section>
-          {controller.desktop && attempt.stato === 'chiusa' && <section className="exam-card">
+          {controller.desktop && controller.seb === attempt.seb && attempt.stato === 'chiusa' && <section className="exam-card">
             <h2><ExamIconPlaceholder /> Riprendere senza tempo</h2>
             <p>Riprendi la prova solo se te lo chiede il docente. Puoi farlo una sola volta.</p>
             <ExamConfirmation title="Riprendere senza tempo?" label="Riprendi senza tempo" disabled={controller.busy}

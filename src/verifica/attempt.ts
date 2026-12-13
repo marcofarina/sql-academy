@@ -181,7 +181,7 @@ export function reduceAttempt(view: AttemptView, action: Action, at: number, con
     case 'rientro':
       return isCovered(view) ? save(endExit(attempt, at), false) : view;
     case 'uscita': {
-      if (!attempt.esercizi.includes(action.esercizio) || (attempt.seb && action.segnale === 'schermo-intero')) return view;
+      if (!attempt.esercizi.includes(action.esercizio) || attempt.seb) return view;
       const exit = attempt.uscitaAperta;
       if (exit?.segnali.includes(action.segnale)) return view;
       const uscitaAperta = exit

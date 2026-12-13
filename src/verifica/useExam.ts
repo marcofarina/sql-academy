@@ -3,6 +3,7 @@ import { useEffect, useEffectEvent, useRef, useState, useSyncExternalStore } fro
 import { isCovered, isOpen, remainingTime, type AttemptView, type ExitSignal } from './attempt.ts';
 import { examFile, examFileName } from './examFile.ts';
 import { sqlGrader, type AttemptAction } from './grading.ts';
+import { isSeb } from './seb.ts';
 import type { Exam } from './selection.ts';
 import { applyExamAction, beginExamAttempt, currentAttemptIndex, saveExamAction, type ExamArchive } from './storage.ts';
 import type { Exercise } from '../themes/contract.ts';
@@ -25,24 +26,25 @@ function subscribeDesktop(update: () => void) {
 
 function supportsExam() {
   return window.screen.width >= 1024 && window.screen.height >= 600 &&
-    window.matchMedia(POINTER).matches && document.fullscreenEnabled;
+    window.matchMedia(POINTER).matches && (isSeb(navigator.userAgent) || document.fullscreenEnabled);
 }
 
 function hasFullscreen() {
   return document.fullscreenElement === document.documentElement;
 }
 
-function readyToWork() {
-  return hasFullscreen() && !document.hidden && document.hasFocus();
+function readyToWork(seb: boolean) {
+  return (seb || hasFullscreen()) && !document.hidden && document.hasFocus();
 }
 
 /** Espone lo stato corrente e le azioni della prova, con un solo ascoltatore per segnale. */
 export function useExam(exam: Exam, exercises: readonly Exercise[], source: DatabaseSource, storage: Storage | null, archive: ExamArchive) {
+  const seb = isSeb(navigator.userAgent);
   const desktop = useSyncExternalStore(subscribeDesktop, supportsExam);
   const index = currentAttemptIndex(archive);
   const saved = archive.attempts[index];
   const [current, setCurrent] = useState<Active | undefined>(() => saved ? {
-    archive, index, view: { attempt: saved, copertaDaRicarica: isOpen(saved) },
+    archive, index, view: { attempt: saved, copertaDaRicarica: isOpen(saved) && !saved.seb },
   } : undefined);
   const active = useRef(current);
   const view = current?.view;
@@ -95,7 +97,7 @@ export function useExam(exam: Exam, exercises: readonly Exercise[], source: Data
 
   function dispatch(action: LocalAction, at = Date.now()) {
     const current = active.current;
-    if (!desktop || !current || !isOpen(current.view.attempt) || unavailable.current || finishing.current) return;
+    if (!desktop || !current || current.view.attempt.seb !== seb || !isOpen(current.view.attempt) || unavailable.current || finishing.current) return;
     if (remainingTime(current.view.attempt, exam.config, at) === 0) {
       void finish(current, at, { tipo: action.tipo === 'ricarica' ? 'ricarica' : 'scadenza' });
       return;
@@ -125,7 +127,7 @@ export function useExam(exam: Exam, exercises: readonly Exercise[], source: Data
   const onResume = useEffectEvent(() => {
     if (desktop && !resumed.current && active.current && isOpen(active.current.view.attempt)) {
       resumed.current = true;
-      dispatch({ tipo: 'ricarica' });
+      dispatch({ tipo: seb ? 'segno' : 'ricarica' });
     }
   });
   const onStorage = useEffectEvent((event: StorageEvent) => {
@@ -175,13 +177,13 @@ export function useExam(exam: Exam, exercises: readonly Exercise[], source: Data
   async function enter(start?: { name: string } | { unlock: true }) {
     if (!desktop || requesting.current || unavailable.current || finishing.current) return;
     const previous = active.current;
-    if (start && 'unlock' in start && previous?.view.attempt.stato !== 'chiusa') return;
+    if (start && 'unlock' in start && (previous?.view.attempt.stato !== 'chiusa' || previous.view.attempt.seb !== seb)) return;
     requesting.current = true;
     initializing.current = !!start;
     setBusy(true);
     setError('');
     try {
-      if (!hasFullscreen()) {
+      if (!seb && !hasFullscreen()) {
         await document.documentElement.requestFullscreen();
         ownsFullscreen.current = true;
       }
@@ -189,7 +191,7 @@ export function useExam(exam: Exam, exercises: readonly Exercise[], source: Data
         if (ownsFullscreen.current && hasFullscreen()) await document.exitFullscreen().catch(() => {});
         return;
       }
-      if (!readyToWork()) {
+      if (!readyToWork(seb)) {
         setError('Torna nella finestra della prova e premi di nuovo il pulsante.');
         if (start && ownsFullscreen.current && hasFullscreen()) await document.exitFullscreen().catch(() => {});
         return;
@@ -199,10 +201,10 @@ export function useExam(exam: Exam, exercises: readonly Exercise[], source: Data
       if (start && 'name' in start) {
         const seed = exam.config.mode === 'e' ? crypto.getRandomValues(new Uint32Array(1))[0] : null;
         const attempt = beginExamAttempt(storage, exam, previous?.archive ?? archive, exercises,
-          { name: start.name, seb: false, seed, userAgent: navigator.userAgent }, at);
+          { name: start.name, seb, seed, userAgent: navigator.userAgent }, at);
         if (!attempt) {
           fail('Il browser non ha salvato il tentativo. Ricarica la pagina per riprovare.');
-          if (hasFullscreen()) await document.exitFullscreen().catch(() => {});
+          if (ownsFullscreen.current && hasFullscreen()) await document.exitFullscreen().catch(() => {});
           return;
         }
         setNewAttempt(false);
@@ -218,7 +220,8 @@ export function useExam(exam: Exam, exercises: readonly Exercise[], source: Data
         dispatch({ tipo: 'rientro' }, at);
       }
     } catch {
-      if (live.current) setError('Il browser non ha aperto lo schermo intero. Premi di nuovo il pulsante per riprovare.');
+      if (live.current) setError(seb ? 'Impossibile aprire la prova. Premi di nuovo il pulsante per riprovare.'
+        : 'Il browser non ha aperto lo schermo intero. Premi di nuovo il pulsante per riprovare.');
     } finally {
       initializing.current = false;
       requesting.current = false;
@@ -258,7 +261,7 @@ export function useExam(exam: Exam, exercises: readonly Exercise[], source: Data
   }
 
   return {
-    view, desktop, now, busy, closing, blocked, error, dispatch, enter, submit, download,
+    view, desktop, seb, now, busy, closing, blocked, error, dispatch, enter, submit, download,
     newAttempt, prepareNewAttempt: () => { setError(''); setNewAttempt(true); },
     archive: current?.archive ?? archive, activeIndex: current?.index ?? -1,
     covered: view ? isCovered(view) : false,
