@@ -20,7 +20,7 @@
  *
  * Sono obbligatori `theme.ts`, `schema.sql` e `dati.sql`.
  *
- * I fogli di stile del tema entrano nella pagina sempre, quindi ogni loro regola
+ * I fogli di stile dei mondi ordinari entrano nella pagina sempre, quindi ogni loro regola
  * deve restare confinata: in `stile.css` ogni selettore comincia con
  * `.theme[data-theme-id="<id>"]`, in `locandina.css` con
  * `.poster[data-theme-id="<id>"]` (lo controlla `npm run check:themes`).
@@ -64,6 +64,8 @@ export interface ThemeManifest {
    * locandina, pagine, file né dati della classifica per un mondo in bozza.
    */
   draft?: boolean;
+  /** Mondo disponibile solo nella modalità verifica, con la veste neutra. */
+  reserved?: boolean;
   /** Una o due frasi per l’elenco dei temi e per il retro della locandina. */
   description: string;
   /** Motto in cima al fronte della locandina, sulla pagina iniziale. */

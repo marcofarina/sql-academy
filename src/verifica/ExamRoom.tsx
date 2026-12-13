@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ErSection } from '../er/ErSection.tsx';
 import { Icon } from '../icons/Icon.tsx';
 import { LogicalSection } from '../logical/LogicalSection.tsx';
-import { useSandbox } from '../sandbox/useSandbox.ts';
+import type { SandboxController } from '../sandbox/useSandbox.ts';
 import { chooseSiteScheme, useSiteScheme } from '../scheme/siteScheme.ts';
 import type { DatabaseSource } from '../sql/engine.ts';
 import type { Exercise, Theme } from '../themes/contract.ts';
@@ -73,9 +73,9 @@ function Cover({ view, now, busy, error, closing, timedOut, onReturn }: {
 }
 
 /** Mostra l’esercizio attivo, con i riferimenti del tema consultabili nella stessa pagina. */
-export function ExamRoom({ theme, title, exam, exercises, source, controller, view }: {
+export function ExamRoom({ theme, title, exam, exercises, source, schema, controller, view }: {
   theme: Theme; title: string; exam: Exam; exercises: readonly Exercise[]; source: DatabaseSource;
-  controller: ReturnType<typeof useExam>; view: AttemptView;
+  schema: SandboxController; controller: ReturnType<typeof useExam>; view: AttemptView;
 }) {
   const { dispatch, now, closing, enter, covered } = controller;
   const { attempt } = view;
@@ -86,7 +86,6 @@ export function ExamRoom({ theme, title, exam, exercises, source, controller, vi
   const [reference, setReference] = useState<Reference | null>(null);
   const opener = useRef<HTMLButtonElement>(null);
   const closeReference = useRef<HTMLButtonElement>(null);
-  const schema = useSandbox(theme);
   const tables = schema.state.status === 'ready' ? schema.state.sandbox.tables : undefined;
   const scheme = useSiteScheme();
   const remaining = remainingTime(attempt, exam.config, now);

@@ -4,7 +4,7 @@ import { App } from './App.tsx';
 import { avviaClassifica } from './classifica/invio.ts';
 import { startOfflineUpdates } from './offline/updates.ts';
 import { startSiteScheme } from './scheme/siteScheme.ts';
-import { themes } from './themes/registry.ts';
+import { ordinaryThemes } from './themes/registry.ts';
 import { pruneExams } from './verifica/storage.ts';
 import { storageDi } from './zaino/area.ts';
 import './zaino/sezione.ts';
@@ -19,7 +19,7 @@ avviaZaino(import.meta.env.VITE_ZAINO_URL ?? (import.meta.env.DEV ? 'http://loca
 // `npx wrangler dev --port 8788` in `servizi/classifica`, perché la 8787 è dello zaino.
 avviaClassifica(
   import.meta.env.VITE_CLASSIFICA_URL ?? (import.meta.env.DEV ? 'http://localhost:8788' : 'https://sql-classifica.rainbowbits.cloud'),
-  themes.map((theme) => theme.manifest.id),
+  ordinaryThemes.map((theme) => theme.manifest.id),
 );
 
 startOfflineUpdates();

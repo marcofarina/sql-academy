@@ -1,5 +1,6 @@
 /** Carica la configurazione e mostra la modalità verifica fuori dalla navigazione del portale. */
 import { useEffect, useState } from 'react';
+import { useSandbox } from '../sandbox/useSandbox.ts';
 import type { DatabaseSource } from '../sql/engine.ts';
 import type { Exercise, Theme } from '../themes/contract.ts';
 import { storageDi } from '../zaino/area.ts';
@@ -37,6 +38,7 @@ function ExamMessage({ title, themeTitle, message, error }: { title: string; the
 function LoadedVerifica({ theme, data }: { theme: Theme; data: LoadedExam }) {
   const { exam, exercises, source, storage, archive } = data;
   const controller = useExam(exam, exercises, source, storage, archive);
+  const schema = useSandbox(theme);
   const title = exam.titolo || `Verifica di ${theme.manifest.title}`;
   const themeTitle = theme.manifest.title;
   const attempt = controller.view?.attempt;
@@ -49,13 +51,19 @@ function LoadedVerifica({ theme, data }: { theme: Theme; data: LoadedExam }) {
     return <ExamDesktopNotice title={title} themeTitle={themeTitle} started={!!attempt && isOpen(attempt)} />;
   }
   if (!attempt || controller.newAttempt) {
+    if (schema.state.status === 'loading') {
+      return <ExamMessage title={title} themeTitle={themeTitle} message="Caricamento del database…" />;
+    }
+    if (schema.state.status === 'failed') {
+      return <ExamMessage title={title} themeTitle={themeTitle} message="Il database non si è aperto. Ricarica la pagina per riprovare." error />;
+    }
     return <ExamInstructions title={title} themeTitle={themeTitle} config={exam.config} exercises={exercises}
       seb={controller.seb} busy={controller.busy} error={controller.error} onStart={(name) => void controller.enter({ name })} />;
   }
   if (attempt.seb !== controller.seb) {
     return <ExamMessage title={title} themeTitle={themeTitle} message="Riapri la verifica nell’ambiente in cui l’hai cominciata." error />;
   }
-  return <ExamRoom theme={theme} title={title} exam={exam} exercises={exercises} source={source}
+  return <ExamRoom theme={theme} title={title} exam={exam} exercises={exercises} source={source} schema={schema}
     controller={controller} view={controller.view!} />;
 }
 
@@ -72,6 +80,10 @@ export function VerificaPage({ theme, code, title }: { theme: Theme; code: strin
       identifyExam(themeId, code, title, window.crypto.subtle),
       theme.loadExercises(),
       theme.loadDatabaseScript(),
+      // Importa i riferimenti nella pagina prima dell’avvio, anche se non sono nel service worker.
+      theme.loadTrace(),
+      theme.loadEr(),
+      theme.loadLogical(),
     ]).then(([exam, exercises, script]) => {
       if (cancelled || !exam) return;
       const storage = storageDi('local');

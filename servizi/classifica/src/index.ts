@@ -30,7 +30,7 @@
  */
 
 import { nomeACaso } from './nomi';
-import { ricalcola, temaEsiste } from './punti';
+import { ricalcola, temaEsiste, temi } from './punti';
 
 export interface Env {
   DB: D1Database;
@@ -235,7 +235,7 @@ async function invia(env: Env, imp: string, ip: string, r: Request, o: string | 
   }
   await env.DB.batch(scritture);
 
-  const punti = Object.fromEntries([...vecchi.values()].map((x) => [x.tema, x.punti]));
+  const punti = Object.fromEntries([...vecchi.values()].filter((x) => temaEsiste(x.tema)).map((x) => [x.tema, x.punti]));
   const totale = Object.values(punti).reduce((a, b) => a + b, 0);
   return risposta(200, o, { name: p.nome, themes: punti, total: totale });
 }
@@ -252,13 +252,14 @@ async function esci(env: Env, imp: string, o: string | null) {
 
 /**
  * La classifica come tabella `c (id, nome, punti, posizione)`: di un tema, o
- * generale. A pari punti viene prima chi li ha raggiunti prima. Il tema, se
- * c’è, è il parametro ?1.
+ * generale. A pari punti viene prima chi li ha raggiunti prima. Il parametro
+ * ?1 è il tema richiesto oppure l’elenco JSON dei temi ordinari pubblicati.
  */
 function classifica(tema: string | null): string {
   const sorgente = tema
     ? 'SELECT partecipante, punti, raggiunto FROM punteggi WHERE tema = ?1'
-    : 'SELECT partecipante, SUM(punti) AS punti, MAX(raggiunto) AS raggiunto FROM punteggi GROUP BY partecipante';
+    : 'SELECT partecipante, SUM(punti) AS punti, MAX(raggiunto) AS raggiunto FROM punteggi ' +
+      'WHERE tema IN (SELECT value FROM json_each(?1)) GROUP BY partecipante';
   return (
     `WITH s AS (${sorgente}), c AS (SELECT p.id, p.nome, s.punti, ` +
     'ROW_NUMBER() OVER (ORDER BY s.punti DESC, s.raggiunto, p.id) AS posizione ' +
@@ -279,20 +280,19 @@ async function primi(env: Env, tema: string | null, o: string | null) {
   const q = env.DB.prepare(
     `${classifica(tema)} SELECT id, nome, punti, posizione FROM c WHERE posizione <= ${PRIMI} ORDER BY posizione`,
   );
-  const { results } = await (tema ? q.bind(tema) : q).all<Riga>();
+  const { results } = await q.bind(tema ?? JSON.stringify(temi())).all<Riga>();
   return risposta(200, o, { theme: tema, entries: results.map(voce) }, { 'Cache-Control': 'public, max-age=60' });
 }
 
 async function posizione(env: Env, imp: string, tema: string | null, o: string | null) {
   const p = await cercaPartecipante(env, imp);
   if (!p) return risposta(404, o, 'non partecipi alla classifica');
-  const id = tema ? '?2' : '?1';
   const q = env.DB.prepare(
-    `${classifica(tema)}, me AS (SELECT posizione FROM c WHERE id = ${id}) ` +
+    `${classifica(tema)}, me AS (SELECT posizione FROM c WHERE id = ?2) ` +
       `SELECT c.id, nome, punti, c.posizione FROM c, me ` +
       `WHERE c.posizione BETWEEN me.posizione - ${VICINI} AND me.posizione + ${VICINI} ORDER BY c.posizione`,
   );
-  const { results } = await (tema ? q.bind(tema, p.id) : q.bind(p.id)).all<Riga>();
+  const { results } = await q.bind(tema ?? JSON.stringify(temi()), p.id).all<Riga>();
   const io = results.find((r) => r.id === p.id);
   return risposta(200, o, {
     name: p.nome,

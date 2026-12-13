@@ -17,6 +17,7 @@
  * Fra due adesioni vince la più recente (`unisciAdesioni`).
  */
 import { THEME_ID_PATTERN } from '../themes/contract.ts';
+import { findTheme } from '../themes/registry.ts';
 import { emptyProgress, mergeProgress, readThemeData, type ThemeProgress } from '../progress/progress.ts';
 import { clearAllProgress, readProgress, replaceProgress, storedThemeIds, subscribeLocalChanges } from '../progress/store.ts';
 import { clearExams } from '../verifica/storage.ts';
@@ -65,7 +66,7 @@ export function validaDati(dati: unknown): DatiSqlAcademy | null {
   if (typeof grezzi !== 'object' || grezzi === null || Array.isArray(grezzi)) return null;
   const themes: Record<string, ThemeProgress> = {};
   for (const [id, valore] of Object.entries(grezzi)) {
-    const progress = THEME_ID_PATTERN.test(id) ? readThemeData(valore) : null;
+    const progress = THEME_ID_PATTERN.test(id) && !findTheme(id)?.manifest.reserved ? readThemeData(valore) : null;
     if (progress) themes[id] = progress;
   }
   const classifica = validaAdesione((dati as { classifica?: unknown }).classifica);
@@ -73,7 +74,8 @@ export function validaDati(dati: unknown): DatiSqlAcademy | null {
 }
 
 function leggi(): DatiSqlAcademy {
-  const themes = Object.fromEntries(storedThemeIds().map((id) => [id, readProgress(id)]));
+  const ids = storedThemeIds().filter((id) => !findTheme(id)?.manifest.reserved);
+  const themes = Object.fromEntries(ids.map((id) => [id, readProgress(id)]));
   const classifica = leggiAdesione();
   return classifica.at > 0 ? { themes, classifica } : { themes };
 }
@@ -85,7 +87,9 @@ export const sezioneSqlAcademy: TipoSezione<DatiSqlAcademy> = {
   leggi,
   scrivi: (dati) => {
     for (const [id, progress] of Object.entries(dati.themes)) {
-      if (canonico(progress) !== canonico(readProgress(id))) replaceProgress(id, progress);
+      if (!findTheme(id)?.manifest.reserved && canonico(progress) !== canonico(readProgress(id))) {
+        replaceProgress(id, progress);
+      }
     }
     if (dati.classifica) sostituisciAdesione(dati.classifica);
   },

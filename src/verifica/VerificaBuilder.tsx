@@ -1,6 +1,11 @@
+/** Preparazione di una verifica e consultazione del mondo riservato. */
 import { useEffect, useState } from 'react';
 import { SebDownload } from './SebDownload.tsx';
 import { cleanTitle } from '../consegna/consegna.ts';
+import { ErSection } from '../er/ErSection.tsx';
+import { LogicalSection } from '../logical/LogicalSection.tsx';
+import { useSandbox } from '../sandbox/useSandbox.ts';
+import { TraceText } from '../trace/TraceSection.tsx';
 import { Icon } from '../icons/Icon.tsx';
 import { formatRoute } from '../routing/route.ts';
 import { CHAPTERS, DIFFICULTIES, type Chapter, type Difficulty, type Exercise, type Theme } from '../themes/contract.ts';
@@ -15,8 +20,31 @@ function Ticks({ difficulty }: { difficulty: Difficulty }) {
   return <span aria-label={DIFFICULTY_LABEL[difficulty]}><span className={`difficulty-ticks difficulty-${difficulty}`} aria-hidden="true"><i /><i /><i /></span><span className="visually-hidden">{DIFFICULTY_LABEL[difficulty]}</span></span>;
 }
 
+function ThemeReferences({ theme }: { theme: Theme }) {
+  const [reference, setReference] = useState('');
+  return <section className="zaino-scheda">
+    <h2>Consulta il mondo</h2>
+    <div className="verifica-segments" aria-label="Consulta il mondo">
+      {['Traccia', 'Schema ER', 'Modello logico'].map((label) => (
+        <button key={label} type="button" aria-expanded={reference === label}
+          onClick={() => setReference(reference === label ? '' : label)}>{label}</button>
+      ))}
+    </div>
+    {reference === 'Traccia' && <TraceText theme={theme} />}
+    {reference === 'Schema ER' && <ErSection theme={theme} />}
+    {reference === 'Modello logico' && <ThemeLogicalReference theme={theme} />}
+  </section>;
+}
+
+function ThemeLogicalReference({ theme }: { theme: Theme }) {
+  const controller = useSandbox(theme);
+  return <LogicalSection theme={theme} controller={controller} />;
+}
+
+/** Permette al docente di preparare una prova anche su un mondo riservato. */
 export function VerificaBuilder({ themes }: { themes: Theme[] }) {
   const [themeId, setThemeId] = useState(themes[0]?.manifest.id ?? '');
+  const theme = themes.find((item) => item.manifest.id === themeId);
   const [loaded, setLoaded] = useState<{ id: string; exercises?: Exercise[] }>();
   const [title, setTitle] = useState('');
   const [ids, setIds] = useState<string[]>([]);
@@ -33,13 +61,12 @@ export function VerificaBuilder({ themes }: { themes: Theme[] }) {
   const [copied, setCopied] = useState('');
 
   useEffect(() => {
-    const theme = themes.find(t => t.manifest.id === themeId);
     if (!theme) return;
     let cancelled = false;
     theme.loadExercises().then(exercises => { if (!cancelled) setLoaded({ id: themeId, exercises }); })
       .catch(() => { if (!cancelled) setLoaded({ id: themeId }); });
     return () => { cancelled = true; };
-  }, [themeId, themes]);
+  }, [themeId, theme]);
 
   const exercises = loaded?.id === themeId ? loaded.exercises ?? [] : [];
   const ready = loaded?.id === themeId && !!loaded.exercises;
@@ -79,9 +106,10 @@ export function VerificaBuilder({ themes }: { themes: Theme[] }) {
 
   return <div className="verifica-grid"><div>
     <section className="zaino-scheda"><h2>Tema e titolo</h2><div className="catalog-filters">
-      <label>Tema<select value={themeId} onChange={e => changeTheme(e.target.value)}>{themes.map(t => <option key={t.manifest.id} value={t.manifest.id}>{t.manifest.title}</option>)}</select></label>
+      <label>Tema<select value={themeId} onChange={e => changeTheme(e.target.value)}>{themes.map(t => <option key={t.manifest.id} value={t.manifest.id}>{t.manifest.title}{t.manifest.reserved ? ' (riservato alle verifiche)' : ''}</option>)}</select></label>
       <label className="docente-title">Titolo, facoltativo<input maxLength={80} value={title} onChange={e => setTitle(e.target.value)} /></label>
     </div>{loaded?.id === themeId && !loaded.exercises && <p role="alert">Gli esercizi non si sono caricati. Ricarica la pagina.</p>}</section>
+    {theme?.manifest.reserved && <ThemeReferences key={themeId} theme={theme} />}
     <section className="zaino-scheda"><h2>Esercizi</h2><div className="verifica-segments" aria-label="Composizione della prova">
       <button type="button" aria-pressed={mode === 'f'} onClick={() => setMode('f')}>Uguali per tutti</button>
       <button type="button" aria-pressed={mode === 'e'} onClick={() => setMode('e')}>Estratti per ogni studente</button>

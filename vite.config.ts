@@ -21,16 +21,18 @@ function siteRevision(): string {
   }
 }
 
+const themesDir = fileURLToPath(new URL('./themes', import.meta.url));
+
 export default defineConfig({
   // Percorsi relativi: il sito funziona sotto qualunque sottocartella di GitHub Pages.
   base: './',
   define: { __SITE_REVISION__: JSON.stringify(siteRevision()) },
   plugins: [
     react(),
-    draftThemesPlugin(fileURLToPath(new URL('./themes', import.meta.url))),
-    themeStatsPlugin(fileURLToPath(new URL('./themes', import.meta.url))),
+    draftThemesPlugin(themesDir),
+    themeStatsPlugin(themesDir),
     cspPlugin(),
-    offlinePlugin(),
+    offlinePlugin(themesDir),
   ],
   worker: { format: 'es' },
   test: {

@@ -35,6 +35,9 @@ try {
     try {
       const manifest = ((await import(file('theme.ts').href)) as { default: ThemeManifest }).default;
       if (manifest?.draft === true) drafts.push(folder);
+      if (manifest.reserved !== undefined && typeof manifest.reserved !== 'boolean') {
+        throw new Error('theme.ts richiede un valore booleano per reserved');
+      }
       if (manifest?.id !== folder) throw new Error('l’id del manifest è diverso dal nome della cartella');
       if ((PORTAL_PAGES as readonly string[]).includes(folder)) throw new Error(`l’id «${folder}» è riservato a una pagina del portale`);
       if (!WORLD_LEVELS.includes(manifest.level)) {

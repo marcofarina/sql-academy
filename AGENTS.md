@@ -110,7 +110,9 @@ Repo git indipendente dentro il workspace `~/Developer/github/`, ignorato dal re
 
 | 2026-12-13 | F09 di `verifiche-v1` completata. Marco ha approvato la guida per i docenti, le istruzioni della prova e l’informativa sui dati. Test, lint, build, end-to-end e lettura in Chrome nei due schemi superati. Resta la revisione visiva della guida in una sessione dedicata. |
 
-**Prossimo passo** — F10 del piano `verifiche-v1` (mondi riservati alle verifiche, Claude Opus o Codex Sol). In alternativa, F10 del piano `mondi-v1` (Sherlock Holmes: dominio, database e traccia, Claude Opus o Codex Sol). Restano anche le prove di Stranger Things sul sito pubblicato con lo zaino aperto, l’anteprima nei servizi di condivisione e l’uso senza rete.
+| 2026-12-13 | F10 di `verifiche-v1` completata. I mondi con `reserved: true` sono disponibili nella scheda «Verifica» del docente e nella prova. I loro contenuti si caricano prima dell’avvio e restano fuori dalla cache iniziale. Verifiche automatiche, Chrome con rete disattivata e Worker locale superati. |
+
+**Prossimo passo** — Revisione incrociata di F10 di `verifiche-v1` con Claude Code Opus, poi F11 (musica in streaming: dominio, database e traccia). In alternativa, F10 del piano `mondi-v1` (Sherlock Holmes: dominio, database e traccia, Claude Opus o Codex Sol). Restano anche le prove di Stranger Things sul sito pubblicato con lo zaino aperto, l’anteprima nei servizi di condivisione e l’uso senza rete.
 
 ## Requisiti di Marco
 

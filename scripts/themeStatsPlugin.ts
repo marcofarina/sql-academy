@@ -19,15 +19,16 @@ import { countExercises, countTables } from '../src/themes/stats.ts';
 const VIRTUAL_ID = 'virtual:theme-stats';
 const RESOLVED_ID = `\0${VIRTUAL_ID}`;
 
-/** Con `skipDrafts` i mondi in bozza non hanno conteggi (build di produzione). */
+/** Omette i mondi riservati e, con `skipDrafts`, anche le bozze. */
 export async function computeThemeStats(themesDir: string, skipDrafts = false): Promise<Record<string, ThemeStats>> {
   const require = createRequire(import.meta.url);
   const SQL = await initSqlJs({ locateFile: (file: string) => require.resolve(`sql.js/dist/${file}`) });
   const result: Record<string, ThemeStats> = {};
-  const drafts = skipDrafts ? new Set((await splitThemeFolders(themesDir)).drafts) : new Set<string>();
+  const { drafts, reserved } = await splitThemeFolders(themesDir);
+  const excluded = new Set(skipDrafts ? [...drafts, ...reserved] : reserved);
   const folders = readdirSync(themesDir, { withFileTypes: true }).filter((e) => e.isDirectory());
   for (const { name } of folders) {
-    if (drafts.has(name)) continue;
+    if (excluded.has(name)) continue;
     const dir = join(themesDir, name);
     if (!existsSync(join(dir, 'schema.sql')) || !existsSync(join(dir, 'dati.sql'))) continue;
     const db = new SQL.Database();

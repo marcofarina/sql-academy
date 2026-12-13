@@ -1,5 +1,6 @@
 /** Verifiche del formato, dell’unione e della sincronizzazione dei progressi nello zaino. */
 import { expect, test, vi } from 'vitest';
+import * as registry from '../themes/registry.ts';
 import { EMPTY_EXERCISE_PROGRESS, type ThemeProgress } from '../progress/progress.ts';
 import { cifra, decifra, derivaChiavi, formattaCodice, normalizzaCodice, nuovoCodice } from './cifra.ts';
 import { PAROLE } from './parole.ts';
@@ -108,6 +109,20 @@ test('validaDati scarta forme sbagliate, id di tema non validi e temi malformati
   expect(validaDati({ themes: { 'Non Valido': progressi(true), lotr: 3, 'star-wars': progressi(true) } })).toEqual({
     themes: { 'star-wars': progressi(true) },
   });
+});
+
+test('lo zaino esclude i mondi riservati e conserva i progressi dei temi sconosciuti', () => {
+  const ordinary = registry.findTheme('star-wars')!;
+  const lookup = vi.spyOn(registry, 'findTheme').mockImplementation((id) =>
+    id === 'riservato' ? { ...ordinary, manifest: { ...ordinary.manifest, id, reserved: true } } : undefined,
+  );
+  try {
+    expect(validaDati({ themes: { riservato: progressi(true), 'tema-futuro': progressi(true) } })).toEqual({
+      themes: { 'tema-futuro': progressi(true) },
+    });
+  } finally {
+    lookup.mockRestore();
+  }
 });
 
 test('la risposta corretta anticipa il salvataggio e si accoda alla scrittura già in corso', async () => {

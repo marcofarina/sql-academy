@@ -91,7 +91,7 @@ export function buildRegistry(
       if (!loadSchema) throw new Error(`${where}: manca schema.sql`);
       if (!loadData) throw new Error(`${where}: manca dati.sql`);
       const themeIcons = icons.get(folder) ?? {};
-      checkIcons(where, manifest, themeIcons);
+      if (!manifest.reserved) checkIcons(where, manifest, themeIcons);
 
       return {
         manifest,
@@ -121,10 +121,14 @@ export const themes: Theme[] = buildRegistry(
   import.meta.glob<LogicalLayout>('../../themes/*/logico.ts', { import: 'default' }),
 );
 
-// I fogli di stile dei temi entrano tutti nella pagina: ogni regola è confinata al proprio tema (vedi contract.ts).
+// Nella build entrano i fogli di stile dei mondi ordinari, con regole confinate al tema (vedi contract.ts).
 import.meta.glob('../../themes/*/stile.css', { eager: true });
 import.meta.glob('../../themes/*/locandina.css', { eager: true });
 
+/** I mondi disponibili per le attività ordinarie del portale. */
+export const ordinaryThemes = themes.filter((theme) => !theme.manifest.reserved);
+
+/** Trova anche i mondi riservati, usati per preparare e svolgere le verifiche. */
 export function findTheme(id: string): Theme | undefined {
   return themes.find((theme) => theme.manifest.id === id);
 }

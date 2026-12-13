@@ -31,14 +31,14 @@ GitHub Pages non permette di impostare intestazioni HTTP, quindi `scripts/cspPlu
 
 ### Uso senza rete e aggiornamenti
 
-`npm run build` genera `dist/service-worker.js`. Alla prima visita il browser scarica i file della build, compresi i mondi e SQLite. Prova con `npx vite preview`: apri il sito, attendi che il worker risulti attivo negli strumenti del browser, disattiva la rete e ricarica. `npm run test:e2e` prova anche il salvataggio di un esercizio e la sincronizzazione dello zaino quando torna la rete.
+`npm run build` genera `dist/service-worker.js`. Alla prima visita il browser mette in cache il portale, i mondi di addestramento e SQLite. I mondi riservati si caricano quando apri una verifica. Prova con `npx vite preview`: apri il sito, attendi che il worker risulti attivo negli strumenti del browser, disattiva la rete e ricarica. `npm run test:e2e` prova anche il salvataggio di un esercizio e la sincronizzazione dello zaino quando torna la rete.
 
 Il browser prepara ogni versione in una cache propria. Quando compare «È disponibile una versione nuova», premi «Ricarica». Se hai altre schede del portale aperte, chiudile prima di riprovare. Se chiudi tutte le schede, il browser attiva da sé la versione già scaricata.
 
 #### Disattivare il service worker
 
 - **Su un browser.** Con la rete attiva, apri gli strumenti per sviluppatori di Chrome, **Application → Service Workers**, ed esegui **Unregister** per l’indirizzo di SQL Academy. In **Cache Storage** elimina le cache del sito che iniziano con `sql-academy:offline:`. Chiudi le schede del portale. Per verificare il sito dalla rete mentre la registrazione è ancora disponibile, usa **Bypass for network**. La rimozione delle sole cache lascia i progressi nel browser.
-- **Da una pubblicazione.** Togli la chiamata a `startOfflineUpdates()` con il suo import da `src/main.tsx` e disattiva `offlinePlugin()` in `vite.config.ts`, insieme al suo import. Pubblica il codice qui sotto in `public/service-worker.js`, allo stesso URL del worker precedente. Il browser lo scarica al controllo successivo, rimuove le cache di SQL Academy e annulla la registrazione. Lascia il file all’URL originale finché vuoi permettere il recupero dei browser che non hanno ancora visitato il sito dopo la correzione.
+- **Da una pubblicazione.** Togli la chiamata a `startOfflineUpdates()` con il suo import da `src/main.tsx` e disattiva `offlinePlugin(themesDir)` in `vite.config.ts`, insieme al suo import. Pubblica il codice qui sotto in `public/service-worker.js`, allo stesso URL del worker precedente. Il browser lo scarica al controllo successivo, rimuove le cache di SQL Academy e annulla la registrazione. Lascia il file all’URL originale finché vuoi permettere il recupero dei browser che non hanno ancora visitato il sito dopo la correzione.
 
 ```js
 self.addEventListener('install', (event) => event.waitUntil(self.skipWaiting()));
@@ -106,13 +106,17 @@ Nel manifest, imposta il campo obbligatorio `level` a `facile`, `intermedio` o `
 
 Il campo facoltativo `draft: true` tiene il mondo fuori dal sito costruito con `npm run build`: niente locandina né pagine `#/<id>/…`, nessun suo file nel pacchetto e nel *service worker*, nessun esercizio nei dati della classifica (`npm run classifica:dati` lo salta). Il filtro è nel plugin `scripts/bozze.ts`, che restringe i glob del registro alle sole cartelle pubblicabili; con `npm run dev` il mondo si vede sempre, e `npm run check:themes` lo controlla e lo elenca fra le bozze. Il mondo «In arrivo» resta sulla pagina iniziale finché non esce dalla bozza. Toglilo quando il mondo è finito, e rigenera i dati della classifica.
 
+Imposta `reserved: true` nel manifest per un mondo destinato alle verifiche. La pagina del docente lo propone in «Verifica» e permette di consultare gli esercizi, la traccia, lo schema ER e il modello logico. Lo studente accede dal link della prova. Le verifiche usano la veste neutra. Il mondo resta fuori da locandine, consegne, classifica, statistiche e zaino.
+
+Puoi impostare insieme `draft: true` e `reserved: true` per provare il mondo con `npm run dev`. Quando togli `draft`, il build include i contenuti del mondo e il browser li carica prima di avviare la prova. Il *service worker* li esclude dalla cache iniziale. Se la connessione cade durante lo svolgimento, lo studente può continuare e scaricare il file nella scheda della prova. `npm run check:themes` controlla anche questi mondi.
+
 Sono obbligatori solo `theme.ts`, `schema.sql` e `dati.sql`. Verifica il caricamento con le chiavi esterne attive (`foreign_key_check` non deve stampare nulla):
 
 ```bash
 sqlite3 :memory: "PRAGMA foreign_keys=ON;" ".read themes/<id>/schema.sql" ".read themes/<id>/dati.sql" "PRAGMA foreign_key_check;"
 ```
 
-Poi esegui `npm run check:themes` e apri le sezioni «Traccia ed ER» (con «Mostra lo schema ER») e «Modello logico» in `npm run dev`. Lo script controlla la coerenza fra ER e tabelle e, per il modello logico, che ogni tabella abbia una posizione e che le linee delle chiavi esterne non attraversino i riquadri né si sovrappongano; la leggibilità del disegno la giudichi tu. Nel modello logico conviene mettere vicine le tabelle collegate: una linea fra colonne non adiacenti passa per una corsia orizzontale e allarga il diagramma. Senza `logico.ts` le tabelle si dispongono tre per riga.
+Poi esegui `npm run check:themes` e controlla i diagrammi in `npm run dev`. Per un mondo ordinario apri «Traccia ed ER» (con «Mostra lo schema ER») e «Modello logico». Per un mondo riservato apri «Consulta il mondo» nella scheda «Verifica» della pagina del docente. Lo script controlla la coerenza fra ER e tabelle e, per il modello logico, che ogni tabella abbia una posizione e che le linee delle chiavi esterne non attraversino i riquadri né si sovrappongano; la leggibilità del disegno la giudichi tu. Nel modello logico conviene mettere vicine le tabelle collegate: una linea fra colonne non adiacenti passa per una corsia orizzontale e allarga il diagramma. Senza `logico.ts` le tabelle si dispongono tre per riga.
 
 ### 3. Scrivi gli esercizi
 

@@ -46,8 +46,8 @@ const intero = (x: unknown): x is number => Number.isSafeInteger(x) && (x as num
 
 /** I punti del tema `tema` dai progressi `progressi`, o il motivo per cui sono impossibili. */
 export function ricalcola(tema: string, progressi: unknown): Esito {
+  if (!temaEsiste(tema)) return { ok: false, motivo: `tema sconosciuto: ${tema}` };
   const esercizi = DATI.themes[tema];
-  if (!esercizi) return { ok: false, motivo: `tema sconosciuto: ${tema}` };
   if (!oggetto(progressi) || !oggetto(progressi.exercises))
     return { ok: false, motivo: `${tema}: manca exercises` };
   const aiutoGratuito = progressi.freeHintUsed === true;

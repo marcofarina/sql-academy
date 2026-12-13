@@ -103,7 +103,7 @@ export function HomePage({ themes }: { themes: Theme[] }) {
   /** Le locandine nell’ordine del mazzo: facili per primi, «In arrivo» in fondo; fisso finché i temi non cambiano. */
   const posters = useMemo<Poster[]>(() => {
     const all: Poster[] = [
-      ...themes.map((theme): Poster => ({ kind: 'theme', theme })),
+      ...themes.filter((theme) => !theme.manifest.reserved).map((theme): Poster => ({ kind: 'theme', theme })),
       ...UPCOMING_WORLDS.filter((world) => !themes.some((theme) => theme.manifest.id === world.id)).map(
         (world): Poster => ({ kind: 'soon', world }),
       ),
