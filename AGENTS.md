@@ -103,9 +103,9 @@ Repo git indipendente dentro il workspace `~/Developer/github/`, ignorato dal re
 | 2026-12-13 | F06 di `verifiche-v1` completata. Consegna, riepilogo, sblocco e file JSON v1 verificati in Chrome e nella suite automatica. Testi rivisti da Marco. Resta il segnaposto per l’icona RB `lock-open`. |
 | 2026-12-13 | Revisione di F06 fatta da Claude: nessun difetto. Test, lint, build ed end-to-end superati. |
 
-| 2026-12-13 | F07 di `verifiche-v1` in corso: prima ricorrezione locale e CSV, test automatici superati; restano collaudo manuale Chrome, apertura CSV in foglio di calcolo e rifiniture nel dettaglio della fase. |
+| 2026-12-13 | F07 di `verifiche-v1` completata: ricorrezione locale dei file, tabella e CSV; test, Chrome e importazione in Calc superati. Revisione con Claude Code Sonnet prima di F08. |
 
-**Prossimo passo** — completare F07 del piano `verifiche-v1` (ricorrezione nella pagina del docente). In alternativa, F10 del piano `mondi-v1` (Sherlock Holmes: dominio, database e traccia, Claude Opus o Codex Sol). Restano anche le prove di Stranger Things sul sito pubblicato con lo zaino aperto, l’anteprima nei servizi di condivisione e l’uso senza rete.
+**Prossimo passo** — revisione incrociata di F07 del piano `verifiche-v1` con Claude Code Sonnet, poi F08. In alternativa, F10 del piano `mondi-v1` (Sherlock Holmes: dominio, database e traccia, Claude Opus o Codex Sol). Restano anche le prove di Stranger Things sul sito pubblicato con lo zaino aperto, l’anteprima nei servizi di condivisione e l’uso senza rete.
 
 ## Requisiti di Marco
 

@@ -1,4 +1,5 @@
 /** File prodotto nella prova, alterazioni e ricorrezione nel browser. */
+import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
 
@@ -26,4 +27,11 @@ test('ricorregge tre file e protegge il CSV', async ({ page }) => {
   await page.getByRole('button', { name: 'Esporta CSV' }).click();
   const csv = await readFile(await (await csvPending).path(), 'utf8');
   expect(csv).toContain("\"'=1+1\"");
+  const other = structuredClone(original);
+  other.prova.titolo = 'Altra prova';
+  other.prova.impronta = createHash('sha256').update([other.prova.tema, other.prova.codice, other.prova.titolo].join('\n')).digest('hex').slice(0, 12);
+  await page.locator('input[type=file]').setInputFiles([original, other].map((data, i) => ({ name: `rifiutato-${i}.json`, mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(data)) })));
+  await expect(page.getByText('3 prove ricorrette · 2 file non accettati')).toBeVisible();
+  await expect(page.getByText(/stessa ora di inizio/)).toBeVisible();
+  await expect(page.getByText(/altra prova/)).toBeVisible();
 });

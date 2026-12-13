@@ -10,7 +10,7 @@ const theme = { manifest: { id: 'star-wars' }, loadExercises: async () => [exerc
 async function sample() {
   vi.stubGlobal('crypto', webcrypto);
   const exam = (await identifyExam('star-wars', '1.f.0.n.f.60.1', 'Prova', webcrypto.subtle))!;
-  return { formato: 'sql-academy-verifica', versione: 1, prova: exam, studente: 'Anna', inizio: '2026-01-01T10:00:00Z', chiusura: { at: '2026-01-01T10:10:00Z', motivo: 'consegna' }, sblocco: null, chiusuraFinale: null, estrazione: null, esercizi: [{ id: 'ex-001', allaChiusura: { query: 'SELECT 1', esito: 'corretto' }, finale: null, verifiche: 0, suggerimenti: 0 }], punteggio: { allaChiusura: 999, finale: null, massimo: 10, soglia: 60, puntiDelSei: 6 }, registro: [] };
+  return { formato: 'sql-academy-verifica', versione: 1, prova: { ...exam, indirizzo: 'https://example.test/' }, ambiente: { seb: false, userAgent: 'test' }, scadenza: null, studente: 'Anna', inizio: '2026-01-01T10:00:00Z', chiusura: { at: '2026-01-01T10:10:00Z', motivo: 'consegna' }, sblocco: null, chiusuraFinale: null, estrazione: null, esercizi: [{ id: 'ex-001', difficolta: 'facile', premio: 10, allaChiusura: { query: 'SELECT 1', esito: 'corretto' }, finale: null, verifiche: 0, suggerimenti: 0 }], punteggio: { allaChiusura: 999, finale: null, massimo: 10, soglia: 60, puntiDelSei: 6 }, registro: [] };
 }
 const file = (data: unknown) => ({ size: 100, text: async () => JSON.stringify(data) }) as File;
 test('ricorregge la query e segnala i punti falsificati', async () => {
