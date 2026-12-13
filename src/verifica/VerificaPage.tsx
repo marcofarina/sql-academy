@@ -5,6 +5,7 @@ import type { Exercise, Theme } from '../themes/contract.ts';
 import { storageDi } from '../zaino/area.ts';
 import { ExamDesktopNotice, ExamHeader, ExamInstructions } from './ExamInstructions.tsx';
 import { ExamRoom } from './ExamRoom.tsx';
+import { ExamSummary } from './ExamSummary.tsx';
 import { isOpen } from './attempt.ts';
 import { decodeVerifica } from './link.ts';
 import { identifyExam, type Exam } from './selection.ts';
@@ -40,17 +41,16 @@ function LoadedVerifica({ theme, data }: { theme: Theme; data: LoadedExam }) {
   const themeTitle = theme.manifest.title;
   const attempt = controller.view?.attempt;
 
+  if (controller.blocked) return <ExamMessage title={title} themeTitle={themeTitle} message={controller.error} error />;
+  if (attempt && !isOpen(attempt) && !controller.newAttempt) {
+    return <ExamSummary title={title} themeTitle={themeTitle} exam={exam} exercises={exercises} attempt={attempt} controller={controller} />;
+  }
   if (!controller.desktop) {
     return <ExamDesktopNotice title={title} themeTitle={themeTitle} started={!!attempt && isOpen(attempt)} />;
   }
-  if (controller.blocked) return <ExamMessage title={title} themeTitle={themeTitle} message={controller.error} error />;
-  if (!attempt) {
+  if (!attempt || controller.newAttempt) {
     return <ExamInstructions title={title} themeTitle={themeTitle} config={exam.config} exercises={exercises}
       busy={controller.busy} error={controller.error} onStart={(name) => void controller.enter({ name })} />;
-  }
-  if (!isOpen(attempt)) {
-    const message = attempt.chiusura?.motivo === 'scadenza' ? 'Tempo scaduto. La prova è chiusa.' : 'La prova è chiusa.';
-    return <ExamMessage title={title} themeTitle={themeTitle} message={message} />;
   }
   return <ExamRoom theme={theme} title={title} exam={exam} exercises={exercises} source={source}
     controller={controller} view={controller.view!} />;

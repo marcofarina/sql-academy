@@ -10,9 +10,10 @@ import type { Exercise, Theme } from '../themes/contract.ts';
 import { TraceText } from '../trace/TraceSection.tsx';
 import { DIFFICULTY_LABEL } from '../training/exercises.ts';
 import { ExamIconPlaceholder } from './ExamInstructions.tsx';
+import { ExamConfirmation } from './ExamConfirmation.tsx';
 import { ExamWorkspace } from './ExamWorkspace.tsx';
 import { answerLabel, answerStatus } from './examLabels.ts';
-import { answerOf, exitCount, remainingTime, type AttemptView, type ExitSignal } from './attempt.ts';
+import { answerOf, changedAfterVerification, exitCount, remainingTime, type AttemptView, type ExitSignal } from './attempt.ts';
 import type { Exam } from './selection.ts';
 import type { useExam } from './useExam.ts';
 
@@ -43,8 +44,8 @@ function elapsed(ms: number) {
   return `${minutes} min${remainder ? ` e ${remainder} s` : ''}`;
 }
 
-function Cover({ view, now, busy, error, closing, onReturn }: {
-  view: AttemptView; now: number; busy: boolean; error: string; closing: boolean; onReturn(): void;
+function Cover({ view, now, busy, error, closing, timedOut, onReturn }: {
+  view: AttemptView; now: number; busy: boolean; error: string; closing: boolean; timedOut: boolean; onReturn(): void;
 }) {
   const returnButton = useRef<HTMLButtonElement>(null);
   useEffect(() => { returnButton.current?.focus(); }, []);
@@ -56,7 +57,7 @@ function Cover({ view, now, busy, error, closing, onReturn }: {
     <section className="exam-cover" role="alertdialog" aria-modal="true" aria-labelledby="exam-cover-title" aria-describedby="exam-cover-info">
       <div>
         <ExamIconPlaceholder />
-        <h1 id="exam-cover-title">{closing ? 'Tempo scaduto' : reloadOnly ? 'La pagina è stata ricaricata' : 'La prova è nascosta'}</h1>
+        <h1 id="exam-cover-title">{timedOut ? 'Tempo scaduto' : closing ? 'Consegna in corso' : reloadOnly ? 'La pagina è stata ricaricata' : 'La prova è nascosta'}</h1>
         {closing ? <p id="exam-cover-info">Chiusura della prova in corso…</p> : <>
           <p id="exam-cover-info">{exit ? `${reason} alle ${CLOCK.format(exit.at)}. Il docente vedrà l’uscita nel riepilogo, con l’ora e la durata.`
             : reload ? `La pagina si è riaperta alle ${CLOCK.format(reload.at)}, dopo circa ${elapsed(reload.durata)}. Il docente vedrà la ricarica nel riepilogo.`
@@ -91,9 +92,11 @@ export function ExamRoom({ theme, title, exam, exercises, source, controller, vi
   const remaining = remainingTime(attempt, exam.config, now);
   const low = remaining !== null && remaining <= 300_000;
   const exits = exitCount(attempt);
-  const timedOut = closing || remaining === 0;
-  const showCover = covered || timedOut;
+  const timedOut = remaining === 0;
+  const showCover = covered || timedOut || closing;
   const referenceVisible = reference !== null && !showCover;
+  const empty = ids.flatMap((id, i) => answerOf(attempt, id).query.trim() ? [] : [i + 1]);
+  const edited = changedAfterVerification(attempt).map((id) => ids.indexOf(id) + 1);
 
   useEffect(() => {
     if (referenceVisible) closeReference.current?.focus();
@@ -143,6 +146,9 @@ export function ExamRoom({ theme, title, exam, exercises, source, controller, vi
               <ExamIconPlaceholder />{showCover && !timedOut && <span>Il tempo scorre</span>}<time>{timer(remaining)}</time>
             </div>
           )}
+          {attempt.sblocco && <div className="exam-counter" data-warning="true">
+            Senza tempo · sbloccata alle {CLOCK.format(attempt.sblocco.at)}
+          </div>}
           <span className="exam-sr-only" role="status">{low && remaining > 0 ? 'Restano cinque minuti o meno.' : ''}</span>
           <div className="exam-counter" data-warning={exits > 0} role="status" aria-label={`Uscite registrate: ${exits}`}>
             <ExamIconPlaceholder /> Uscite: {exits}
@@ -151,6 +157,13 @@ export function ExamRoom({ theme, title, exam, exercises, source, controller, vi
             onClick={() => chooseSiteScheme(scheme === 'chiaro' ? 'scuro' : 'chiaro')}>
             <Icon name={scheme === 'chiaro' ? 'moon' : 'sun'} />
           </button>
+          {!showCover && <ExamConfirmation title="Consegnare la prova?" label="Consegna" cancel="Torna alla prova"
+            primary icon={<Icon name="flag-checkered" />} onConfirm={controller.submit}>
+            <p>La consegna salva le query che hai scritto negli editor e calcola il punteggio.</p>
+            {(empty.length > 0 || edited.length > 0) && <p>Controlla gli esercizi elencati qui sotto.</p>}
+            {empty.length > 0 && <p>Esercizi senza risposta ({empty.join(', ')}).</p>}
+            {edited.length > 0 && <p>Esercizi modificati dopo la verifica ({edited.join(', ')}).</p>}
+          </ExamConfirmation>}
         </div>
       </header>
       <div className="exam-room-content" hidden={showCover} inert={showCover}>
@@ -170,7 +183,7 @@ export function ExamRoom({ theme, title, exam, exercises, source, controller, vi
         )}
       </div>
       {showCover && <Cover view={view} now={now} busy={controller.busy} error={controller.error}
-        closing={timedOut} onReturn={() => void enter()} />}
+        closing={closing || timedOut} timedOut={timedOut} onReturn={() => void enter()} />}
     </main>
   );
 }

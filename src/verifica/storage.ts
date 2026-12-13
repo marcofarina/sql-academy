@@ -103,10 +103,10 @@ function writeAttempt(
 /** Avvia e salva un nuovo tentativo prima di mostrarlo. Il chiamante raccoglie nome, seme e conferma. */
 export function beginExamAttempt(
   storage: Storage | null, exam: Exam, archive: ExamArchive, exercises: AttemptContext['exercises'],
-  student: { name: string; seb: boolean; seed: number | null }, at: number,
+  student: { name: string; seb: boolean; seed: number | null; userAgent?: string }, at: number,
 ) {
   if (archive.attempts.some(isOpen)) return;
-  const view = startAttempt({ config: exam.config, exercises }, student.name, student.seb, student.seed, at);
+  const view = startAttempt({ config: exam.config, exercises }, student.name, student.seb, student.seed, at, student.userAgent);
   if (!view) return;
   const index = archive.attempts.length;
   const saved = writeAttempt(storage, exam, archive, index, view);

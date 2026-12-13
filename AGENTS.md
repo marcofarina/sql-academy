@@ -100,7 +100,9 @@ Repo git indipendente dentro il workspace `~/Developer/github/`, ignorato dal re
 
 | 2026-12-13 | F05 di `verifiche-v1` completata. Istruzioni, prova a schermo intero, editor e consultazione, registro delle uscite, ripresa delle query e dell’esercizio, tempo e chiusura alla scadenza. Collaudi desktop e test automatici superati. Restano segnaposto per quattro icone RB. |
 
-**Prossimo passo** — F06 del piano `verifiche-v1` (consegna, riepilogo, sblocco e file della prova. Claude Opus o Codex Sol). In alternativa, F10 del piano `mondi-v1` (Sherlock Holmes: dominio, database e traccia; Claude Opus o Codex Sol). Restano anche le prove di Stranger Things sul sito pubblicato con lo zaino aperto, l’anteprima nei servizi di condivisione e l’uso senza rete.
+| 2026-12-13 | F06 di `verifiche-v1` completata. Consegna, riepilogo, sblocco e file JSON v1 verificati in Chrome e nella suite automatica. Testi rivisti da Marco. Resta il segnaposto per l’icona RB `lock-open`. |
+
+**Prossimo passo** — Revisione incrociata di F06 con Claude Code Opus, poi F07 del piano `verifiche-v1` (ricorrezione nella pagina del docente). In alternativa, F10 del piano `mondi-v1` (Sherlock Holmes: dominio, database e traccia, Claude Opus o Codex Sol). Restano anche le prove di Stranger Things sul sito pubblicato con lo zaino aperto, l’anteprima nei servizi di condivisione e l’uso senza rete.
 
 ## Requisiti di Marco
 

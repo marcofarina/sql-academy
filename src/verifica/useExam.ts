@@ -1,7 +1,8 @@
 /** Collega gli eventi del browser al tentativo salvato e controlla la scadenza. */
 import { useEffect, useEffectEvent, useRef, useState, useSyncExternalStore } from 'react';
 import { isCovered, isOpen, remainingTime, type AttemptView, type ExitSignal } from './attempt.ts';
-import { sqlGrader } from './grading.ts';
+import { examFile, examFileName } from './examFile.ts';
+import { sqlGrader, type AttemptAction } from './grading.ts';
 import type { Exam } from './selection.ts';
 import { applyExamAction, beginExamAttempt, currentAttemptIndex, saveExamAction, type ExamArchive } from './storage.ts';
 import type { Exercise } from '../themes/contract.ts';
@@ -40,12 +41,12 @@ export function useExam(exam: Exam, exercises: readonly Exercise[], source: Data
   const desktop = useSyncExternalStore(subscribeDesktop, supportsExam);
   const index = currentAttemptIndex(archive);
   const saved = archive.attempts[index];
-  const [view, setView] = useState<AttemptView | undefined>(() => saved && {
-    attempt: saved, copertaDaRicarica: isOpen(saved),
-  });
-  const active = useRef<Active | undefined>(saved ? {
+  const [current, setCurrent] = useState<Active | undefined>(() => saved ? {
     archive, index, view: { attempt: saved, copertaDaRicarica: isOpen(saved) },
   } : undefined);
+  const active = useRef(current);
+  const view = current?.view;
+  const [newAttempt, setNewAttempt] = useState(false);
   const [now, setNow] = useState(() => Date.now());
   const [busy, setBusy] = useState(false);
   const [closing, setClosing] = useState(false);
@@ -61,7 +62,7 @@ export function useExam(exam: Exam, exercises: readonly Exercise[], source: Data
 
   function publish(next: Active) {
     active.current = next;
-    setView(next.view);
+    setCurrent(next);
   }
 
   function fail(message: string) {
@@ -70,13 +71,13 @@ export function useExam(exam: Exam, exercises: readonly Exercise[], source: Data
     setBlocked(true);
   }
 
-  async function expire(current: Active, at: number, afterReload = false) {
+  async function finish(current: Active, at: number, action: AttemptAction) {
     if (finishing.current || unavailable.current) return;
     finishing.current = true;
     setClosing(true);
     try {
       const result = await applyExamAction(storage, exam, current.archive, current.index, current.view,
-        { tipo: afterReload ? 'ricarica' : 'scadenza' }, at, exercises, sqlGrader(engine, source));
+        action, at, exercises, sqlGrader(engine, source));
       if (!live.current || unavailable.current) return;
       if (!result) {
         fail('L’archivio della prova è cambiato. Ricarica la pagina per aprire il tentativo salvato.');
@@ -96,7 +97,7 @@ export function useExam(exam: Exam, exercises: readonly Exercise[], source: Data
     const current = active.current;
     if (!desktop || !current || !isOpen(current.view.attempt) || unavailable.current || finishing.current) return;
     if (remainingTime(current.view.attempt, exam.config, at) === 0) {
-      void expire(current, at, action.tipo === 'ricarica');
+      void finish(current, at, { tipo: action.tipo === 'ricarica' ? 'ricarica' : 'scadenza' });
       return;
     }
     const result = saveExamAction(storage, exam, current.archive, current.index, current.view, action, at, exercises);
@@ -171,8 +172,10 @@ export function useExam(exam: Exam, exercises: readonly Exercise[], source: Data
     }
   }, [blocked, desktop]);
 
-  async function enter(start?: { name: string }) {
+  async function enter(start?: { name: string } | { unlock: true }) {
     if (!desktop || requesting.current || unavailable.current || finishing.current) return;
+    const previous = active.current;
+    if (start && 'unlock' in start && previous?.view.attempt.stato !== 'chiusa') return;
     requesting.current = true;
     initializing.current = !!start;
     setBusy(true);
@@ -182,25 +185,35 @@ export function useExam(exam: Exam, exercises: readonly Exercise[], source: Data
         await document.documentElement.requestFullscreen();
         ownsFullscreen.current = true;
       }
-      if (!live.current) {
+      if (!live.current || unavailable.current) {
         if (ownsFullscreen.current && hasFullscreen()) await document.exitFullscreen().catch(() => {});
         return;
       }
       if (!readyToWork()) {
         setError('Torna nella finestra della prova e premi di nuovo il pulsante.');
+        if (start && ownsFullscreen.current && hasFullscreen()) await document.exitFullscreen().catch(() => {});
         return;
       }
       const at = Date.now();
       setNow(at);
-      if (start) {
+      if (start && 'name' in start) {
         const seed = exam.config.mode === 'e' ? crypto.getRandomValues(new Uint32Array(1))[0] : null;
-        const attempt = beginExamAttempt(storage, exam, archive, exercises, { name: start.name, seb: false, seed }, at);
+        const attempt = beginExamAttempt(storage, exam, previous?.archive ?? archive, exercises,
+          { name: start.name, seb: false, seed, userAgent: navigator.userAgent }, at);
         if (!attempt) {
           fail('Il browser non ha salvato il tentativo. Ricarica la pagina per riprovare.');
           if (hasFullscreen()) await document.exitFullscreen().catch(() => {});
           return;
         }
+        setNewAttempt(false);
         publish(attempt);
+      } else if (start && previous) {
+        const result = saveExamAction(storage, exam, previous.archive, previous.index, previous.view, { tipo: 'sblocco' }, at, exercises);
+        if (!result) {
+          fail('Il browser non ha salvato lo sblocco. Ricarica la pagina per riprovare.');
+          return;
+        }
+        publish({ ...result, index: previous.index });
       } else {
         dispatch({ tipo: 'rientro' }, at);
       }
@@ -213,5 +226,41 @@ export function useExam(exam: Exam, exercises: readonly Exercise[], source: Data
     }
   }
 
-  return { view, desktop, now, busy, closing, blocked, error, dispatch, enter, covered: view ? isCovered(view) : false };
+  function submit() {
+    const current = active.current;
+    if (!current || !isOpen(current.view.attempt) || isCovered(current.view)) return;
+    void finish(current, Date.now(), { tipo: 'consegna' });
+  }
+
+  function download(index: number) {
+    const current = active.current;
+    const attempt = current?.archive.attempts[index];
+    if (!current || !attempt || isOpen(attempt) || unavailable.current || requesting.current) return;
+    setError('');
+    try {
+      const result = saveExamAction(storage, exam, current.archive, index, { attempt, copertaDaRicarica: false },
+        { tipo: 'scaricamento' }, Date.now(), exercises);
+      if (!result) {
+        fail('Il browser non ha salvato il registro. Ricarica la pagina per scaricare il file.');
+        return;
+      }
+      publish({ archive: result.archive, index: current.index, view: index === current.index ? result.view : current.view });
+      const json = examFile(result.view.attempt, exam, exercises, window.location, navigator.userAgent)!;
+      const url = URL.createObjectURL(new Blob([json], { type: 'application/json;charset=utf-8' }));
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = examFileName(exam, attempt);
+      setTimeout(() => URL.revokeObjectURL(url), 60_000);
+      link.click();
+    } catch {
+      setError('Il download si è interrotto. Premi di nuovo «Scarica il file della prova».');
+    }
+  }
+
+  return {
+    view, desktop, now, busy, closing, blocked, error, dispatch, enter, submit, download,
+    newAttempt, prepareNewAttempt: () => { setError(''); setNewAttempt(true); },
+    archive: current?.archive ?? archive, activeIndex: current?.index ?? -1,
+    covered: view ? isCovered(view) : false,
+  };
 }

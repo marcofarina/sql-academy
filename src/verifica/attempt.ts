@@ -14,7 +14,7 @@ export type LogEvent =
   | { tipo: 'incolla'; at: number; esercizio: string; caratteri: number }
   | { tipo: 'aiuto'; at: number; esercizio: string; suggerimento: number }
   | { tipo: 'verifica'; at: number; esercizio: string; esito: Verdict }
-  | { tipo: 'consegna' | 'scadenza' | 'sblocco'; at: number };
+  | { tipo: 'consegna' | 'scadenza' | 'sblocco' | 'scaricamento'; at: number };
 
 export interface Answer {
   query: string;
@@ -32,6 +32,7 @@ export interface Closure {
 export interface Attempt {
   studente: string;
   seb: boolean;
+  userAgent?: string;
   inizio: number;
   seme: number | null;
   esercizi: string[];
@@ -54,7 +55,7 @@ export interface AttemptView {
 }
 
 export type Action =
-  | { tipo: 'ricarica' | 'rientro' | 'segno' | 'sblocco' }
+  | { tipo: 'ricarica' | 'rientro' | 'segno' | 'sblocco' | 'scaricamento' }
   | { tipo: 'uscita'; esercizio: string; segnale: ExitSignal }
   | { tipo: 'navigazione'; esercizio: string }
   | { tipo: 'query'; esercizio: string; query: string }
@@ -68,7 +69,7 @@ const EMPTY_ANSWER: Answer = { query: '', verifiche: 0, suggerimenti: 0, verific
 
 /** Apre un tentativo con gli esercizi disponibili. La regola del nome è dell’interfaccia F05. */
 export function startAttempt(
-  { config, exercises }: AttemptContext, name: string, seb: boolean, seed: number | null, at: number,
+  { config, exercises }: AttemptContext, name: string, seb: boolean, seed: number | null, at: number, userAgent?: string,
 ): AttemptView | undefined {
   const studente = name.trim();
   if (!studente || (config.mode === 'e' && !isSeed(seed))) return;
@@ -77,7 +78,7 @@ export function startAttempt(
   return {
     copertaDaRicarica: false,
     attempt: {
-      studente, seb, inizio: at, seme: config.mode === 'f' ? null : seed,
+      studente, seb, userAgent, inizio: at, seme: config.mode === 'f' ? null : seed,
       esercizi: selected.exercises.map(({ id }) => id),
       stato: 'in-corso', risposte: {}, registro: [{ tipo: 'inizio', at, seb }],
       uscitaAperta: null, ultimoSegno: at, chiusura: null, sblocco: null, chiusuraFinale: null,
@@ -153,7 +154,9 @@ export function reduceAttempt(view: AttemptView, action: Action, at: number, con
   if (action.tipo === 'sblocco' && attempt.stato === 'chiusa') {
     return save(log({ ...attempt, stato: 'sbloccata', sblocco: { at } }, { tipo: 'sblocco', at }), false);
   }
-  if (!isOpen(attempt)) return view;
+  if (!isOpen(attempt)) {
+    return action.tipo === 'scaricamento' ? { ...view, attempt: log(attempt, { tipo: 'scaricamento', at }) } : view;
+  }
 
   if (action.tipo === 'ricarica') {
     const lastSeen = expired && deadline !== null ? Math.min(attempt.ultimoSegno, deadline) : attempt.ultimoSegno;

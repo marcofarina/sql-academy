@@ -108,7 +108,7 @@
   --cover-rule: #2a3442;
   --cover-on-button: #10161f;
 }
-.exam-room-bar { min-height: 64px; z-index: 1; gap: 10px; }
+.exam-room-bar { min-height: 64px; z-index: 1; gap: 10px; flex-wrap: wrap; }
 .exam-room-title { flex: 0 1 11rem; min-width: 110px; }
 .exam-room-title h1 {
   font: 800 22px/1.05 var(--font-display);
@@ -250,10 +250,101 @@
 @media (max-width: 1360px) {
   .exam-room-bar:has(.exam-steps[data-wrap='true']) .exam-reference-buttons button span:not(.icon-box) { display: none; }
 }
-@media (max-width: 1100px) {
-  .exam-room-bar { flex-wrap: wrap; }
-}
 @media (max-width: 760px) {
   .exam-instructions { grid-template-columns: 1fr; gap: 20px; }
   .exam-header:has(.exam-header-context) .scheme-switch .site-control-label { display: none; }
+}
+
+/* Riepilogo e conferme di chiusura. */
+.exam-confirmation {
+  width: min(520px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  padding: 24px;
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: 1.5px solid var(--color-rule);
+  border-radius: 12px;
+}
+.exam-confirmation::backdrop { background: rgba(23, 33, 49, 0.5); }
+.exam-confirmation h2 { margin: 0 0 12px; }
+.exam-confirmation .toolbar { justify-content: flex-end; }
+
+.exam-summary { max-width: 1200px; margin: 0 auto; padding: 36px 20px; }
+.exam-summary > header h1 {
+  margin: 8px 0;
+  font: 900 clamp(42px, 6vw, 72px)/0.95 var(--font-display);
+  overflow-wrap: anywhere;
+}
+.exam-summary > header p { margin: 0; color: var(--color-muted); }
+.exam-summary > header p:last-child { margin-block: 12px 24px; font-size: 17px; }
+.exam-summary-grid { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: 24px; }
+.exam-summary-grid > * { display: grid; align-content: start; gap: 16px; }
+.exam-summary-emphasis { border: 1.5px solid var(--color-text); }
+.exam-score { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; font-weight: 700; }
+.exam-score strong { font: 900 clamp(56px, 7vw, 84px)/1 var(--font-display); }
+.exam-score > div > div { font-size: 20px; white-space: nowrap; }
+.exam-score > p { margin: 0 0 0 auto; }
+.exam-score-track {
+  position: relative;
+  height: 12px;
+  margin-block: 16px;
+  border-radius: 6px;
+  background: var(--color-track);
+}
+.exam-score-track span { position: absolute; inset-block: 0; border-radius: inherit; }
+.exam-score-original { background: var(--color-text); }
+.exam-score-final { background: var(--color-control-border); }
+.exam-score-track:has(.exam-score-final) .exam-score-original { inset-block-end: 50%; }
+.exam-score-track .exam-score-final { inset-block-start: 50%; }
+.exam-score-track .exam-score-threshold {
+  inset-block: -8px;
+  width: 3px;
+  transform: translateX(-50%);
+  background: var(--color-text);
+}
+.exam-summary-table { overflow-x: auto; }
+.exam-summary-table table { width: 100%; border-collapse: collapse; text-align: left; }
+.exam-summary-table td, .exam-summary-table th {
+  padding: 8px 6px;
+  border-bottom: 1px solid var(--color-rule);
+  vertical-align: top;
+}
+.exam-summary-table small, .exam-file-name { display: block; color: var(--color-muted); font-weight: 400; }
+.exam-summary-table pre {
+  max-width: min(36ch, 35vw);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+  font-weight: 400;
+}
+.exam-summary-table summary { cursor: pointer; color: var(--color-link); font-size: 14px; }
+.exam-verdict {
+  display: inline-block;
+  padding: 2px 6px;
+  border-radius: 8px;
+  background: var(--color-field);
+  font-size: 13px;
+  font-weight: 700;
+}
+.exam-verdict[data-verdict="corretto"] { background: var(--color-success-bg); color: var(--color-success); }
+.exam-verdict:is([data-verdict="sbagliato"], [data-verdict="errore"]) { background: var(--color-error-bg); color: var(--color-error); }
+.exam-verdict[data-verdict="tempo"] { background: var(--color-warning-bg); color: var(--color-warning); }
+.exam-result-points { font: 800 20px var(--font-display); white-space: nowrap; }
+.exam-log-total { color: var(--color-success); font-weight: 700; }
+.exam-log-total[data-warning="true"],
+.exam-log li:is([data-event="uscita"], [data-event="ricarica"], [data-event="incolla"], [data-event="sblocco"]) strong {
+  color: var(--color-warning);
+}
+.exam-log, .exam-previous { padding: 0; margin: 0; list-style: none; }
+.exam-log li, .exam-previous li {
+  padding: 8px 0;
+  border-top: 1px solid var(--color-rule);
+}
+.exam-log li { display: grid; grid-template-columns: 64px 105px 1fr; gap: 8px; }
+.exam-previous li { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.exam-file-name { font-size: 13px; overflow-wrap: anywhere; }
+.exam-summary button, .exam-confirmation button { min-height: 44px; }
+
+@media (max-width: 880px) {
+  .exam-summary-grid { grid-template-columns: minmax(0, 1fr); }
 }

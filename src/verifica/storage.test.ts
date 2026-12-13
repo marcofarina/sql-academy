@@ -6,9 +6,10 @@ import type { Exercise } from '../themes/contract.ts';
 import { CHIAVE_TEMPORANEA } from '../zaino/area.ts';
 import { sezioneSqlAcademy } from '../zaino/sezione.ts';
 import { answerOf, isCovered, startAttempt } from './attempt.ts';
+import { examFile, examFileName } from './examFile.ts';
 import { advanceAttempt } from './grading.ts';
 import { identifyExam, mulberry32, selectExamExercises } from './selection.ts';
-import { applyExamAction, beginExamAttempt, clearExams, currentAttemptIndex, loadExam, pruneExams } from './storage.ts';
+import { applyExamAction, beginExamAttempt, clearExams, currentAttemptIndex, loadExam, pruneExams, saveExamAction } from './storage.ts';
 
 const exercise = (id: string, difficulty: Exercise['difficulty'], chapter: Exercise['chapter'] = 'una-tabella'): Exercise =>
   ({ id, difficulty, chapter, keywords: ['WHERE'], title: '', prompt: '', expectedQuery: '', hints: ['Leggi'], tables: [] });
@@ -24,6 +25,42 @@ const start = 1_000_000;
 const retention = 30 * 24 * 60 * 60_000;
 const seed = 2718281828;
 const student = { name: 'Anna Bianchi', seb: false, seed };
+
+test('il file di un’estrazione chiusa conserva il seme, i tempi e gli scaricamenti', async () => {
+  const { storage, exam, started } = await setup();
+  const location = { origin: 'https://sql.example', pathname: '/test/' };
+  const file = (attempt: typeof started.view.attempt) => examFile(attempt, exam, exercises, location, 'Browser di prova');
+  expect(file(started.view.attempt)).toBeUndefined();
+  const id = started.view.attempt.esercizi[0];
+  const left = saveExamAction(storage, exam, started.archive, started.index, started.view,
+    { tipo: 'uscita', segnale: 'fuoco', esercizio: id }, start + 500, exercises)!;
+  const closed = (await applyExamAction(storage, exam, left.archive, started.index, left.view,
+    { tipo: 'consegna' }, start + 2000, exercises, grade))!;
+  const downloaded = saveExamAction(storage, exam, closed.archive, started.index, closed.view,
+    { tipo: 'scaricamento' }, start + 3000, exercises)!;
+  expect(loadExam(storage, exam, ids, start + 3001).attempts[0]).toEqual(downloaded.view.attempt);
+  expect(downloaded.view.attempt.ultimoSegno).toBe(closed.view.attempt.ultimoSegno);
+  expect(downloaded.view.attempt.chiusura).toEqual(closed.view.attempt.chiusura);
+  expect(JSON.parse(file(downloaded.view.attempt)!)).toMatchObject({
+    formato: 'sql-academy-verifica', versione: 1,
+    prova: { indirizzo: `https://sql.example/test/#/star-wars/verifica/${exam.codice}/Prova` },
+    ambiente: { seb: false, userAgent: 'Browser di prova' },
+    estrazione: { seme: seed }, scadenza: new Date(start + 60_000).toISOString(),
+    sblocco: null, chiusuraFinale: null, punteggio: { allaChiusura: 0, finale: null },
+    esercizi: started.view.attempt.esercizi.map((id) => ({ id, allaChiusura: { query: '', esito: 'vuoto' }, finale: null })),
+    registro: [
+      { tipo: 'inizio', at: new Date(start).toISOString() },
+      { tipo: 'uscita', durata: 2, at: new Date(start + 500).toISOString(), segnali: ['fuoco'], esercizio: id },
+      { tipo: 'consegna', at: new Date(start + 2000).toISOString() },
+      { tipo: 'scaricamento', at: new Date(start + 3000).toISOString() },
+    ],
+  });
+  const french = { ...started.view.attempt, studente: 'Élodie D’Amico' };
+  expect(examFileName({ ...exam, titolo: '  Dati & città!  ' }, french))
+    .toBe(`verifica-star-wars-dati-citta-elodie-d-amico-${exam.impronta}.json`);
+  expect(examFileName({ ...exam, titolo: '' }, french))
+    .toBe(`verifica-star-wars-elodie-d-amico-${exam.impronta}.json`);
+});
 
 function memoryStorage(): Storage {
   const values = new Map<string, string>();

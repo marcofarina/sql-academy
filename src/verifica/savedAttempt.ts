@@ -34,6 +34,7 @@ function validLogEvent(value: unknown, ids: string[], config: Verifica, seb: boo
     case 'verifica': return config.feedback === 's' && eventExercise(value.esercizio, ids) && verdict(value.esito);
     case 'consegna':
     case 'scadenza':
+    case 'scaricamento':
     case 'sblocco': return true;
     default: return false;
   }
@@ -71,7 +72,8 @@ function validLifecycle(value: Record<string, unknown>, ids: string[]): boolean 
 /** Controlla anche gli id disponibili, quando il catalogo del tema è caricato. */
 export function validAttempt(value: unknown, config: Verifica, exerciseIds?: ReadonlySet<string>): value is Attempt {
   if (!object(value) || typeof value.studente !== 'string' || !value.studente.trim() ||
-    typeof value.seb !== 'boolean' || !time(value.inizio) || !time(value.ultimoSegno) ||
+    typeof value.seb !== 'boolean' || (value.userAgent !== undefined && typeof value.userAgent !== 'string') ||
+    !time(value.inizio) || !time(value.ultimoSegno) ||
     !Array.isArray(value.esercizi) || value.esercizi.length < 1 || value.esercizi.length > VERIFICA_MAX) return false;
 
   if (config.mode === 'e' ? !isSeed(value.seme) : value.seme !== null) return false;
