@@ -5,6 +5,7 @@
  */
 import { useEffect, useState } from 'react';
 import { RegradePage } from '../verifica/RegradePage.tsx';
+import { TeacherExamGuide } from '../verifica/TeacherExamGuide.tsx';
 import { VerificaBuilder } from '../verifica/VerificaBuilder.tsx';
 import { Icon } from '../icons/Icon.tsx';
 import { CONSEGNA_ITEM, formatRoute } from '../routing/route.ts';
@@ -349,8 +350,13 @@ function ConsegnaPage({ themes }: { themes: Theme[] }) {
 }
 
 export function DocentePage({ themes, tab }: { themes: Theme[]; tab?: 'verifica' | 'correggi' }) {
-  return <><header className="page docente-heading"><h1>Pagina del docente</h1><p className="lead">Prepari una consegna o una verifica e la distribuisci con un link. Nessun server: gli studenti lavorano nel loro browser.</p></header>
-    <nav className="page docente-tabs" aria-label="Che cosa vuoi preparare"><a href="#/docente" aria-current={!tab ? 'page' : undefined}>Consegna con un link</a><a href="#/docente/verifica" aria-current={tab === 'verifica' ? 'page' : undefined}>Verifica</a><a href="#/docente/correggi" aria-current={tab === 'correggi' ? 'page' : undefined}>Correggi le prove</a></nav>
-    {!tab ? <ConsegnaPage themes={themes} /> : tab === 'verifica' ? <main className="page docente-page"><VerificaBuilder themes={themes} /></main> : <RegradePage themes={themes} />}
+  return <><header className="page docente-heading"><h1>Pagina del docente</h1><p className="lead">Assegna esercizi da svolgere in addestramento o prepara una verifica e correggi i file consegnati dalla classe.</p></header>
+    <nav className="page docente-tabs" aria-label="Pagina del docente"><a href="#/docente" aria-current={!tab ? 'page' : undefined}>Consegna con un link</a><a href="#/docente/verifica" aria-current={tab === 'verifica' ? 'page' : undefined}>Verifica</a><a href="#/docente/correggi" aria-current={tab === 'correggi' ? 'page' : undefined}>Correggi le prove</a></nav>
+    {!tab ? <ConsegnaPage themes={themes} /> : tab === 'verifica' ? (
+      <main className="page docente-page">
+        <TeacherExamGuide />
+        <VerificaBuilder themes={themes} />
+      </main>
+    ) : <RegradePage themes={themes} />}
   </>;
 }

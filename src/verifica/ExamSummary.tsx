@@ -164,7 +164,7 @@ export function ExamSummary({ title, themeTitle, exam, exercises, attempt, contr
         <aside>
           <section className="exam-card exam-summary-emphasis">
             <h2>Consegna il file</h2>
-            <p>Scarica il file della prova e consegnalo come ti ha indicato il docente. Contiene le tue query, i punti e il registro.</p>
+            <p>Scarica il file e consegnalo come ti ha indicato il docente. Nel file ci sono il tuo nome, le query, i punti e il registro della prova.</p>
             <button type="button" className="primary" disabled={controller.busy} onClick={() => controller.download(controller.activeIndex)}>
               <Icon name="download" /> Scarica il file della prova
             </button>
@@ -172,7 +172,7 @@ export function ExamSummary({ title, themeTitle, exam, exercises, attempt, contr
             {controller.seb ? <>
               <p>Prima di chiudere SEB, controlla che il download sia terminato. Alla riapertura potresti perdere l’accesso al riepilogo.</p>
               {downloaded && <a className="button" href={sebQuitUrl(window.location)}>Chiudi Safe Exam Browser</a>}
-            </> : <p>Puoi scaricarlo di nuovo da questo link, nello stesso browser, per 30 giorni dalla chiusura.</p>}
+            </> : <p>Per scaricarlo di nuovo, riapri il link della verifica nello stesso browser entro 30 giorni dalla chiusura.</p>}
             {controller.error && <p role="alert">{controller.error}</p>}
           </section>
           {controller.desktop && controller.seb === attempt.seb && attempt.stato === 'chiusa' && <section className="exam-card">

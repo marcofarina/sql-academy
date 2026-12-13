@@ -10,14 +10,6 @@ import { selectExamExercises } from './selection.ts';
 
 import { HINT_LABEL } from './examLabels.ts';
 
-const INSTRUCTIONS = [
-  [null, <>La prova si svolge <strong>a schermo intero</strong>. Se esci dallo schermo intero, cambi finestra o scheda o ricarichi la pagina, il sito registra l’ora e la durata.</>],
-  ['file-lines', <>Il docente vedrà questi eventi nel riepilogo e nel file della prova.</>],
-  ['entity-relationship', <>Puoi aprire la traccia, lo schema ER e il modello logico dalla barra della prova.</>],
-  ['terminal-window', <>Il browser salva le query mentre scrivi. Se il computer si spegne, riapri lo stesso link nello stesso browser per riprendere da dove eri.</>],
-  ['download', <>Alla fine scarica il <strong>file della prova</strong> e consegnalo come dice il docente.</>],
-] as const;
-
 /** Segnaposto delle icone RB che mancano nelle risorse locali. */
 export function ExamIconPlaceholder() {
   return <span className="exam-icon-placeholder" aria-hidden="true" />;
@@ -83,6 +75,15 @@ export function ExamInstructions({ title, themeTitle, config, exercises, seb, bu
         return n ? [`${n} ${n === 1 ? difficulty : ['facili', 'medi', 'difficili'][i]}`] : [];
       }).join(', ')
     : '';
+  const instructions = [
+    ...(seb ? [] : [
+      [null, <>La prova comincia <strong>a schermo intero</strong>. Puoi uscirne, cambiare finestra o scheda e ricaricare la pagina. Il sito registra questi eventi con l’ora e la durata.</>],
+      ['file-lines', <>Se la prova si copre, premi «Torna alla prova». Il docente trova gli eventi nel riepilogo e nel file della prova.</>],
+    ] as const),
+    ['entity-relationship', <>Dalla barra della prova puoi consultare la traccia, lo schema ER e il modello logico.</>],
+    ['terminal-window', <>Il browser salva le query mentre scrivi.{!seb && ' Se la pagina si chiude, riapri lo stesso link nello stesso browser per riprendere.'}</>],
+    ['download', <>Alla fine scarica il <strong>file della prova</strong> e consegnalo come ti ha indicato il docente.{seb && ' Controlla che il file sia stato salvato prima di chiudere Safe Exam Browser.'}</>],
+  ] as const;
 
   return (
     <>
@@ -93,8 +94,8 @@ export function ExamInstructions({ title, themeTitle, config, exercises, seb, bu
           <h1>{title}</h1>
           <h2>Prima di cominciare</h2>
           <ul>
-            {INSTRUCTIONS.map(([icon, text], i) => seb && (i === 0 || i === 1) ? null : (
-              <li key={i}>{icon ? <Icon name={icon} /> : <ExamIconPlaceholder />}<span>{seb && i === 3 ? 'Il browser salva le query mentre scrivi. Scarica il file della prova prima di chiudere SEB.' : text}</span></li>
+            {instructions.map(([icon, text]) => (
+              <li key={icon ?? 'schermo-intero'}>{icon ? <Icon name={icon} /> : <ExamIconPlaceholder />}<span>{text}</span></li>
             ))}
           </ul>
         </section>
@@ -103,7 +104,7 @@ export function ExamInstructions({ title, themeTitle, config, exercises, seb, bu
             <h2>Le regole di questa prova</h2>
             <dl className="exam-rules">
               <dt>Esercizi</dt><dd>{config.mode === 'f' ? `${count}, nello stesso ordine per tutti` : `${count} per la tua prova (${breakdown})`}</dd>
-              <dt>Tempo</dt><dd>{config.minutes ? `${config.minutes} min, da quando cominci` : 'Senza limite'}</dd>
+              <dt>Tempo</dt><dd>{config.minutes ? `${config.minutes} min da quando cominci. Alla scadenza la prova si chiude da sola.` : 'Senza limite'}</dd>
               <dt>Aiuti</dt><dd>{HINT_LABEL[config.hints]}</dd>
               <dt>Esito</dt><dd>{config.feedback === 's' ? 'Dopo ogni verifica' : 'Alla fine. Durante la prova puoi eseguire le query e vedere le righe che restituiscono.'}</dd>
               <dt>Punti</dt><dd>10, 20 o 30 a esercizio, secondo la difficoltà. {points} punti in tutto.</dd>
@@ -122,7 +123,7 @@ export function ExamInstructions({ title, themeTitle, config, exercises, seb, bu
               <label htmlFor="exam-student">Nome e cognome</label>
               <input id="exam-student" autoComplete="name" placeholder="Anna Bianchi" value={name}
                 onChange={(event) => setName(event.target.value)} aria-describedby="exam-name-info" />
-              <p id="exam-name-info">Il nome resta in questo browser e nel file della prova.</p>
+              <p id="exam-name-info">Il sito salva nome e cognome solo in questo browser e nel file che scarichi. Non li invia.</p>
               {seb && <p className="notice">Sei in Safe Exam Browser. La prova si apre direttamente nell’app.</p>}
               <button type="submit" className="primary" disabled={!valid || busy}><ExamIconPlaceholder /> {seb ? 'Comincia la prova' : 'Comincia a schermo intero'}</button>
               {!valid && <p>Scrivi nome e cognome per cominciare.</p>}

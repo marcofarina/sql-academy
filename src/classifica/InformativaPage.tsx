@@ -18,8 +18,7 @@ export function InformativaPage() {
         <Icon name="shield-check" />I tuoi dati
       </h1>
       <p className="lead">
-        SQL Academy non ti chiede nome, email né account. Questa pagina spiega quali dati salva il sito, dove li conserva, per quanto tempo e
-        come toglierli.
+        Puoi usare SQL Academy senza un account o un indirizzo email. Quando svolgi una verifica, il sito ti chiede nome e cognome.
       </p>
 
       <section className="zaino-scheda" aria-labelledby="dati-browser">
@@ -38,6 +37,25 @@ export function InformativaPage() {
         <p>
           Alla prima visita il browser scarica anche una copia dei file pubblici di SQL Academy. Con quei file puoi aprire i mondi,
           usare la sandbox e fare gli esercizi quando manca la rete. Per accedere allo zaino in rete e consultare la classifica serve una connessione.
+        </p>
+      </section>
+
+      <section className="zaino-scheda" aria-labelledby="dati-verifiche">
+        <h2 id="dati-verifiche">Nelle verifiche</h2>
+        <p>
+          Quando cominci una verifica, SQL Academy salva nel browser nome e cognome, esercizi, query e risultati. Salva anche il registro
+          della prova, che comprende gli orari, gli aiuti aperti e gli eventi rilevati, come le uscite dallo schermo intero.
+          Il sito conserva il tentativo a parte dai progressi che puoi salvare nello zaino.
+        </p>
+        <p>
+          Alla fine puoi scaricare un file JSON con questi dati. Il file contiene anche lo <i lang="en">user agent</i>, una stringa
+          fornita dal browser che può indicare il programma e il sistema operativo usati. SQL Academy non invia il file o i dati della
+          verifica a un server. Il docente riceve il file quando glielo consegni tu e può ricorreggerlo nel proprio browser.
+        </p>
+        <p>
+          Quando riapri il sito, SQL Academy rimuove i tentativi chiusi da più di 30 giorni e quelli ancora aperti e inattivi da più di 30 giorni.
+          Puoi cancellarli prima con «Azzera i progressi», con «Esci dallo zaino» o cancellando i dati del sito dal browser.
+          I file già scaricati restano sui dispositivi in cui sono stati salvati.
         </p>
       </section>
 
