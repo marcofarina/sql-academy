@@ -105,7 +105,9 @@ Repo git indipendente dentro il workspace `~/Developer/github/`, ignorato dal re
 
 | 2026-12-13 | F07 di `verifiche-v1` completata: ricorrezione locale dei file, tabella e CSV; test, Chrome e importazione in Calc superati. Revisione con Claude Code Sonnet prima di F08. |
 
-**Prossimo passo** — revisione incrociata di F07 del piano `verifiche-v1` con Claude Code Sonnet, poi F08. In alternativa, F10 del piano `mondi-v1` (Sherlock Holmes: dominio, database e traccia, Claude Opus o Codex Sol). Restano anche le prove di Stranger Things sul sito pubblicato con lo zaino aperto, l’anteprima nei servizi di condivisione e l’uso senza rete.
+| 2026-12-13 | Revisione di F07 fatta da Claude: nessun difetto. Test, lint e build superati. |
+
+**Prossimo passo** — F08 del piano `verifiche-v1`. In alternativa, F10 del piano `mondi-v1` (Sherlock Holmes: dominio, database e traccia, Claude Opus o Codex Sol). Restano anche le prove di Stranger Things sul sito pubblicato con lo zaino aperto, l’anteprima nei servizi di condivisione e l’uso senza rete.
 
 ## Requisiti di Marco
 
