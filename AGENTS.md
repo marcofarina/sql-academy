@@ -106,9 +106,9 @@ Repo git indipendente dentro il workspace `~/Developer/github/`, ignorato dal re
 | 2026-12-13 | F07 di `verifiche-v1` completata: ricorrezione locale dei file, tabella e CSV; test, Chrome e importazione in Calc superati. Revisione con Claude Code Sonnet prima di F08. |
 
 | 2026-12-13 | Revisione di F07 fatta da Claude: nessun difetto. Test, lint e build superati. |
-| 2026-12-13 | F08 di `verifiche-v1` in corso: file .seb cifrato, rilevamento, riepilogo e link di uscita. Verifiche automatiche e apertura del link in SEB 3.7.2 superate. Restano consegna, download, chiusura e persistenza nel client nativo; procedura e fonti nel dettaglio. |
+| 2026-12-13 | F08 di `verifiche-v1` completata: file .seb cifrato, rilevamento, riepilogo e link di uscita. Verifiche automatiche e collaudo di Marco in SEB 3.7.2 su macOS superati. Il log conferma il download del JSON e il link di uscita. Restano da verificare persistenza fra sessioni e download su Windows. |
 
-**Prossimo passo** — Completare il collaudo nativo di F08 del piano `verifiche-v1`, poi F09. In alternativa, F10 del piano `mondi-v1` (Sherlock Holmes: dominio, database e traccia, Claude Opus o Codex Sol). Restano anche le prove di Stranger Things sul sito pubblicato con lo zaino aperto, l’anteprima nei servizi di condivisione e l’uso senza rete.
+**Prossimo passo** — F09 del piano `verifiche-v1` (guide, istruzioni e informativa, Claude Opus o Codex Sol). In alternativa, F10 del piano `mondi-v1` (Sherlock Holmes: dominio, database e traccia, Claude Opus o Codex Sol). Restano anche le prove di Stranger Things sul sito pubblicato con lo zaino aperto, l’anteprima nei servizi di condivisione e l’uso senza rete.
 
 ## Requisiti di Marco
 
