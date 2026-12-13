@@ -185,12 +185,15 @@ export function reduceAttempt(view: AttemptView, action: Action, at: number, con
     }
   }
 
-  if (!('esercizio' in action) || !attempt.esercizi.includes(action.esercizio) || isCovered(view)) return view;
+  if (!('esercizio' in action) || !attempt.esercizi.includes(action.esercizio)) return view;
   const id = action.esercizio;
   const answer = answerOf(attempt, id);
+  // L’editor coperto non si usa: una query che arriva ora è stata scritta prima della copertura.
+  if (action.tipo === 'query') {
+    return action.query === answer.query ? view : save(updateAnswer(attempt, id, { ...answer, query: action.query }));
+  }
+  if (isCovered(view)) return view;
   switch (action.tipo) {
-    case 'query':
-      return action.query === answer.query ? view : save(updateAnswer(attempt, id, { ...answer, query: action.query }));
     case 'incolla':
       return action.caratteri > 0 && Number.isSafeInteger(action.caratteri)
         ? save(log(attempt, { ...action, at }))

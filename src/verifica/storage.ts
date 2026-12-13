@@ -21,6 +21,8 @@ interface SavedExam {
 
 export interface ExamArchive {
   attempts: readonly Attempt[];
+  /** Tentativi chiusi con esercizi tolti dal tema: non si mostrano, ma si riscrivono intatti. */
+  hidden: readonly Attempt[];
   /** Copia letta dall’archivio, per rilevare modifiche e cancellazioni prima di scrivere. */
   text: string | null;
 }
@@ -57,15 +59,18 @@ export function loadExam(
     const text = storage?.getItem(PREFIX + exam.impronta) ?? null;
     const data = readSavedExam(text);
     if (!data || data.saved.tema !== exam.tema || data.saved.codice !== exam.codice || data.saved.titolo !== exam.titolo) {
-      return { attempts: [], text };
+      return { attempts: [], hidden: [], text };
     }
-    const attempts = data.saved.tentativi.filter(
-      (value): value is Attempt => validAttempt(value, data.config, exerciseIds) && !isExpired(value, now),
+    const kept = data.saved.tentativi.filter(
+      (value): value is Attempt => validAttempt(value, data.config) && !isExpired(value, now),
     );
+    const attempts = kept.filter((value) => validAttempt(value, data.config, exerciseIds));
+    // Un tentativo chiuso resta scaricabile se il tema ritrova i suoi esercizi: non va perso alla prossima scrittura.
+    const hidden = kept.filter((value) => !attempts.includes(value) && !isOpen(value));
     // Uno storico valido può contenere più tentativi, di cui al massimo uno aperto.
-    return { attempts: attempts.filter((a, i) => !isOpen(a) || i === attempts.findLastIndex(isOpen)), text };
+    return { attempts: attempts.filter((a, i) => !isOpen(a) || i === attempts.findLastIndex(isOpen)), hidden, text };
   } catch {
-    return { attempts: [], text: null };
+    return { attempts: [], hidden: [], text: null };
   }
 }
 
@@ -86,9 +91,10 @@ function writeAttempt(
   try {
     // Una correzione in ritardo non ripristina dati cancellati o già modificati da un’altra pagina.
     if (!storage || storage.getItem(key) !== archive.text) return;
-    const text = JSON.stringify({ version: 1, tema, codice, titolo, tentativi: attempts });
+    const tentativi = [...attempts, ...archive.hidden].sort((a, b) => a.inizio - b.inizio);
+    const text = JSON.stringify({ version: 1, tema, codice, titolo, tentativi });
     storage.setItem(key, text);
-    return { attempts, text };
+    return { attempts, hidden: archive.hidden, text };
   } catch {
     return undefined;
   }

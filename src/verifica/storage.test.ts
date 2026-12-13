@@ -131,6 +131,24 @@ test('la consegna conserva lo storico e un nuovo studente può cominciare dopo l
   expect(currentAttemptIndex(archive)).toBe(1);
 });
 
+test('un tentativo chiuso con esercizi tolti dal tema resta nell’archivio dopo nuove scritture', async () => {
+  const { storage, exam, started } = await setup();
+  const closed = await applyExamAction(storage, exam, started.archive, 0, started.view,
+    { tipo: 'consegna' }, start + 10, exercises, grade);
+  assert(closed);
+  const removed = started.view.attempt.esercizi[0];
+  const reduced = exercises.filter(({ id }) => id !== removed);
+  const archive = loadExam(storage, exam, new Set(reduced.map(({ id }) => id)), start + 20);
+  expect(archive.attempts).toEqual([]);
+  const next = beginExamAttempt(storage, exam, archive, reduced, { ...student, name: 'Bruno Rossi' }, start + 30);
+  assert(next);
+  await applyExamAction(storage, exam, next.archive, next.index, next.view,
+    { tipo: 'segno' }, start + 40, reduced, grade);
+  expect(loadExam(storage, exam, ids, start + 50).attempts.map(({ studente, stato }) => [studente, stato])).toEqual([
+    ['Anna Bianchi', 'chiusa'], ['Bruno Rossi', 'in-corso'],
+  ]);
+});
+
 test('ignora identità, versioni, esercizi e dati illeggibili senza errori', async () => {
   const { storage, exam, key, started } = await setup();
   const read = () => loadExam(storage, exam, ids, start + 10).attempts;

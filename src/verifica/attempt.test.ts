@@ -48,7 +48,10 @@ test('un episodio conserva il primo esercizio, assorbe tutti i segnali e si chiu
   run.apply({ tipo: 'uscita', esercizio: 'ex-002', segnale: 'fuoco' }, 120);
   const same = run.view;
   expect(run.apply({ tipo: 'uscita', esercizio: 'ex-002', segnale: 'fuoco' }, 130)).toBe(same);
-  expect(run.apply({ tipo: 'query', esercizio: 'ex-001', query: 'SELECT 1' }, 140)).toBe(same);
+  // L’ultima battuta salvata in ritardo, dopo la copertura, non si perde; aiuti e verifiche sì.
+  expect(run.apply({ tipo: 'aiuto', esercizio: 'ex-001' }, 135)).toBe(same);
+  expect(answerOf(run.apply({ tipo: 'query', esercizio: 'ex-001', query: 'SELECT 1' }, 140).attempt, 'ex-001').query).toBe('SELECT 1');
+  expect(isCovered(run.view)).toBe(true);
   run.apply({ tipo: 'uscita', esercizio: 'ex-002', segnale: 'scheda' }, 150);
   expect(exitCount(run.view.attempt)).toBe(1);
   run.apply({ tipo: 'rientro' }, 400);
