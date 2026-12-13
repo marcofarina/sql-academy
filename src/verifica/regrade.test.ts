@@ -1,0 +1,31 @@
+/** Verifica i confini dei file degli studenti e il ricalcolo dei punti. */
+import { webcrypto } from 'node:crypto';
+import { expect, test, vi } from 'vitest';
+import type { Exercise, Theme } from '../themes/contract.ts';
+import { csvRows, readExamFile, regradeExam } from './regrade.ts';
+import { identifyExam } from './selection.ts';
+
+const exercise = { id: 'ex-001', difficulty: 'facile', chapter: 'una-tabella', keywords: [], title: 'Uno', prompt: '', expectedQuery: 'SELECT 1', hints: [], tables: [] } as Exercise;
+const theme = { manifest: { id: 'star-wars' }, loadExercises: async () => [exercise] } as unknown as Theme;
+async function sample() {
+  vi.stubGlobal('crypto', webcrypto);
+  const exam = (await identifyExam('star-wars', '1.f.0.n.f.60.1', 'Prova', webcrypto.subtle))!;
+  return { formato: 'sql-academy-verifica', versione: 1, prova: exam, studente: 'Anna', inizio: '2026-01-01T10:00:00Z', chiusura: { at: '2026-01-01T10:10:00Z', motivo: 'consegna' }, sblocco: null, chiusuraFinale: null, estrazione: null, esercizi: [{ id: 'ex-001', allaChiusura: { query: 'SELECT 1', esito: 'corretto' }, finale: null, verifiche: 0, suggerimenti: 0 }], punteggio: { allaChiusura: 999, finale: null, massimo: 10, soglia: 60, puntiDelSei: 6 }, registro: [] };
+}
+const file = (data: unknown) => ({ size: 100, text: async () => JSON.stringify(data) }) as File;
+test('ricorregge la query e segnala i punti falsificati', async () => {
+  const loaded = await readExamFile(file(await sample()), [theme]);
+  const result = await regradeExam(loaded, async () => 'corretto');
+  expect(result.close[0].points).toBe(10);
+  expect(result.mismatch).toBe(true);
+});
+test('rifiuta versione sconosciuta, JSON malformato ed esercizi estranei', async () => {
+  const data = await sample();
+  await expect(readExamFile(file({ ...data, versione: 2 }), [theme])).rejects.toThrow('versione');
+  await expect(readExamFile({ size: 2, text: async () => '{' } as File, [theme])).rejects.toThrow('JSON');
+  data.esercizi[0].id = 'ex-002';
+  await expect(readExamFile(file(data), [theme])).rejects.toThrow('esercizi');
+});
+test('protegge formule e conserva separatori e virgolette nel CSV', () => {
+  expect(csvRows([['=1+1', ' Anna; "B"', ' @formula']])).toBe('\ufeff"\'=1+1";" Anna; ""B""";"\' @formula"');
+});

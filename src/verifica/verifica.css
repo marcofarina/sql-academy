@@ -348,3 +348,11 @@
 @media (max-width: 880px) {
   .exam-summary-grid { grid-template-columns: minmax(0, 1fr); }
 }
+
+.regrade-top { display: grid; grid-template-columns: 1fr 1.2fr; gap: 1rem; }
+.regrade-drop { border: 2px dashed var(--color-control-border); }
+.regrade-query { white-space: pre-wrap; overflow-wrap: anywhere; }
+@media (max-width: 700px) { .regrade-top { grid-template-columns: 1fr; } }
+.regrade-mark { display: inline-block; width: 14px; height: 14px; border: 1.5px solid var(--color-control-border); margin: 2px; }
+.regrade-mark-corretto { background: var(--color-success); }
+.regrade-mark-sbagliato, .regrade-mark-errore, .regrade-mark-tempo { background: var(--color-error); }
