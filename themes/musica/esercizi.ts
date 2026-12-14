@@ -934,6 +934,537 @@ const exercises: Exercise[] = [
     ],
     tables: ['ascolti', 'utenti', 'brani', 'album', 'artisti'],
   },
+  // Aggregazioni
+  {
+    id: 'ex-051',
+    chapter: 'aggregazioni',
+    difficulty: 'facile',
+    keywords: ['SELECT', 'FROM', 'COUNT'],
+    title: 'Quanti artisti in catalogo',
+    prompt: 'Conta gli artisti registrati a Rivafrequenza, compresi quelli senza pubblicazioni.',
+    expectedQuery: `
+      SELECT COUNT(*) AS numero_artisti
+      FROM artisti`,
+    hints: [
+      'La tabella artisti comprende anche chi non ha ancora pubblicato.',
+      'Ogni riga rappresenta un artista. Conta le righe con COUNT.',
+    ],
+    tables: ['artisti'],
+  },
+  {
+    id: 'ex-052',
+    chapter: 'aggregazioni',
+    difficulty: 'facile',
+    keywords: ['SELECT', 'FROM', 'SUM'],
+    title: 'Secondi riprodotti',
+    prompt: 'Calcola il totale dei secondi riprodotti in tutti gli ascolti registrati.',
+    expectedQuery: `
+      SELECT SUM(secondi_ascoltati) AS secondi_totali
+      FROM ascolti`,
+    hints: [
+      'Usa la durata registrata per ciascun ascolto.',
+      'SUM somma i valori di una colonna.',
+    ],
+    tables: ['ascolti'],
+  },
+  {
+    id: 'ex-053',
+    chapter: 'aggregazioni',
+    difficulty: 'facile',
+    keywords: ['SELECT', 'FROM', 'AVG'],
+    title: 'Durata media dei brani',
+    prompt: 'Calcola la durata media dei brani in secondi, senza arrotondare.',
+    expectedQuery: `
+      SELECT AVG(durata_secondi) AS durata_media
+      FROM brani`,
+    hints: [
+      'Basta la tabella brani per misurare la durata del catalogo.',
+      'Applica AVG alla durata di ogni traccia.',
+    ],
+    tables: ['brani'],
+  },
+  {
+    id: 'ex-054',
+    chapter: 'aggregazioni',
+    difficulty: 'facile',
+    keywords: ['SELECT', 'FROM', 'MIN', 'MAX'],
+    title: 'Gli estremi del catalogo',
+    prompt: 'Restituisci la durata in secondi del brano più corto e quella del brano più lungo.',
+    expectedQuery: `
+      SELECT MIN(durata_secondi) AS durata_minima, MAX(durata_secondi) AS durata_massima
+      FROM brani`,
+    hints: [
+      'Servono due estremi della stessa colonna.',
+      'MIN e MAX possono stare nello stesso elenco di colonne.',
+    ],
+    tables: ['brani'],
+  },
+  {
+    id: 'ex-055',
+    chapter: 'aggregazioni',
+    difficulty: 'facile',
+    keywords: ['SELECT', 'FROM', 'COUNT'],
+    title: 'Scadenze registrate',
+    prompt: 'Conta gli utenti per cui è indicata una data di fine abbonamento.',
+    expectedQuery: `
+      SELECT COUNT(data_fine_abbonamento) AS numero_scadenze
+      FROM utenti`,
+    hints: [
+      'Se manca la scadenza, il campo contiene NULL.',
+      'COUNT applicato a una colonna conta le righe in cui quella colonna ha un valore.',
+    ],
+    tables: ['utenti'],
+  },
+  {
+    id: 'ex-056',
+    chapter: 'aggregazioni',
+    difficulty: 'facile',
+    keywords: ['SELECT', 'FROM', 'COUNT', 'DISTINCT'],
+    title: 'Quanti paesi tra gli iscritti',
+    prompt: 'Conta i paesi di provenienza degli utenti. Ogni paese conta una volta sola.',
+    expectedQuery: `
+      SELECT COUNT(DISTINCT paese) AS numero_paesi
+      FROM utenti`,
+    hints: [
+      'Più iscritti possono provenire dallo stesso paese.',
+      'Usa DISTINCT dentro COUNT per contare i valori diversi della colonna.',
+    ],
+    tables: ['utenti'],
+  },
+  {
+    id: 'ex-057',
+    chapter: 'aggregazioni',
+    difficulty: 'facile',
+    keywords: ['SELECT', 'FROM', 'COUNT', 'GROUP BY'],
+    title: 'Playlist per visibilità',
+    prompt: 'Restituisci il valore di pubblica e il numero di playlist per ciascun valore.',
+    expectedQuery: `
+      SELECT pubblica, COUNT(*) AS numero_playlist
+      FROM playlist
+      GROUP BY pubblica`,
+    hints: [
+      'Ogni playlist è pubblica oppure privata.',
+      'Forma un gruppo per ciascun valore di pubblica e conta le righe in ogni gruppo.',
+    ],
+    tables: ['playlist'],
+  },
+  {
+    id: 'ex-058',
+    chapter: 'aggregazioni',
+    difficulty: 'facile',
+    keywords: ['SELECT', 'FROM', 'MIN', 'GROUP BY'],
+    title: 'Esordi per genere',
+    prompt:
+      'Per ogni genere principale presente tra gli artisti, restituisci il genere e l’anno di esordio più remoto.',
+    expectedQuery: `
+      SELECT genere_principale, MIN(anno_esordio) AS primo_esordio
+      FROM artisti
+      GROUP BY genere_principale`,
+    hints: [
+      'L’archivio registra l’anno di esordio nella scheda dell’artista.',
+      'Prendi il minimo dell’anno separatamente per ogni genere principale.',
+    ],
+    tables: ['artisti'],
+  },
+  {
+    id: 'ex-059',
+    chapter: 'aggregazioni',
+    difficulty: 'facile',
+    keywords: ['SELECT', 'FROM', 'AVG', 'WHERE'],
+    title: 'Durata media dei brani espliciti',
+    prompt: 'Calcola la durata media in secondi dei brani contrassegnati come espliciti, senza arrotondare.',
+    expectedQuery: `
+      SELECT AVG(durata_secondi) AS media_brani_espliciti
+      FROM brani
+      WHERE esplicito = 1`,
+    hints: [
+      'Il contrassegno esplicito vale uno per i brani da considerare.',
+      'Usa WHERE per selezionare le righe prima di calcolare la media.',
+    ],
+    tables: ['brani'],
+  },
+  {
+    id: 'ex-060',
+    chapter: 'aggregazioni',
+    difficulty: 'medio',
+    keywords: ['SELECT', 'FROM', 'COUNT', 'JOIN', 'WHERE', 'AND', 'GROUP BY'],
+    title: 'Ascolti per utente a novembre',
+    prompt:
+      'Per ogni utente che ha ascolti iniziati a novembre 2026 in UTC, mostra il nome utente e il numero di ascolti del mese.',
+    expectedQuery: `
+      SELECT u.nome_utente, COUNT(*) AS numero_ascolti
+      FROM utenti AS u
+      JOIN ascolti AS a ON a.utente_id = u.id
+      WHERE a.data_ora >= '2026-11-01' AND a.data_ora < '2026-12-01'
+      GROUP BY u.id`,
+    hints: [
+      'Ascolti contiene gli eventi e utenti contiene i nomi da mostrare.',
+      'Delimita novembre con l’inizio dei due mesi consecutivi. Raggruppa gli ascolti rimasti per utente.',
+    ],
+    tables: ['utenti', 'ascolti'],
+  },
+  {
+    id: 'ex-061',
+    chapter: 'aggregazioni',
+    difficulty: 'medio',
+    keywords: ['SELECT', 'FROM', 'COUNT', 'JOIN', 'GROUP BY'],
+    title: 'Playlist create per paese',
+    prompt:
+      'Per ogni paese con almeno una playlist creata da un suo utente, mostra il paese e il numero di playlist create dai suoi utenti, comprese quelle vuote.',
+    expectedQuery: `
+      SELECT u.paese, COUNT(*) AS numero_playlist
+      FROM utenti AS u
+      JOIN playlist AS p ON p.utente_id = u.id
+      GROUP BY u.paese`,
+    hints: [
+      'Il paese si ricava dal profilo del proprietario.',
+      'Parti dalle playlist e raggruppale per paese dopo averle collegate agli utenti.',
+    ],
+    tables: ['utenti', 'playlist'],
+  },
+  {
+    id: 'ex-062',
+    chapter: 'aggregazioni',
+    difficulty: 'medio',
+    keywords: ['SELECT', 'FROM', 'COUNT', 'MAX', 'GROUP BY'],
+    title: 'Catalogo per tipo di pubblicazione',
+    prompt:
+      'Per ogni tipo di pubblicazione presente in catalogo, mostra il tipo, quante pubblicazioni di quel tipo ci sono e la data di uscita più recente.',
+    expectedQuery: `
+      SELECT tipo, COUNT(*) AS numero_pubblicazioni, MAX(data_uscita) AS ultima_uscita
+      FROM album
+      GROUP BY tipo`,
+    hints: [
+      'Album raccoglie tre tipi di pubblicazione. Ciascuna riga ha una data di uscita.',
+      'Nello stesso gruppo puoi calcolare sia il conteggio sia il massimo della data.',
+    ],
+    tables: ['album'],
+  },
+  {
+    id: 'ex-063',
+    chapter: 'aggregazioni',
+    difficulty: 'medio',
+    keywords: ['SELECT', 'FROM', 'COUNT', 'LEFT JOIN', 'GROUP BY'],
+    title: 'Brani nelle playlist vuote e piene',
+    prompt:
+      'Restituisci l’identificativo e il nome di ogni playlist con il suo numero di brani. Per una playlist vuota, il conteggio deve valere zero.',
+    expectedQuery: `
+      SELECT p.id, p.nome, COUNT(v.brano_id) AS numero_brani
+      FROM playlist AS p
+      LEFT JOIN brani_playlist AS v ON v.playlist_id = p.id
+      GROUP BY p.id`,
+    hints: [
+      'Mantieni una riga per la playlist anche quando nella tabella ponte mancano voci corrispondenti.',
+      'Dopo la LEFT JOIN, conta gli identificativi dei brani. Per una playlist vuota la colonna sarà NULL.',
+    ],
+    tables: ['playlist', 'brani_playlist'],
+  },
+  {
+    id: 'ex-064',
+    chapter: 'aggregazioni',
+    difficulty: 'medio',
+    keywords: ['SELECT', 'FROM', 'COUNT', 'JOIN', 'GROUP BY', 'HAVING'],
+    title: 'Artisti con più pubblicazioni',
+    prompt: 'Restituisci il nome e il numero di pubblicazioni degli artisti che ne hanno almeno tre.',
+    expectedQuery: `
+      SELECT ar.nome, COUNT(*) AS numero_pubblicazioni
+      FROM artisti AS ar
+      JOIN album AS al ON al.artista_id = ar.id
+      GROUP BY ar.id
+      HAVING COUNT(*) >= 3`,
+    hints: [
+      'Per applicare la soglia serve prima un conteggio per artista.',
+      'HAVING filtra i gruppi dopo che sono stati calcolati i conteggi.',
+    ],
+    tables: ['artisti', 'album'],
+  },
+  {
+    id: 'ex-065',
+    chapter: 'aggregazioni',
+    difficulty: 'medio',
+    keywords: ['SELECT', 'FROM', 'COUNT', 'DISTINCT', 'JOIN', 'GROUP BY'],
+    title: 'Brani diversi per ascoltatore',
+    prompt:
+      'Per ogni utente con almeno un ascolto, mostra il nome utente e il numero di brani diversi che ha ascoltato.',
+    expectedQuery: `
+      SELECT u.nome_utente, COUNT(DISTINCT a.brano_id) AS brani_diversi
+      FROM utenti AS u
+      JOIN ascolti AS a ON a.utente_id = u.id
+      GROUP BY u.id`,
+    hints: [
+      'Se un utente riascolta un brano, più righe hanno lo stesso identificativo del brano.',
+      'Applica DISTINCT all’identificativo dentro COUNT, separatamente per ogni utente.',
+    ],
+    tables: ['utenti', 'ascolti'],
+  },
+  {
+    id: 'ex-066',
+    chapter: 'aggregazioni',
+    difficulty: 'medio',
+    keywords: ['SELECT', 'FROM', 'SUM', 'JOIN', 'WHERE', 'GROUP BY'],
+    title: 'Durata degli album',
+    prompt: 'Per ogni pubblicazione di tipo «album», mostra il titolo e la durata totale in secondi dei suoi brani.',
+    expectedQuery: `
+      SELECT al.titolo, SUM(b.durata_secondi) AS durata_totale
+      FROM album AS al
+      JOIN brani AS b ON b.album_id = al.id
+      WHERE al.tipo = 'album'
+      GROUP BY al.id`,
+    hints: [
+      'Il tipo sta nella scheda della pubblicazione, la durata nella scheda del brano.',
+      'Filtra il tipo prima di sommare le durate per identificativo della pubblicazione.',
+    ],
+    tables: ['album', 'brani'],
+  },
+  {
+    id: 'ex-067',
+    chapter: 'aggregazioni',
+    difficulty: 'medio',
+    keywords: ['SELECT', 'FROM', 'COUNT', 'GROUP BY', 'ORDER BY'],
+    title: 'Utenti per piano e paese',
+    prompt:
+      'Per ogni coppia presente di piano e paese, restituisci il piano, il paese e il numero di utenti. Ordina per piano alfabetico e poi per paese alfabetico.',
+    expectedQuery: `
+      SELECT abbonamento, paese, COUNT(*) AS numero_utenti
+      FROM utenti
+      GROUP BY abbonamento, paese
+      ORDER BY abbonamento, paese`,
+    hints: [
+      'Due utenti appartengono allo stesso gruppo se coincidono sia il piano sia il paese.',
+      'Usa entrambe le colonne nel raggruppamento e riprendile nello stesso ordine per ordinare il risultato.',
+    ],
+    tables: ['utenti'],
+  },
+  {
+    id: 'ex-068',
+    chapter: 'aggregazioni',
+    difficulty: 'medio',
+    keywords: ['SELECT', 'FROM', 'MAX', 'JOIN', 'GROUP BY'],
+    title: 'Ultimo ascolto di ogni brano riprodotto',
+    prompt:
+      'Per ogni brano con almeno un ascolto, mostra l’identificativo, il titolo e la data e ora in UTC del suo ascolto più recente.',
+    expectedQuery: `
+      SELECT b.id, b.titolo, MAX(a.data_ora) AS ultimo_ascolto
+      FROM brani AS b
+      JOIN ascolti AS a ON a.brano_id = b.id
+      GROUP BY b.id`,
+    hints: [
+      'Ogni data e ora è scritta a partire da anno, mese e giorno, con campi a larghezza fissa.',
+      'Puoi prendere il massimo delle date e ore nel gruppo di ogni brano.',
+    ],
+    tables: ['brani', 'ascolti'],
+  },
+  {
+    id: 'ex-069',
+    chapter: 'aggregazioni',
+    difficulty: 'medio',
+    keywords: ['SELECT', 'FROM', 'COUNT', 'JOIN', 'WHERE', 'GROUP BY', 'HAVING'],
+    title: 'Playlist pubbliche con almeno quattro brani',
+    prompt:
+      'Restituisci identificativo, nome e numero di brani delle playlist pubbliche che contengono almeno quattro brani.',
+    expectedQuery: `
+      SELECT p.id, p.nome, COUNT(*) AS numero_brani
+      FROM playlist AS p
+      JOIN brani_playlist AS v ON v.playlist_id = p.id
+      WHERE p.pubblica = 1
+      GROUP BY p.id
+      HAVING COUNT(*) >= 4`,
+    hints: [
+      'La visibilità è una proprietà della playlist. Il numero di brani si ricava dalle sue voci.',
+      'Filtra la visibilità sulle righe e la soglia di brani sui gruppi.',
+    ],
+    tables: ['playlist', 'brani_playlist'],
+  },
+  {
+    id: 'ex-070',
+    chapter: 'aggregazioni',
+    difficulty: 'medio',
+    keywords: ['SELECT', 'FROM', 'AVG', 'JOIN', 'GROUP BY'],
+    title: 'Durata media degli ascolti per piano',
+    prompt:
+      'Per ogni piano con almeno un ascolto registrato, mostra il nome del piano e la media, senza arrotondamento, dei secondi riprodotti per ascolto. Usa il piano attuale dell’utente.',
+    expectedQuery: `
+      SELECT u.abbonamento, AVG(a.secondi_ascoltati) AS media_secondi
+      FROM utenti AS u
+      JOIN ascolti AS a ON a.utente_id = u.id
+      GROUP BY u.abbonamento`,
+    hints: [
+      'La media riguarda gli eventi di ascolto. Ciascun evento contribuisce con il valore dei secondi riprodotti.',
+      'Dopo la join, forma un gruppo per piano e applica AVG ai secondi ascoltati.',
+    ],
+    tables: ['utenti', 'ascolti'],
+  },
+  {
+    id: 'ex-071',
+    chapter: 'aggregazioni',
+    difficulty: 'medio',
+    keywords: ['SELECT', 'FROM', 'MIN', 'MAX', 'JOIN', 'GROUP BY'],
+    title: 'Prima e ultima aggiunta in playlist',
+    prompt:
+      'Per ogni playlist che contiene brani, restituisci identificativo, nome, data del primo inserimento e data dell’ultimo inserimento.',
+    expectedQuery: `
+      SELECT p.id, p.nome, MIN(v.data_aggiunta) AS prima_aggiunta, MAX(v.data_aggiunta) AS ultima_aggiunta
+      FROM playlist AS p
+      JOIN brani_playlist AS v ON v.playlist_id = p.id
+      GROUP BY p.id`,
+    hints: [
+      'La tabella ponte conserva una data per ciascun inserimento.',
+      'MIN e MAX applicati al gruppo della playlist individuano i due estremi temporali.',
+    ],
+    tables: ['playlist', 'brani_playlist'],
+  },
+  {
+    id: 'ex-072',
+    chapter: 'aggregazioni',
+    difficulty: 'difficile',
+    keywords: ['SELECT', 'FROM', 'SUM', 'CASE', 'JOIN', 'GROUP BY'],
+    title: 'Ascolti integrali e interrotti per brano',
+    prompt:
+      'Per ogni brano riprodotto almeno una volta, mostra identificativo, titolo, numero di ascolti integrali e numero di ascolti interrotti. Un ascolto è integrale se i secondi riprodotti coincidono con la durata del brano.',
+    expectedQuery: `
+      SELECT b.id, b.titolo,
+             SUM(CASE WHEN a.secondi_ascoltati = b.durata_secondi THEN 1 ELSE 0 END) AS integrali,
+             SUM(CASE WHEN a.secondi_ascoltati < b.durata_secondi THEN 1 ELSE 0 END) AS interrotti
+      FROM brani AS b
+      JOIN ascolti AS a ON a.brano_id = b.id
+      GROUP BY b.id`,
+    hints: [
+      'Classifica ogni evento confrontando i secondi riprodotti con la durata del suo brano.',
+      'Per ottenere ciascun conteggio, usa CASE per assegnare uno agli eventi della categoria e zero agli altri, poi somma per brano.',
+    ],
+    tables: ['ascolti', 'brani'],
+  },
+  {
+    id: 'ex-073',
+    chapter: 'aggregazioni',
+    difficulty: 'difficile',
+    keywords: ['SELECT', 'FROM', 'SUM', 'JOIN', 'GROUP BY', 'ORDER BY', 'DESC', 'LIMIT'],
+    title: 'Artisti con più tempo di ascolto',
+    prompt:
+      'Mostra i primi cinque artisti per totale dei secondi riprodotti dei loro brani. Restituisci identificativo, nome e totale in secondi. Ordina per totale decrescente e, in caso di parità, per identificativo crescente.',
+    expectedQuery: `
+      SELECT ar.id, ar.nome, SUM(a.secondi_ascoltati) AS secondi_totali
+      FROM artisti AS ar
+      JOIN album AS al ON al.artista_id = ar.id
+      JOIN brani AS b ON b.album_id = al.id
+      JOIN ascolti AS a ON a.brano_id = b.id
+      GROUP BY ar.id
+      ORDER BY secondi_totali DESC, ar.id
+      LIMIT 5`,
+    hints: [
+      'Per risalire da un ascolto al suo artista passa dal brano e dalla pubblicazione.',
+      'Somma per artista e applica il limite dopo aver ordinato i totali con lo spareggio richiesto.',
+    ],
+    tables: ['artisti', 'album', 'brani', 'ascolti'],
+  },
+  {
+    id: 'ex-074',
+    chapter: 'aggregazioni',
+    difficulty: 'difficile',
+    keywords: ['SELECT', 'FROM', 'COUNT', 'DISTINCT', 'LEFT JOIN', 'GROUP BY'],
+    title: 'Pubblicazioni e brani per artista',
+    prompt:
+      'Per ogni artista registrato, mostra identificativo, nome, numero di pubblicazioni e numero di brani. Usa zero per i conteggi di chi è ancora senza catalogo.',
+    expectedQuery: `
+      SELECT ar.id, ar.nome, COUNT(DISTINCT al.id) AS numero_pubblicazioni, COUNT(b.id) AS numero_brani
+      FROM artisti AS ar
+      LEFT JOIN album AS al ON al.artista_id = ar.id
+      LEFT JOIN brani AS b ON b.album_id = al.id
+      GROUP BY ar.id`,
+    hints: [
+      'Una pubblicazione compare una volta per ogni suo brano dopo le join.',
+      'Conserva gli artisti senza corrispondenze con LEFT JOIN. Nei conteggi usa gli identificativi dei due livelli, contando le pubblicazioni una volta sola.',
+    ],
+    tables: ['artisti', 'album', 'brani'],
+  },
+  {
+    id: 'ex-075',
+    chapter: 'aggregazioni',
+    difficulty: 'difficile',
+    keywords: ['SELECT', 'FROM', 'COUNT', 'MAX', 'JOIN', 'WHERE', 'GROUP BY', 'HAVING', 'AND'],
+    title: 'Playlist pubbliche con sole tracce non esplicite',
+    prompt:
+      'Per ogni playlist pubblica che contiene almeno tre brani e in cui nessun brano è contrassegnato come esplicito, restituisci identificativo, nome e numero di brani.',
+    expectedQuery: `
+      SELECT p.id, p.nome, COUNT(*) AS numero_brani
+      FROM playlist AS p
+      JOIN brani_playlist AS v ON v.playlist_id = p.id
+      JOIN brani AS b ON b.id = v.brano_id
+      WHERE p.pubblica = 1
+      GROUP BY p.id
+      HAVING COUNT(*) >= 3 AND MAX(b.esplicito) = 0`,
+    hints: [
+      'Per verificare la condizione devi esaminare anche eventuali tracce esplicite della playlist.',
+      'Applica entrambe le condizioni al gruppo. Il massimo del contrassegno rivela se compare almeno un valore uno.',
+    ],
+    tables: ['playlist', 'brani_playlist', 'brani'],
+  },
+  {
+    id: 'ex-076',
+    chapter: 'aggregazioni',
+    difficulty: 'difficile',
+    keywords: ['SELECT', 'FROM', 'COUNT', 'DISTINCT', 'JOIN', 'LEFT JOIN', 'GROUP BY'],
+    title: 'Playlist attive per proprietario',
+    prompt:
+      'Per ogni proprietario di almeno una playlist, mostra il nome utente, quante playlist possiede e quante di quelle playlist contengono almeno un brano. Una playlist vuota vale solo nel primo conteggio.',
+    expectedQuery: `
+      SELECT u.nome_utente, COUNT(DISTINCT p.id) AS numero_playlist,
+             COUNT(DISTINCT v.playlist_id) AS playlist_con_brani
+      FROM utenti AS u
+      JOIN playlist AS p ON p.utente_id = u.id
+      LEFT JOIN brani_playlist AS v ON v.playlist_id = p.id
+      GROUP BY u.id`,
+    hints: [
+      'Dopo il collegamento alla tabella ponte una playlist può comparire più volte e una playlist vuota deve restare nel risultato della join.',
+      'Conta le playlist distinte da entrambi i lati della LEFT JOIN. Il lato delle voci ha NULL per le playlist vuote.',
+    ],
+    tables: ['utenti', 'playlist', 'brani_playlist'],
+  },
+  {
+    id: 'ex-077',
+    chapter: 'aggregazioni',
+    difficulty: 'difficile',
+    keywords: ['SELECT', 'FROM', 'COUNT', 'DISTINCT', 'JOIN', 'WHERE', 'AND', 'GROUP BY', 'HAVING'],
+    title: 'Ascolti integrali da utenti premium',
+    prompt:
+      'Per ogni artista con almeno dieci ascolti integrali da utenti attualmente premium, mostra il nome dell’artista, il numero di tali ascolti e quanti utenti diversi li hanno effettuati. Un ascolto è integrale se i secondi riprodotti coincidono con la durata del brano.',
+    expectedQuery: `
+      SELECT ar.nome, COUNT(*) AS ascolti_integrali, COUNT(DISTINCT u.id) AS utenti_diversi
+      FROM artisti AS ar
+      JOIN album AS al ON al.artista_id = ar.id
+      JOIN brani AS b ON b.album_id = al.id
+      JOIN ascolti AS a ON a.brano_id = b.id
+      JOIN utenti AS u ON u.id = a.utente_id
+      WHERE a.secondi_ascoltati = b.durata_secondi AND u.abbonamento = 'premium'
+      GROUP BY ar.id
+      HAVING COUNT(*) >= 10`,
+    hints: [
+      'Seleziona gli eventi validi usando la durata del brano e il piano attuale del profilo.',
+      'La soglia riguarda quanti eventi rimangono nel gruppo. Per il secondo conteggio considera ogni utente una volta sola.',
+    ],
+    tables: ['artisti', 'album', 'brani', 'ascolti', 'utenti'],
+  },
+  {
+    id: 'ex-078',
+    chapter: 'aggregazioni',
+    difficulty: 'difficile',
+    keywords: ['SELECT', 'FROM', 'COUNT', 'DISTINCT', 'JOIN', 'WHERE', 'AND', 'GROUP BY'],
+    title: 'Rapporto tra ascolti e ascoltatori',
+    prompt:
+      'Considera gli utenti che hanno avviato ascolti nel 2026 in UTC. Per ogni loro paese mostra il paese, il numero di ascolti di quell’anno, il numero di ascoltatori diversi e il rapporto tra ascolti e ascoltatori senza arrotondamento.',
+    expectedQuery: `
+      SELECT u.paese, COUNT(*) AS numero_ascolti, COUNT(DISTINCT u.id) AS numero_ascoltatori,
+             1.0 * COUNT(*) / COUNT(DISTINCT u.id) AS ascolti_per_utente
+      FROM utenti AS u
+      JOIN ascolti AS a ON a.utente_id = u.id
+      WHERE a.data_ora >= '2026-01-01' AND a.data_ora < '2027-01-01'
+      GROUP BY u.paese`,
+    hints: [
+      'Conta gli eventi e le persone separatamente, usando come paese quello del profilo.',
+      'SQLite tronca il risultato se entrambi gli operandi della divisione sono interi. Rendi reale il numeratore prima di dividere.',
+    ],
+    tables: ['utenti', 'ascolti'],
+  },
 ];
 
 export default exercises;
