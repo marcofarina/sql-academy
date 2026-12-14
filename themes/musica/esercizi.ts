@@ -86,7 +86,7 @@ const exercises: Exercise[] = [
       WHERE pubblica = 0`,
     hints: [
       'Il valore di pubblica distingue le playlist visibili da quelle private.',
-      'Per selezionare le playlist private, confronta pubblica con un numero.',
+      'Per le playlist private, cerca il valore numerico che rappresenta «no».',
     ],
     tables: ['playlist'],
   },
@@ -129,7 +129,7 @@ const exercises: Exercise[] = [
     difficulty: 'facile',
     keywords: ['SELECT', 'FROM', 'WHERE', 'ORDER BY'],
     title: 'Ordine in playlist',
-    prompt: 'Per la playlist con id 1 nella tabella playlist, restituisci l’identificativo del brano e la posizione, dalla prima all’ultima.',
+    prompt: 'Per la playlist con identificativo 1 nella tabella playlist, restituisci l’identificativo del brano e la posizione, dalla prima all’ultima.',
     expectedQuery: `
       SELECT brano_id, posizione
       FROM brani_playlist
@@ -180,12 +180,12 @@ const exercises: Exercise[] = [
     chapter: 'una-tabella',
     difficulty: 'facile',
     keywords: ['SELECT', 'FROM', 'WHERE', 'BETWEEN'],
-    title: 'Durate da quattro a cinque minuti',
-    prompt: 'Restituisci titolo e durata in secondi dei brani che durano da 240 a 300 secondi, estremi inclusi.',
+    title: 'Durate comprese tra 241 e 296 secondi',
+    prompt: 'Restituisci titolo e durata in secondi dei brani che durano da 241 a 296 secondi, estremi inclusi.',
     expectedQuery: `
       SELECT titolo, durata_secondi
       FROM brani
-      WHERE durata_secondi BETWEEN 240 AND 300`,
+      WHERE durata_secondi BETWEEN 241 AND 296`,
     hints: [
       'La durata è già memorizzata in secondi.',
       'BETWEEN include entrambi gli estremi dell’intervallo.',
@@ -232,7 +232,8 @@ const exercises: Exercise[] = [
     difficulty: 'medio',
     keywords: ['SELECT', 'FROM', 'WHERE', 'LIKE'],
     title: 'Playlist della pioggia',
-    prompt: 'Restituisci nome e visibilità delle playlist il cui nome inizia con la parola «Pioggia» seguita da uno spazio. Riporta la visibilità come valore memorizzato.',
+    prompt:
+      'Restituisci nome e visibilità delle playlist il cui nome inizia con la parola «Pioggia» seguita da uno spazio. Riporta la visibilità come valore memorizzato.',
     expectedQuery: `
       SELECT nome, pubblica
       FROM playlist
@@ -266,7 +267,8 @@ const exercises: Exercise[] = [
     difficulty: 'medio',
     keywords: ['SELECT', 'FROM', 'WHERE', 'AND', 'OR'],
     title: 'Esordi italiani e jazz recente',
-    prompt: 'Mostra nome, paese, genere e anno di esordio degli artisti italiani esorditi prima del 2016 e degli artisti jazz di qualunque paese esorditi dal 2016 in poi.',
+    prompt:
+      'Mostra nome, paese, genere e anno di esordio degli artisti italiani esorditi prima del 2016 e degli artisti jazz di qualunque paese esorditi dal 2016 in poi.',
     expectedQuery: `
       SELECT nome, paese, genere_principale, anno_esordio
       FROM artisti
@@ -284,7 +286,8 @@ const exercises: Exercise[] = [
     difficulty: 'medio',
     keywords: ['SELECT', 'FROM', 'ORDER BY', 'LIMIT', 'OFFSET'],
     title: 'Dal sesto al decimo utente',
-    prompt: 'Restituisci il nome, l’identificativo e il paese degli utenti dal sesto al decimo in ordine alfabetico di nome utente. Mantieni lo stesso ordine nel risultato.',
+    prompt:
+      'Restituisci il nome, l’identificativo e il paese degli utenti dal sesto al decimo in ordine alfabetico di nome utente. Mantieni lo stesso ordine nel risultato.',
     expectedQuery: `
       SELECT nome_utente, id, paese
       FROM utenti
@@ -302,7 +305,8 @@ const exercises: Exercise[] = [
     difficulty: 'medio',
     keywords: ['SELECT', 'FROM', 'ORDER BY', 'DESC', 'LIMIT'],
     title: 'I brani più lunghi',
-    prompt: 'Trova i cinque brani più lunghi. Mostra titolo, durata in secondi e identificativo, dalla durata maggiore alla minore e, a pari durata, per identificativo crescente.',
+    prompt:
+      'Trova i cinque brani più lunghi. Mostra titolo, durata in secondi e identificativo, dalla durata maggiore alla minore e, a pari durata, per identificativo crescente.',
     expectedQuery: `
       SELECT titolo, durata_secondi, id
       FROM brani
@@ -354,7 +358,8 @@ const exercises: Exercise[] = [
     difficulty: 'medio',
     keywords: ['SELECT', 'FROM', 'WHERE', 'AND'],
     title: 'Aggiunte nell’ultimo trimestre del 2025',
-    prompt: 'Mostra identificativo della playlist, identificativo del brano e data di aggiunta per le voci inserite dal 1º ottobre al 31 dicembre 2025, estremi inclusi.',
+    prompt:
+      'Mostra identificativo della playlist, identificativo del brano e data di aggiunta per le voci inserite dal 1º ottobre al 31 dicembre 2025, estremi inclusi.',
     expectedQuery: `
       SELECT playlist_id, brano_id, data_aggiunta
       FROM brani_playlist
@@ -371,7 +376,8 @@ const exercises: Exercise[] = [
     difficulty: 'medio',
     keywords: ['SELECT', 'FROM', '||', 'AS', 'WHERE'],
     title: 'Titolo e formato in una riga',
-    prompt: 'Per le pubblicazioni uscite a partire dal 2026, restituisci una sola colonna nel formato «titolo (tipo)». Conserva le parentesi e lo spazio che le precede.',
+    prompt:
+      'Per le pubblicazioni uscite a partire dal 2026, restituisci una sola colonna nel formato «titolo (tipo)». Conserva le parentesi e lo spazio che le precede.',
     expectedQuery: `
       SELECT titolo || ' (' || tipo || ')' AS etichetta
       FROM album
@@ -403,17 +409,18 @@ const exercises: Exercise[] = [
     id: 'ex-024',
     chapter: 'una-tabella',
     difficulty: 'difficile',
-    keywords: ['SELECT', 'FROM', 'DISTINCT', 'STRFTIME', 'AS', 'WHERE', 'ORDER BY', 'DESC'],
-    title: 'Mesi con ascolti notturni',
-    prompt: 'Restituisci le coppie distinte di anno e mese degli ascolti iniziati tra mezzanotte inclusa e le sei del mattino escluse, in UTC. Riporta anno e mese come due colonne di testo, di quattro e due cifre rispettivamente. Parti dall’anno più recente e, nello stesso anno, dal mese più recente.',
+    keywords: ['SELECT', 'FROM', 'DISTINCT', 'STRFTIME', 'AS', 'WHERE', 'AND', 'ORDER BY', 'DESC'],
+    title: 'Mesi con ascolti notturni brevi',
+    prompt:
+      'Restituisci le coppie distinte di anno e mese degli ascolti durati meno di 30 secondi e iniziati tra mezzanotte inclusa e le sei del mattino escluse, in UTC. Riporta anno e mese come due colonne di testo, di quattro e due cifre rispettivamente. Parti dall’anno più recente e, nello stesso anno, dal mese più recente.',
     expectedQuery: `
       SELECT DISTINCT STRFTIME('%Y', data_ora) AS anno, STRFTIME('%m', data_ora) AS mese
       FROM ascolti
-      WHERE STRFTIME('%H', data_ora) < '06'
+      WHERE STRFTIME('%H', data_ora) < '06' AND secondi_ascoltati < 30
       ORDER BY anno DESC, mese DESC`,
     hints: [
       'Le ore sono già in UTC. Il risultato deve contenere soltanto le coppie anno e mese presenti nella fascia notturna.',
-      'Con %H ottieni l’ora a due cifre, confrontabile con il testo «06». Ordina le due colonne distinte nello stesso verso.',
+      'Con %H ottieni l’ora a due cifre, confrontabile con il testo «06». Filtra anche sulla durata e ordina le due colonne distinte nello stesso verso.',
     ],
     tables: ['ascolti'],
   },
@@ -421,21 +428,22 @@ const exercises: Exercise[] = [
     id: 'ex-025',
     chapter: 'una-tabella',
     difficulty: 'difficile',
-    keywords: ['SELECT', 'FROM', 'CASE', 'WHERE'],
+    keywords: ['SELECT', 'FROM', 'CASE', 'AS', 'WHERE'],
     title: 'Etichette dei brani',
-    prompt: 'Per i brani di almeno tre minuti, restituisci titolo, durata in secondi e un’etichetta. Usa «esplicito» per i brani contrassegnati come espliciti, «lungo» per gli altri brani che durano almeno cinque minuti, «standard» in tutti gli altri casi.',
+    prompt:
+      'Per i brani di almeno tre minuti, restituisci titolo, durata in secondi e un’etichetta. Usa «esplicito» per i brani contrassegnati come espliciti, «lungo» per gli altri brani che durano almeno quattro minuti, «standard» in tutti gli altri casi.',
     expectedQuery: `
       SELECT titolo, durata_secondi,
              CASE
                WHEN esplicito = 1 THEN 'esplicito'
-               WHEN durata_secondi >= 300 THEN 'lungo'
+               WHEN durata_secondi >= 240 THEN 'lungo'
                ELSE 'standard'
-             END
+             END AS etichetta
       FROM brani
       WHERE durata_secondi >= 180`,
     hints: [
       'Il limite dei tre minuti decide quali righe entrano nel risultato. L’etichetta decide che cosa scrivere in quelle righe.',
-      'In CASE metti prima il contrassegno esplicito, così ha la precedenza anche oltre i cinque minuti.',
+      'In CASE metti prima il contrassegno esplicito, così ha la precedenza anche dai quattro minuti in su.',
     ],
     tables: ['brani'],
   },
@@ -445,7 +453,8 @@ const exercises: Exercise[] = [
     difficulty: 'difficile',
     keywords: ['SELECT', 'FROM', 'JULIANDAY', 'CAST', 'WHERE', 'IS NOT NULL'],
     title: 'Dall’iscrizione alla scadenza',
-    prompt: 'Per gli utenti che hanno una data di fine abbonamento, restituisci nome utente e numero intero di giorni trascorsi tra l’iscrizione alla piattaforma e la data di fine. Usa la differenza tra le date, così due date uguali darebbero zero.',
+    prompt:
+      'Per gli utenti che hanno una data di fine abbonamento, restituisci nome utente e numero intero di giorni trascorsi tra l’iscrizione alla piattaforma e la data di fine. Usa la differenza tra le date, così due date uguali darebbero zero.',
     expectedQuery: `
       SELECT nome_utente, CAST(JULIANDAY(data_fine_abbonamento) - JULIANDAY(data_iscrizione) AS INTEGER)
       FROM utenti
@@ -462,7 +471,8 @@ const exercises: Exercise[] = [
     difficulty: 'difficile',
     keywords: ['SELECT', 'FROM', 'COALESCE', 'WHERE', 'IN', 'AND', 'OR', 'IS NULL'],
     title: 'Scadenze di dicembre e rinnovi',
-    prompt: 'Per gli utenti con un piano a pagamento, mostra nome utente, piano e un’indicazione sulla scadenza. Includi chi ha il rinnovo attivo e chi ha una data di fine in dicembre 2026. Riporta la data nel formato AAAA-MM-GG oppure «Rinnovo attivo» quando la data manca.',
+    prompt:
+      'Per gli utenti con un piano a pagamento, mostra nome utente, piano e un’indicazione sulla scadenza. Includi chi ha il rinnovo attivo e chi ha una data di fine in dicembre 2026. Riporta la data nel formato AAAA-MM-GG oppure «Rinnovo attivo» quando la data manca.',
     expectedQuery: `
       SELECT nome_utente, abbonamento, COALESCE(data_fine_abbonamento, 'Rinnovo attivo')
       FROM utenti
@@ -553,7 +563,8 @@ const exercises: Exercise[] = [
     difficulty: 'facile',
     keywords: ['SELECT', 'FROM', 'JOIN', 'WHERE', 'ORDER BY'],
     title: 'Le playlist di calceina',
-    prompt: 'Per l’utente «calceina», mostra il nome e la data di creazione delle sue playlist, dalla più vecchia alla più recente. A parità di data, ordina per identificativo della playlist crescente.',
+    prompt:
+      'Per l’utente «calceina», mostra il nome e la data di creazione delle sue playlist, dalla più vecchia alla più recente. A parità di data, ordina per identificativo della playlist crescente.',
     expectedQuery: `
       SELECT p.nome, p.data_creazione
       FROM utenti AS u
@@ -572,7 +583,8 @@ const exercises: Exercise[] = [
     difficulty: 'facile',
     keywords: ['SELECT', 'FROM', 'LEFT JOIN'],
     title: 'Esordi e pubblicazioni',
-    prompt: 'Per ogni artista mostra il nome, l’anno di esordio e il titolo di ciascuna sua pubblicazione. Includi gli artisti senza pubblicazioni con titolo NULL.',
+    prompt:
+      'Per ogni artista mostra il nome, l’anno di esordio e il titolo di ciascuna sua pubblicazione. Includi gli artisti senza pubblicazioni con titolo NULL.',
     expectedQuery: `
       SELECT ar.nome, ar.anno_esordio, al.titolo
       FROM artisti AS ar
@@ -680,14 +692,15 @@ const exercises: Exercise[] = [
     difficulty: 'medio',
     keywords: ['SELECT', 'FROM', 'CROSS JOIN', 'JOIN', 'WHERE', 'AND', 'LIKE'],
     title: 'Proposte per la vetrina',
-    prompt: 'Abbina ciascun artista del Giappone a ciascuna playlist con nome che inizia con «Pioggia» seguita da uno spazio. Restituisci nome dell’artista e nome della playlist per ogni combinazione.',
+    prompt:
+      'Abbina ciascun artista del Giappone a ciascuna playlist con nome che inizia con «Pioggia» seguita da uno spazio. Restituisci nome dell’artista e nome della playlist per ogni combinazione.',
     expectedQuery: `
       SELECT ar.nome AS artista, p.nome AS playlist
       FROM artisti AS ar
       CROSS JOIN playlist AS p
       WHERE ar.paese = 'Giappone' AND p.nome LIKE 'Pioggia %'`,
     hints: [
-      'Le due selezioni sono indipendenti. Nessuna chiave collega un artista alla playlist da abbinare.',
+      'Per ogni artista selezionato serve una riga per ciascuna playlist selezionata.',
       'CROSS JOIN forma tutte le combinazioni. Il filtro conserva gli artisti e le playlist che rispettano i rispettivi criteri.',
     ],
     tables: ['artisti', 'playlist'],
@@ -697,13 +710,13 @@ const exercises: Exercise[] = [
     chapter: 'join',
     difficulty: 'medio',
     keywords: ['SELECT', 'FROM', 'JOIN', 'WHERE'],
-    title: 'Ascolti con almeno tre minuti mancanti',
-    prompt: 'Restituisci identificativo dell’ascolto, titolo del brano e secondi mancanti alla fine per gli ascolti in cui restavano almeno 180 secondi.',
+    title: 'Ascolti con almeno 200 secondi mancanti',
+    prompt: 'Restituisci identificativo dell’ascolto, titolo del brano e secondi mancanti alla fine per gli ascolti in cui restavano almeno 200 secondi.',
     expectedQuery: `
       SELECT a.id, b.titolo, b.durata_secondi - a.secondi_ascoltati AS secondi_mancanti
       FROM ascolti AS a
       JOIN brani AS b ON b.id = a.brano_id
-      WHERE b.durata_secondi - a.secondi_ascoltati >= 180`,
+      WHERE b.durata_secondi - a.secondi_ascoltati >= 200`,
     hints: [
       'I secondi mancanti sono la differenza tra la durata del brano e i secondi ascoltati.',
       'Le due misure appartengono a tabelle diverse. Usa la differenza sia per selezionare le righe sia per produrre il valore richiesto.',
@@ -716,7 +729,8 @@ const exercises: Exercise[] = [
     difficulty: 'medio',
     keywords: ['SELECT', 'FROM', 'JOIN', 'WHERE'],
     title: 'Brani di artisti ambient',
-    prompt: 'Per ogni brano di un artista il cui genere principale è «ambient», mostra il titolo del brano, il titolo della pubblicazione e il nome dell’artista.',
+    prompt:
+      'Per ogni brano di un artista il cui genere principale è «ambient», mostra il titolo del brano, il titolo della pubblicazione e il nome dell’artista.',
     expectedQuery: `
       SELECT b.titolo AS brano, al.titolo AS pubblicazione, ar.nome AS artista
       FROM brani AS b
@@ -772,7 +786,8 @@ const exercises: Exercise[] = [
     difficulty: 'medio',
     keywords: ['SELECT', 'FROM', 'JOIN', 'WHERE', 'AND', 'DATE'],
     title: 'Aggiunte a ridosso dell’uscita',
-    prompt: 'Mostra il nome della playlist pubblica, il titolo del brano, la data di uscita della sua pubblicazione e la data di aggiunta alla playlist. Considera le aggiunte fatte nei primi 30 giorni dopo l’uscita, includendo il giorno dell’uscita ed escludendo il trentesimo giorno successivo.',
+    prompt:
+      'Mostra il nome della playlist pubblica, il titolo del brano, la data di uscita della sua pubblicazione e la data di aggiunta alla playlist. Considera le aggiunte fatte nei primi 30 giorni dopo l’uscita, includendo il giorno dell’uscita ed fermando il conteggio prima del trentesimo giorno successivo.',
     expectedQuery: `
       SELECT p.nome, b.titolo, al.data_uscita, bp.data_aggiunta
       FROM playlist AS p
@@ -794,7 +809,8 @@ const exercises: Exercise[] = [
     difficulty: 'difficile',
     keywords: ['SELECT', 'FROM', 'LEFT JOIN', 'AND', 'WHERE'],
     title: 'Una playlist pubblica, se esiste',
-    prompt: 'Per ogni utente con piano «studenti», restituisci il nome utente e il nome di ciascuna sua playlist pubblica. Se non ha playlist pubbliche, restituisci una sola riga con nome della playlist NULL.',
+    prompt:
+      'Per ogni utente con piano «studenti», restituisci il nome utente e il nome di ciascuna sua playlist pubblica. Se non ha playlist pubbliche, restituisci una sola riga con nome della playlist NULL.',
     expectedQuery: `
       SELECT u.nome_utente, p.nome
       FROM utenti AS u
@@ -812,7 +828,8 @@ const exercises: Exercise[] = [
     difficulty: 'difficile',
     keywords: ['SELECT', 'FROM', 'JOIN', 'WHERE', 'AND', 'ORDER BY'],
     title: 'Dal catalogo italiano alle playlist pubbliche',
-    prompt: 'Per ogni brano di un artista italiano inserito in una playlist pubblica, restituisci il nome della playlist, la posizione, il titolo del brano e il nome dell’artista. Ordina per nome della playlist, poi per identificativo della playlist crescente e infine per posizione crescente.',
+    prompt:
+      'Per ogni brano di un artista italiano inserito in una playlist pubblica, restituisci il nome della playlist, la posizione, il titolo del brano e il nome dell’artista. Ordina per nome della playlist, poi per identificativo della playlist crescente e infine per posizione crescente.',
     expectedQuery: `
       SELECT p.nome AS playlist, bp.posizione, b.titolo, ar.nome AS artista
       FROM playlist AS p
@@ -834,7 +851,8 @@ const exercises: Exercise[] = [
     difficulty: 'difficile',
     keywords: ['SELECT', 'FROM', 'JOIN', 'WHERE', 'AND'],
     title: 'Brani in comune nelle playlist',
-    prompt: 'Trova i brani che compaiono sia in «Cortili dopo cena» sia in «Leggere in cortile». Restituisci il titolo del brano e le due posizioni, rispettivamente in «Cortili dopo cena» e in «Leggere in cortile».',
+    prompt:
+      'Trova i brani che compaiono sia in «Cortili dopo cena» sia in «Leggere in cortile». Restituisci il titolo del brano e le due posizioni, rispettivamente in «Cortili dopo cena» e in «Leggere in cortile».',
     expectedQuery: `
       SELECT b.titolo, v1.posizione AS posizione_cortili, v2.posizione AS posizione_leggere
       FROM brani_playlist AS v1
@@ -855,7 +873,8 @@ const exercises: Exercise[] = [
     difficulty: 'difficile',
     keywords: ['SELECT', 'FROM', 'JOIN', 'AND', 'WHERE', 'BETWEEN'],
     title: 'Compagni di paese, piani diversi',
-    prompt: 'Tra gli utenti iscritti nel 2026, restituisci le coppie di persone dello stesso paese con piani diversi. Mostra nome utente e piano di entrambe le persone e il paese condiviso. Mostra ogni coppia una volta sola.',
+    prompt:
+      'Tra gli utenti iscritti nel 2026, restituisci le coppie di persone dello stesso paese con piani diversi. Mostra nome utente e piano di entrambe le persone e il paese condiviso. Mostra ogni coppia una volta sola.',
     expectedQuery: `
       SELECT u1.nome_utente AS primo_utente, u1.abbonamento AS primo_piano,
              u2.nome_utente AS secondo_utente, u2.abbonamento AS secondo_piano, u1.paese
@@ -876,7 +895,8 @@ const exercises: Exercise[] = [
     difficulty: 'difficile',
     keywords: ['SELECT', 'FROM', 'JOIN', 'LEFT JOIN', 'AND', 'WHERE', 'IS NULL'],
     title: 'Brani mai ascoltati nel 2026',
-    prompt: 'Restituisci titolo del brano e titolo della sua pubblicazione per i brani senza ascolti iniziati nel 2026 in UTC. Includi i brani ascoltati soltanto negli anni precedenti.',
+    prompt:
+      'Restituisci titolo del brano e titolo della sua pubblicazione per i brani senza ascolti iniziati nel 2026 in UTC. Includi i brani ascoltati soltanto negli anni precedenti.',
     expectedQuery: `
       SELECT b.titolo AS brano, al.titolo AS pubblicazione
       FROM brani AS b
@@ -896,7 +916,8 @@ const exercises: Exercise[] = [
     difficulty: 'difficile',
     keywords: ['SELECT', 'FROM', 'JOIN', 'WHERE', 'AND', 'ORDER BY', 'DESC', 'LIMIT'],
     title: 'Ascolti integrali dello stesso paese',
-    prompt: 'Trova i dieci ascolti integrali più recenti in cui utente e artista principale del brano risultano dello stesso paese. Mostra nome utente, titolo del brano, nome dell’artista, data e ora in UTC e identificativo dell’ascolto. Ordina dal più recente e, a parità di data e ora, per identificativo dell’ascolto decrescente.',
+    prompt:
+      'Trova i dieci ascolti integrali più recenti in cui utente e artista principale del brano risultano dello stesso paese. Mostra nome utente, titolo del brano, nome dell’artista, data e ora in UTC e identificativo dell’ascolto. Ordina dal più recente e, a parità di data e ora, per identificativo dell’ascolto decrescente.',
     expectedQuery: `
       SELECT u.nome_utente, b.titolo, ar.nome, a.data_ora, a.id
       FROM ascolti AS a

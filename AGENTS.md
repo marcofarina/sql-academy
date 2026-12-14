@@ -114,7 +114,9 @@ Repo git indipendente dentro il workspace `~/Developer/github/`, ignorato dal re
 | 2026-12-13 | Revisione di F10 fatta da Claude: nessun difetto. Test, lint, build, controllo dei temi, end-to-end e prova riservata senza rete superati. Le istruzioni della prova ora dicono di non ricaricare la pagina se cade la rete, perché i file dei mondi riservati non sono nella cache. |
 | 2026-12-14 | F11 di `verifiche-v1` completata. `themes/musica/` è riservato e in bozza. Marco ha approvato il dominio, lo schema e la traccia «L’archivio di Rivafrequenza». Sette tabelle e 2.400 ascolti riproducibili. Verifiche SQLite, test, lint, build, controllo dei temi, classifica e collaudo Chrome superati. |
 
-**Prossimo passo** — F12 (musica in streaming: esercizi su una tabella e join). In alternativa, F10 del piano `mondi-v1` (Sherlock Holmes: dominio, database e traccia, Claude Opus o Codex Sol). Restano anche le prove di Stranger Things sul sito pubblicato con lo zaino aperto, l’anteprima nei servizi di condivisione e l’uso senza rete.
+| 2026-12-14 | F12 di `verifiche-v1` completata. Marco ha approvato la distribuzione dei cento esercizi. In Rivafrequenza sono pronti 27 esercizi su una tabella e 23 sui join, verificati su SQLite. Superati test, lint, build, controllo dei temi e della classifica, e collaudo di dieci esercizi in Chrome. |
+
+**Prossimo passo** — F13 (musica in streaming, esercizi su aggregazioni e sottoquery). In alternativa, F10 del piano `mondi-v1` (Sherlock Holmes: dominio, database e traccia, Claude Opus o Codex Sol). Restano anche le prove di Stranger Things sul sito pubblicato con lo zaino aperto, l’anteprima nei servizi di condivisione e l’uso senza rete.
 
 ## Requisiti di Marco
 
