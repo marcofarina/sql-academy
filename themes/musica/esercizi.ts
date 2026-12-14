@@ -1465,6 +1465,510 @@ const exercises: Exercise[] = [
     ],
     tables: ['utenti', 'ascolti'],
   },
+  // Sottoquery e viste
+  {
+    id: 'ex-079',
+    chapter: 'sottoquery-viste',
+    difficulty: 'facile',
+    keywords: ['SELECT', 'FROM', 'WHERE', 'AVG'],
+    title: 'Più lunghi della media',
+    prompt: 'Restituisci titolo e durata in secondi dei brani che superano la durata media del catalogo.',
+    expectedQuery: `
+      SELECT titolo, durata_secondi
+      FROM brani
+      WHERE durata_secondi > (SELECT AVG(durata_secondi) FROM brani)`,
+    hints: [
+      'La soglia dipende da tutti i brani, anche da quelli che verranno esclusi dal risultato.',
+      'Calcola una sola media in una sottoquery e usala nel confronto con la durata della riga corrente.',
+    ],
+    tables: ['brani'],
+  },
+  {
+    id: 'ex-080',
+    chapter: 'sottoquery-viste',
+    difficulty: 'facile',
+    keywords: ['SELECT', 'FROM', 'WHERE', 'IN'],
+    title: 'Artisti con un singolo',
+    prompt:
+      'Mostra il nome e il paese degli artisti che hanno pubblicato almeno un singolo. Ogni artista deve comparire una volta sola.',
+    expectedQuery: `
+      SELECT nome, paese
+      FROM artisti
+      WHERE id IN (
+        SELECT artista_id FROM album WHERE tipo = 'singolo'
+      )`,
+    hints: [
+      'Dalle pubblicazioni puoi ricavare gli identificativi degli artisti che hanno un singolo.',
+      'Usa IN per confrontare l’identificativo dell’artista con l’elenco ottenuto dalla sottoquery.',
+    ],
+    tables: ['artisti', 'album'],
+  },
+  {
+    id: 'ex-081',
+    chapter: 'sottoquery-viste',
+    difficulty: 'facile',
+    keywords: ['SELECT', 'FROM', 'WHERE', 'NOT EXISTS'],
+    title: 'Utenti senza ascolti',
+    prompt: 'Mostra il nome utente e il piano attuale degli iscritti per cui l’archivio non conserva alcun ascolto.',
+    expectedQuery: `
+      SELECT u.nome_utente, u.abbonamento
+      FROM utenti AS u
+      WHERE NOT EXISTS (
+        SELECT 1 FROM ascolti AS a WHERE a.utente_id = u.id
+      )`,
+    hints: [
+      'Il controllo si ripete per ciascun utente.',
+      'Metti in relazione il profilo esterno con gli ascolti della sottoquery. NOT EXISTS vale quando la ricerca non trova righe.',
+    ],
+    tables: ['utenti', 'ascolti'],
+  },
+  {
+    id: 'ex-082',
+    chapter: 'sottoquery-viste',
+    difficulty: 'facile',
+    keywords: ['SELECT', 'FROM', 'WHERE', 'MAX'],
+    title: 'L’iscrizione più recente',
+    prompt:
+      'Restituisci nome utente, paese e data d’iscrizione per chi si è iscritto nella data più recente dell’archivio. Includi chiunque si sia iscritto quel giorno.',
+    expectedQuery: `
+      SELECT nome_utente, paese, data_iscrizione
+      FROM utenti
+      WHERE data_iscrizione = (SELECT MAX(data_iscrizione) FROM utenti)`,
+    hints: [
+      'Più iscritti possono condividere la data più recente.',
+      'Trova la data massima con una sottoquery e confrontala con la data di ciascun profilo.',
+    ],
+    tables: ['utenti'],
+  },
+  {
+    id: 'ex-083',
+    chapter: 'sottoquery-viste',
+    difficulty: 'facile',
+    keywords: ['SELECT', 'FROM', 'UNION'],
+    title: 'Paesi della comunità',
+    prompt:
+      'Restituisci in una sola colonna i paesi che compaiono tra gli artisti oppure tra gli utenti. Mostra ogni paese una volta sola.',
+    expectedQuery: `
+      SELECT paese FROM artisti
+      UNION
+      SELECT paese FROM utenti`,
+    hints: [
+      'Le due tabelle contengono la stessa informazione per due gruppi di persone.',
+      'Combina le due proiezioni con UNION per ottenere un elenco senza duplicati.',
+    ],
+    tables: ['artisti', 'utenti'],
+  },
+  {
+    id: 'ex-084',
+    chapter: 'sottoquery-viste',
+    difficulty: 'facile',
+    keywords: ['SELECT', 'FROM', 'WHERE', 'IN', 'JOIN'],
+    title: 'Brani di artisti portoghesi',
+    prompt: 'Restituisci titolo e numero di traccia dei brani il cui artista principale proviene dal Portogallo.',
+    expectedQuery: `
+      SELECT titolo, numero_traccia
+      FROM brani
+      WHERE album_id IN (
+        SELECT al.id
+        FROM album AS al
+        JOIN artisti AS ar ON ar.id = al.artista_id
+        WHERE ar.paese = 'Portogallo'
+      )`,
+    hints: [
+      'Il paese dell’artista determina quali pubblicazioni cercare. Ciascun brano fa riferimento alla propria pubblicazione.',
+      'Usa come elenco di confronto gli identificativi delle pubblicazioni ottenuti collegando album e artisti.',
+    ],
+    tables: ['brani', 'album', 'artisti'],
+  },
+  {
+    id: 'ex-085',
+    chapter: 'sottoquery-viste',
+    difficulty: 'medio',
+    keywords: ['SELECT', 'FROM', 'AVG', 'WHERE'],
+    title: 'Durata sopra la media della pubblicazione',
+    prompt:
+      'Per ogni brano più lungo della media dei brani della propria pubblicazione, restituisci identificativo, titolo e durata in secondi.',
+    expectedQuery: `
+      SELECT b.id, b.titolo, b.durata_secondi
+      FROM brani AS b
+      WHERE b.durata_secondi > (
+        SELECT AVG(v.durata_secondi)
+        FROM brani AS v
+        WHERE v.album_id = b.album_id
+      )`,
+    hints: [
+      'Due brani di pubblicazioni diverse possono avere soglie diverse.',
+      'Nella sottoquery limita la media alle righe che condividono la pubblicazione del brano esterno.',
+    ],
+    tables: ['brani'],
+  },
+  {
+    id: 'ex-086',
+    chapter: 'sottoquery-viste',
+    difficulty: 'medio',
+    keywords: ['SELECT', 'FROM', 'WHERE', 'EXISTS', 'AND', 'NOT EXISTS', 'JOIN'],
+    title: 'Playlist senza ascolti a novembre',
+    prompt:
+      'Cerca le playlist che contengono almeno un brano e i cui brani non hanno avuto ascolti iniziati a novembre 2026 in UTC. Restituisci identificativo e nome della playlist.',
+    expectedQuery: `
+      SELECT p.id, p.nome
+      FROM playlist AS p
+      WHERE EXISTS (
+        SELECT 1 FROM brani_playlist AS v WHERE v.playlist_id = p.id
+      )
+      AND NOT EXISTS (
+        SELECT 1
+        FROM brani_playlist AS v
+        JOIN ascolti AS a ON a.brano_id = v.brano_id
+        WHERE v.playlist_id = p.id
+          AND a.data_ora >= '2026-11-01' AND a.data_ora < '2026-12-01'
+      )`,
+    hints: [
+      'Controlla separatamente che la playlist contenga brani e che tutti siano rimasti senza ascolti nel mese.',
+      'Nel secondo controllo cerca una voce con un ascolto compreso tra l’inizio di novembre incluso e l’inizio di dicembre escluso.',
+    ],
+    tables: ['playlist', 'brani_playlist', 'ascolti'],
+  },
+  {
+    id: 'ex-087',
+    chapter: 'sottoquery-viste',
+    difficulty: 'medio',
+    keywords: ['SELECT', 'FROM', 'AVG', 'COUNT', 'JOIN', 'GROUP BY'],
+    title: 'Media dei brani per pubblicazione',
+    prompt:
+      'Calcola quanti brani contiene in media una pubblicazione, senza arrotondare. Ogni pubblicazione pesa allo stesso modo.',
+    expectedQuery: `
+      SELECT AVG(dimensione.numero_brani) AS media_brani
+      FROM (
+        SELECT COUNT(*) AS numero_brani
+        FROM album AS al
+        JOIN brani AS b ON b.album_id = al.id
+        GROUP BY al.id
+      ) AS dimensione`,
+    hints: [
+      'Prima della media serve un conteggio per pubblicazione.',
+      'Metti la query dei conteggi nel FROM e calcola la media sulla sua colonna numerica.',
+    ],
+    tables: ['album', 'brani'],
+  },
+  {
+    id: 'ex-088',
+    chapter: 'sottoquery-viste',
+    difficulty: 'medio',
+    keywords: ['SELECT', 'FROM', 'WITH', 'SUM', 'GROUP BY', 'JOIN', 'WHERE'],
+    title: 'Totale ascoltato per chi supera un’ora',
+    prompt:
+      'Calcola per ogni utente il totale dei secondi riprodotti in tutti i suoi ascolti. Con una query a cui dai un nome con WITH, mostra nome utente e totale di chi supera 3.600 secondi.',
+    expectedQuery: `
+      WITH totali AS (
+        SELECT utente_id, SUM(secondi_ascoltati) AS secondi_totali
+        FROM ascolti
+        GROUP BY utente_id
+      )
+      SELECT u.nome_utente, t.secondi_totali
+      FROM totali AS t
+      JOIN utenti AS u ON u.id = t.utente_id
+      WHERE t.secondi_totali > 3600`,
+    hints: [
+      'I totali formano un risultato intermedio con una riga per ascoltatore.',
+      'Dai un nome al risultato intermedio e usalo come una tabella nella query che recupera i nomi e applica la soglia.',
+    ],
+    tables: ['utenti', 'ascolti'],
+  },
+  {
+    id: 'ex-089',
+    chapter: 'sottoquery-viste',
+    difficulty: 'medio',
+    keywords: ['SELECT', 'FROM', 'WHERE', 'IN', 'AND', 'NOT IN'],
+    title: 'Proprietari senza playlist pubbliche',
+    prompt:
+      'Restituisci il nome utente di chi possiede almeno una playlist e le tiene tutte private. Scrivi il filtro di esclusione con NOT IN.',
+    expectedQuery: `
+      SELECT nome_utente
+      FROM utenti
+      WHERE id IN (SELECT utente_id FROM playlist)
+        AND id NOT IN (SELECT utente_id FROM playlist WHERE pubblica = 1)`,
+    hints: [
+      'Il risultato si ottiene confrontando due insiemi di proprietari.',
+      'Nella sottoquery di esclusione usa l’identificativo del proprietario, che in playlist è sempre valorizzato.',
+    ],
+    tables: ['utenti', 'playlist'],
+  },
+  {
+    id: 'ex-090',
+    chapter: 'sottoquery-viste',
+    difficulty: 'medio',
+    keywords: ['SELECT', 'FROM', 'MIN', 'MAX', 'WHERE'],
+    title: 'Durate estreme per pubblicazione',
+    prompt:
+      'Per ogni pubblicazione mostra il titolo e la durata in secondi del suo brano più corto e di quello più lungo. Calcola i due valori con sottoquery scalari nella lista delle colonne.',
+    expectedQuery: `
+      SELECT al.titolo,
+             (SELECT MIN(b.durata_secondi) FROM brani AS b WHERE b.album_id = al.id) AS minima,
+             (SELECT MAX(b.durata_secondi) FROM brani AS b WHERE b.album_id = al.id) AS massima
+      FROM album AS al`,
+    hints: [
+      'Una sottoquery scalare restituisce un solo valore e può occupare il posto di una colonna.',
+      'Ognuna delle due sottoquery deve limitarsi alla pubblicazione della riga esterna.',
+    ],
+    tables: ['album', 'brani'],
+  },
+  {
+    id: 'ex-091',
+    chapter: 'sottoquery-viste',
+    difficulty: 'medio',
+    keywords: ['SELECT', 'FROM', 'WHERE', 'AND', 'UNION', 'UNION ALL', 'SUBSTR'],
+    title: 'Playlist e ascolti nel diario di luglio',
+    prompt:
+      'Prepara un diario delle playlist create e degli ascolti iniziati a luglio 2026 in UTC. Restituisci per ogni evento la data senza l’ora e la sua origine («playlist» oppure «ascolto»). Conserva una riga per evento, anche quando data e origine coincidono.',
+    expectedQuery: `
+      SELECT data_creazione AS giorno, 'playlist' AS origine
+      FROM playlist
+      WHERE data_creazione >= '2026-07-01' AND data_creazione < '2026-08-01'
+      UNION ALL
+      SELECT SUBSTR(data_ora, 1, 10), 'ascolto'
+      FROM ascolti
+      WHERE data_ora >= '2026-07-01' AND data_ora < '2026-08-01'`,
+    hints: [
+      'La tabella delle playlist conserva già una data. Dagli ascolti prendi i primi dieci caratteri di data_ora.',
+      'Le due SELECT devono produrre le colonne nello stesso ordine. Combinale con la variante di UNION che conserva le righe identiche.',
+    ],
+    tables: ['playlist', 'ascolti'],
+  },
+  {
+    id: 'ex-092',
+    chapter: 'sottoquery-viste',
+    difficulty: 'medio',
+    keywords: ['SELECT', 'FROM', 'CREATE TEMP VIEW', 'WHERE', 'DROP VIEW'],
+    title: 'EP in una vista',
+    prompt:
+      'Crea una vista temporanea chiamata ep_in_catalogo che contenga il titolo e la data di uscita degli EP. Interroga la vista per mostrare titolo e data degli EP usciti dal 2024 in poi.',
+    expectedQuery: `
+      CREATE TEMP VIEW ep_in_catalogo AS
+        SELECT titolo, data_uscita FROM album WHERE tipo = 'EP';
+      SELECT titolo, data_uscita
+      FROM ep_in_catalogo
+      WHERE data_uscita >= '2024-01-01';
+      DROP VIEW ep_in_catalogo`,
+    hints: [
+      'Una vista dà un nome a una SELECT e si interroga come una tabella. Una vista temporanea vale per la connessione che la crea.',
+      'Separa il filtro per tipo, che appartiene alla definizione della vista, dal filtro sulla data, che appartiene alla query finale.',
+    ],
+    tables: ['album'],
+  },
+  {
+    id: 'ex-093',
+    chapter: 'sottoquery-viste',
+    difficulty: 'medio',
+    keywords: ['SELECT', 'FROM', 'COUNT', 'GROUP BY', 'JOIN'],
+    title: 'Utenti e artisti dei paesi in comune',
+    prompt:
+      'Conta utenti e artisti per paese. Mostra paese e i due conteggi per i paesi rappresentati in entrambi i gruppi.',
+    expectedQuery: `
+      SELECT u.paese, u.numero_utenti, a.numero_artisti
+      FROM (
+        SELECT paese, COUNT(*) AS numero_utenti FROM utenti GROUP BY paese
+      ) AS u
+      JOIN (
+        SELECT paese, COUNT(*) AS numero_artisti FROM artisti GROUP BY paese
+      ) AS a ON a.paese = u.paese`,
+    hints: [
+      'Collegare direttamente i profili per paese moltiplica le righe quando più utenti e più artisti condividono lo stesso paese.',
+      'Calcola prima i due conteggi per paese in sottoquery separate, poi collega i risultati.',
+    ],
+    tables: ['utenti', 'artisti'],
+  },
+  {
+    id: 'ex-094',
+    chapter: 'sottoquery-viste',
+    difficulty: 'difficile',
+    keywords: ['SELECT', 'FROM', 'AVG', 'JOIN', 'WHERE', 'AND'],
+    title: 'Ascolti sopra la propria media',
+    prompt:
+      'Per ogni ascolto interrotto durato più della media degli ascolti interrotti dello stesso utente, mostra identificativo dell’ascolto, nome utente, titolo del brano e secondi riprodotti. Un ascolto è interrotto se i secondi riprodotti sono meno della durata del brano.',
+    expectedQuery: `
+      SELECT a.id, u.nome_utente, b.titolo, a.secondi_ascoltati
+      FROM ascolti AS a
+      JOIN utenti AS u ON u.id = a.utente_id
+      JOIN brani AS b ON b.id = a.brano_id
+      WHERE a.secondi_ascoltati < b.durata_secondi
+        AND a.secondi_ascoltati > (
+          SELECT AVG(v.secondi_ascoltati)
+          FROM ascolti AS v
+          JOIN brani AS br ON br.id = v.brano_id
+          WHERE v.utente_id = a.utente_id AND v.secondi_ascoltati < br.durata_secondi
+        )`,
+    hints: [
+      'Il controllo sulla durata vale sia per l’ascolto da mostrare sia per gli ascolti che contribuiscono alla media.',
+      'Nella sottoquery ricollega ogni ascolto al proprio brano e usa l’identificativo dell’utente esterno per scegliere il gruppo.',
+    ],
+    tables: ['ascolti', 'brani', 'utenti'],
+  },
+  {
+    id: 'ex-095',
+    chapter: 'sottoquery-viste',
+    difficulty: 'difficile',
+    keywords: ['SELECT', 'FROM', 'WHERE', 'NOT EXISTS', 'AND'],
+    title: 'Copertura completa di una pubblicazione',
+    prompt:
+      'Restituisci titolo e tipo delle pubblicazioni di cui ogni brano è stato riprodotto per intero almeno una volta. Una riproduzione è integrale quando i secondi riprodotti coincidono con la durata del brano.',
+    expectedQuery: `
+      SELECT al.titolo, al.tipo
+      FROM album AS al
+      WHERE NOT EXISTS (
+        SELECT 1
+        FROM brani AS b
+        WHERE b.album_id = al.id AND NOT EXISTS (
+          SELECT 1
+          FROM ascolti AS a
+          WHERE a.brano_id = b.id AND a.secondi_ascoltati = b.durata_secondi
+        )
+      )`,
+    hints: [
+      'Basta un brano senza riproduzioni integrali per escludere la pubblicazione.',
+      'Cerca i brani che fanno fallire la condizione con una sottoquery sugli ascolti. Conserva la pubblicazione quando la ricerca dei brani da escludere non restituisce righe.',
+    ],
+    tables: ['album', 'brani', 'ascolti'],
+  },
+  {
+    id: 'ex-096',
+    chapter: 'sottoquery-viste',
+    difficulty: 'difficile',
+    keywords: ['SELECT', 'FROM', 'WITH', 'SUM', 'JOIN', 'GROUP BY', 'WHERE', 'AVG'],
+    title: 'Cataloghi più lunghi della media',
+    prompt:
+      'Somma la durata dei brani per ciascun artista con almeno un brano in catalogo. Restituisci nome e durata totale in secondi agli artisti il cui totale supera la media dei totali di questi artisti.',
+    expectedQuery: `
+      WITH durate AS (
+        SELECT al.artista_id, SUM(b.durata_secondi) AS durata_totale
+        FROM album AS al
+        JOIN brani AS b ON b.album_id = al.id
+        GROUP BY al.artista_id
+      )
+      SELECT ar.nome, d.durata_totale
+      FROM durate AS d
+      JOIN artisti AS ar ON ar.id = d.artista_id
+      WHERE d.durata_totale > (SELECT AVG(durata_totale) FROM durate)`,
+    hints: [
+      'La media riguarda i totali per artista. Gli artisti senza brani restano fuori anche dal calcolo della media.',
+      'Dai un nome ai totali e riusali sia come righe da filtrare sia come valori da mediare.',
+    ],
+    tables: ['artisti', 'album', 'brani'],
+  },
+  {
+    id: 'ex-097',
+    chapter: 'sottoquery-viste',
+    difficulty: 'difficile',
+    keywords: ['SELECT', 'FROM', 'WITH', 'JOIN', 'WHERE', 'UNION', 'COUNT', 'GROUP BY', 'HAVING'],
+    title: 'Coppie che condividono un paese',
+    prompt:
+      'Costruisci l’elenco delle coppie di brano e paese che trovi nelle playlist pubbliche, usando il paese del proprietario. Uniscilo alle coppie di brano e paese degli ascolti, usando il paese dell’ascoltatore. Restituisci identificativo del brano, titolo e numero di paesi diversi risultanti per quel brano, purché siano almeno tre.',
+    expectedQuery: `
+      WITH provenienze AS (
+        SELECT v.brano_id, u.paese
+        FROM brani_playlist AS v
+        JOIN playlist AS p ON p.id = v.playlist_id
+        JOIN utenti AS u ON u.id = p.utente_id
+        WHERE p.pubblica = 1
+        UNION
+        SELECT a.brano_id, u.paese
+        FROM ascolti AS a
+        JOIN utenti AS u ON u.id = a.utente_id
+      )
+      SELECT b.id, b.titolo, COUNT(*) AS numero_paesi
+      FROM provenienze AS p
+      JOIN brani AS b ON b.id = p.brano_id
+      GROUP BY b.id
+      HAVING COUNT(*) >= 3`,
+    hints: [
+      'Lo stesso paese può comparire più volte per un brano, anche nelle due fonti.',
+      'Unisci i risultati senza duplicati. A quel punto il conteggio delle righe per brano è anche il conteggio dei paesi.',
+    ],
+    tables: ['playlist', 'brani_playlist', 'utenti', 'ascolti', 'brani'],
+  },
+  {
+    id: 'ex-098',
+    chapter: 'sottoquery-viste',
+    difficulty: 'difficile',
+    keywords: ['SELECT', 'FROM', 'CREATE TEMP VIEW', 'SUBSTR', 'COUNT', 'WHERE', 'AND', 'GROUP BY', 'MAX', 'JOIN', 'DROP VIEW'],
+    title: 'Picchi mensili in una vista',
+    prompt:
+      'Crea una vista temporanea con il numero di ascolti iniziati nel 2026 in UTC per utente e mese. Considera solo i mesi in cui l’utente ha almeno un ascolto. Dalla vista ricava, per ogni utente presente, nome utente e numero di ascolti nel suo mese più attivo. Se più mesi sono a pari merito, restituisci comunque una sola riga per utente.',
+    expectedQuery: `
+      CREATE TEMP VIEW ascolti_mensili AS
+        SELECT utente_id, SUBSTR(data_ora, 1, 7) AS mese, COUNT(*) AS numero_ascolti
+        FROM ascolti
+        WHERE data_ora >= '2026-01-01' AND data_ora < '2027-01-01'
+        GROUP BY utente_id, SUBSTR(data_ora, 1, 7);
+      SELECT u.nome_utente, MAX(m.numero_ascolti) AS picco_mensile
+      FROM ascolti_mensili AS m
+      JOIN utenti AS u ON u.id = m.utente_id
+      GROUP BY u.id;
+      DROP VIEW ascolti_mensili`,
+    hints: [
+      'I primi sette caratteri della data e ora identificano anno e mese.',
+      'Definisci la vista con un conteggio per coppia di utente e mese. Quando la interroghi, ti serve il massimo del conteggio per utente.',
+    ],
+    tables: ['ascolti', 'utenti'],
+  },
+  {
+    id: 'ex-099',
+    chapter: 'sottoquery-viste',
+    difficulty: 'difficile',
+    keywords: ['SELECT', 'FROM', 'JOIN', 'WHERE', 'ORDER BY', 'DESC', 'LIMIT'],
+    title: 'Ultime riproduzioni di cinque utenti',
+    prompt:
+      'Trova l’ultimo ascolto di ogni utente che ne ha registrati, usando l’identificativo più alto quando data e ora coincidono. Tra questi ascolti scegli i cinque più recenti. Mostra nome utente, titolo del brano, data e ora in UTC e identificativo dell’ascolto, dal più recente, a parità di data e ora per identificativo decrescente.',
+    expectedQuery: `
+      SELECT u.nome_utente, b.titolo, a.data_ora, a.id
+      FROM ascolti AS a
+      JOIN utenti AS u ON u.id = a.utente_id
+      JOIN brani AS b ON b.id = a.brano_id
+      WHERE a.id = (
+        SELECT v.id FROM ascolti AS v WHERE v.utente_id = a.utente_id
+        ORDER BY v.data_ora DESC, v.id DESC
+        LIMIT 1
+      )
+      ORDER BY a.data_ora DESC, a.id DESC
+      LIMIT 5`,
+    hints: [
+      'La scelta avviene due volte. Prima cerchi un evento per utente, poi scegli cinque eventi fra quelli rimasti.',
+      'Riusa lo stesso criterio di ordinamento nei due passaggi. La sottoquery deve cercare soltanto fra gli ascolti dello stesso utente.',
+    ],
+    tables: ['utenti', 'brani', 'ascolti'],
+  },
+  {
+    id: 'ex-100',
+    chapter: 'sottoquery-viste',
+    difficulty: 'difficile',
+    keywords: ['SELECT', 'FROM', 'JOIN', 'WHERE', 'AND', 'COUNT', 'NOT EXISTS'],
+    title: 'Playlist ascoltate nel paese del proprietario',
+    prompt:
+      'Tra le playlist pubbliche con almeno tre brani, cerca quelle in cui ogni brano ha almeno un ascolto integrale da parte di un utente dello stesso paese del proprietario. Mostra identificativo e nome della playlist e paese del proprietario. Un ascolto è integrale se i secondi riprodotti coincidono con la durata del brano.',
+    expectedQuery: `
+      SELECT p.id, p.nome, u.paese
+      FROM playlist AS p
+      JOIN utenti AS u ON u.id = p.utente_id
+      WHERE p.pubblica = 1
+        AND (SELECT COUNT(*) FROM brani_playlist AS v WHERE v.playlist_id = p.id) >= 3
+        AND NOT EXISTS (
+          SELECT 1
+          FROM brani_playlist AS v
+          JOIN brani AS b ON b.id = v.brano_id
+          WHERE v.playlist_id = p.id AND NOT EXISTS (
+            SELECT 1
+            FROM ascolti AS a
+            JOIN utenti AS ascoltatore ON ascoltatore.id = a.utente_id
+            WHERE a.brano_id = b.id AND ascoltatore.paese = u.paese
+              AND a.secondi_ascoltati = b.durata_secondi
+          )
+        )`,
+    hints: [
+      'Per ogni riproduzione confronta il paese di chi ascolta con quello del proprietario della playlist. Il confronto si ripete per ciascun brano.',
+      'Cerca le voci prive di un ascolto integrale da quel paese. Scarta la playlist se trovi anche una sola voce in questa condizione.',
+    ],
+    tables: ['playlist', 'utenti', 'brani_playlist', 'brani', 'ascolti'],
+  },
 ];
 
 export default exercises;
