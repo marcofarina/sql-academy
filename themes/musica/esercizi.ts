@@ -475,6 +475,444 @@ const exercises: Exercise[] = [
     ],
     tables: ['utenti'],
   },
+  // Join
+  {
+    id: 'ex-028',
+    chapter: 'join',
+    difficulty: 'facile',
+    keywords: ['SELECT', 'FROM', 'JOIN'],
+    title: 'Artisti e pubblicazioni',
+    prompt: 'Restituisci nome dell’artista, titolo e tipo di ogni pubblicazione del catalogo.',
+    expectedQuery: `
+      SELECT ar.nome, al.titolo, al.tipo
+      FROM album AS al
+      JOIN artisti AS ar ON ar.id = al.artista_id`,
+    hints: [
+      'Per ogni pubblicazione la tabella album conserva l’identificativo dell’artista.',
+      'Collega la chiave esterna di album alla chiave primaria di artisti prima di scegliere le colonne da mostrare.',
+    ],
+    tables: ['album', 'artisti'],
+  },
+  {
+    id: 'ex-029',
+    chapter: 'join',
+    difficulty: 'facile',
+    keywords: ['SELECT', 'FROM', 'JOIN', 'WHERE', 'ORDER BY'],
+    title: 'La scaletta di «Cartografia dei lucernari»',
+    prompt: 'Restituisci titolo del brano e numero di traccia per la pubblicazione «Cartografia dei lucernari», nell’ordine crescente delle tracce.',
+    expectedQuery: `
+      SELECT b.titolo, b.numero_traccia
+      FROM brani AS b
+      JOIN album AS al ON al.id = b.album_id
+      WHERE al.titolo = 'Cartografia dei lucernari'
+      ORDER BY b.numero_traccia`,
+    hints: [
+      'Il titolo per il filtro appartiene alla pubblicazione. Il titolo da mostrare appartiene al brano.',
+      'Distingui le due colonne titolo con il nome o l’alias della tabella.',
+    ],
+    tables: ['brani', 'album'],
+  },
+  {
+    id: 'ex-030',
+    chapter: 'join',
+    difficulty: 'facile',
+    keywords: ['SELECT', 'FROM', 'JOIN'],
+    title: 'Chi ha creato la playlist',
+    prompt: 'Mostra il nome di ogni playlist e il nome utente di chi l’ha creata.',
+    expectedQuery: `
+      SELECT p.nome, u.nome_utente
+      FROM playlist AS p
+      JOIN utenti AS u ON u.id = p.utente_id`,
+    hints: [
+      'Ogni playlist ha un proprietario, anche quando è vuota.',
+      'Per raggiungere il nome utente ti basta collegare playlist e utenti.',
+    ],
+    tables: ['playlist', 'utenti'],
+  },
+  {
+    id: 'ex-031',
+    chapter: 'join',
+    difficulty: 'facile',
+    keywords: ['SELECT', 'FROM', 'JOIN', 'WHERE'],
+    title: 'Le aggiunte a «Cortili dopo cena»',
+    prompt: 'Per la playlist «Cortili dopo cena», mostra l’identificativo di ogni brano e la data in cui è stato inserito.',
+    expectedQuery: `
+      SELECT bp.brano_id, bp.data_aggiunta
+      FROM playlist AS p
+      JOIN brani_playlist AS bp ON bp.playlist_id = p.id
+      WHERE p.nome = 'Cortili dopo cena'`,
+    hints: [
+      'La tabella brani_playlist contiene già entrambe le colonne del risultato.',
+      'Usa la tabella playlist per individuare la lista per nome e la chiave esterna per recuperarne le voci.',
+    ],
+    tables: ['playlist', 'brani_playlist'],
+  },
+  {
+    id: 'ex-032',
+    chapter: 'join',
+    difficulty: 'facile',
+    keywords: ['SELECT', 'FROM', 'JOIN', 'WHERE', 'ORDER BY'],
+    title: 'Le playlist di calceina',
+    prompt: 'Per l’utente «calceina», mostra il nome e la data di creazione delle sue playlist, dalla più vecchia alla più recente. A parità di data, ordina per identificativo della playlist crescente.',
+    expectedQuery: `
+      SELECT p.nome, p.data_creazione
+      FROM utenti AS u
+      JOIN playlist AS p ON p.utente_id = u.id
+      WHERE u.nome_utente = 'calceina'
+      ORDER BY p.data_creazione, p.id`,
+    hints: [
+      'Parti dal nome utente per trovare il proprietario delle playlist.',
+      'Per ordinare il risultato usa la data e l’identificativo di playlist. L’identificativo può servire all’ordinamento senza comparire nel risultato.',
+    ],
+    tables: ['utenti', 'playlist'],
+  },
+  {
+    id: 'ex-033',
+    chapter: 'join',
+    difficulty: 'facile',
+    keywords: ['SELECT', 'FROM', 'LEFT JOIN'],
+    title: 'Esordi e pubblicazioni',
+    prompt: 'Per ogni artista mostra il nome, l’anno di esordio e il titolo di ciascuna sua pubblicazione. Includi gli artisti senza pubblicazioni con titolo NULL.',
+    expectedQuery: `
+      SELECT ar.nome, ar.anno_esordio, al.titolo
+      FROM artisti AS ar
+      LEFT JOIN album AS al ON al.artista_id = ar.id`,
+    hints: [
+      'Il risultato deve comprendere anche gli artisti privi di corrispondenze in album.',
+      'Metti gli artisti come tabella di partenza e usa una join che ne conservi tutte le righe.',
+    ],
+    tables: ['artisti', 'album'],
+  },
+  {
+    id: 'ex-034',
+    chapter: 'join',
+    difficulty: 'facile',
+    keywords: ['SELECT', 'FROM', 'JOIN', 'WHERE'],
+    title: 'Riproduzioni di «Corda di schiuma»',
+    prompt: 'Mostra data e ora in UTC e secondi riprodotti per ogni ascolto del brano «Corda di schiuma».',
+    expectedQuery: `
+      SELECT a.data_ora, a.secondi_ascoltati
+      FROM ascolti AS a
+      JOIN brani AS b ON b.id = a.brano_id
+      WHERE b.titolo = 'Corda di schiuma'`,
+    hints: [
+      'Uno stesso brano può avere molti ascolti. Mantieni una riga per ciascun evento.',
+      'Il filtro riguarda il titolo in brani. L’ora e la durata del singolo ascolto arrivano da ascolti.',
+    ],
+    tables: ['ascolti', 'brani'],
+  },
+  {
+    id: 'ex-035',
+    chapter: 'join',
+    difficulty: 'medio',
+    keywords: ['SELECT', 'FROM', 'JOIN', 'WHERE', 'AND'],
+    title: 'Playlist di abbonati premium',
+    prompt: 'Mostra nome della playlist e nome utente del proprietario per le playlist pubbliche create da utenti con piano premium.',
+    expectedQuery: `
+      SELECT p.nome, u.nome_utente
+      FROM playlist AS p
+      JOIN utenti AS u ON u.id = p.utente_id
+      WHERE p.pubblica = 1 AND u.abbonamento = 'premium'`,
+    hints: [
+      'Un vincolo riguarda la playlist e l’altro il suo proprietario.',
+      'Collega prima i proprietari alle playlist, poi mantieni le righe che rispettano entrambi i vincoli.',
+    ],
+    tables: ['playlist', 'utenti'],
+  },
+  {
+    id: 'ex-036',
+    chapter: 'join',
+    difficulty: 'medio',
+    keywords: ['SELECT', 'FROM', 'JOIN', 'WHERE', 'ORDER BY'],
+    title: '«Rame per studiare», brano per brano',
+    prompt: 'Restituisci posizione, titolo e durata in secondi dei brani di «Rame per studiare», in ordine crescente di posizione.',
+    expectedQuery: `
+      SELECT bp.posizione, b.titolo, b.durata_secondi
+      FROM playlist AS p
+      JOIN brani_playlist AS bp ON bp.playlist_id = p.id
+      JOIN brani AS b ON b.id = bp.brano_id
+      WHERE p.nome = 'Rame per studiare'
+      ORDER BY bp.posizione`,
+    hints: [
+      'La playlist non contiene direttamente i titoli. Le sue voci sono nella tabella ponte.',
+      'Una chiave esterna della tabella ponte porta alla playlist, l’altra al brano. La posizione appartiene alla stessa voce.',
+    ],
+    tables: ['playlist', 'brani_playlist', 'brani'],
+  },
+  {
+    id: 'ex-037',
+    chapter: 'join',
+    difficulty: 'medio',
+    keywords: ['SELECT', 'FROM', 'LEFT JOIN', 'WHERE', 'IS NULL'],
+    title: 'Playlist ancora vuote',
+    prompt: 'Restituisci il nome e la data di creazione delle playlist che non contengono brani.',
+    expectedQuery: `
+      SELECT p.nome, p.data_creazione
+      FROM playlist AS p
+      LEFT JOIN brani_playlist AS bp ON bp.playlist_id = p.id
+      WHERE bp.brano_id IS NULL`,
+    hints: [
+      'Parti da tutte le playlist, comprese quelle prive di voci nella tabella ponte.',
+      'L’identificativo del brano è obbligatorio per una voce esistente. Dopo una LEFT JOIN, un NULL in quel campo segnala una playlist senza corrispondenze.',
+    ],
+    tables: ['playlist', 'brani_playlist'],
+  },
+  {
+    id: 'ex-038',
+    chapter: 'join',
+    difficulty: 'medio',
+    keywords: ['SELECT', 'FROM', 'JOIN', 'AND'],
+    title: 'Artisti esorditi nello stesso anno',
+    prompt: 'Mostra le coppie di artisti distinti esorditi nello stesso anno. Restituisci i due nomi e l’anno di esordio. Mostra ogni coppia una volta sola.',
+    expectedQuery: `
+      SELECT a.nome AS primo_artista, b.nome AS secondo_artista, a.anno_esordio
+      FROM artisti AS a
+      JOIN artisti AS b ON b.anno_esordio = a.anno_esordio AND a.id < b.id`,
+    hints: [
+      'Confronta due righe della stessa tabella usando due alias.',
+      'Imponi un ordine tra i due identificativi per scartare sia l’abbinamento di un artista con sé stesso sia la coppia capovolta.',
+    ],
+    tables: ['artisti'],
+  },
+  {
+    id: 'ex-039',
+    chapter: 'join',
+    difficulty: 'medio',
+    keywords: ['SELECT', 'FROM', 'CROSS JOIN', 'JOIN', 'WHERE', 'AND', 'LIKE'],
+    title: 'Proposte per la vetrina',
+    prompt: 'Abbina ciascun artista del Giappone a ciascuna playlist con nome che inizia con «Pioggia» seguita da uno spazio. Restituisci nome dell’artista e nome della playlist per ogni combinazione.',
+    expectedQuery: `
+      SELECT ar.nome AS artista, p.nome AS playlist
+      FROM artisti AS ar
+      CROSS JOIN playlist AS p
+      WHERE ar.paese = 'Giappone' AND p.nome LIKE 'Pioggia %'`,
+    hints: [
+      'Le due selezioni sono indipendenti. Nessuna chiave collega un artista alla playlist da abbinare.',
+      'CROSS JOIN forma tutte le combinazioni. Il filtro conserva gli artisti e le playlist che rispettano i rispettivi criteri.',
+    ],
+    tables: ['artisti', 'playlist'],
+  },
+  {
+    id: 'ex-040',
+    chapter: 'join',
+    difficulty: 'medio',
+    keywords: ['SELECT', 'FROM', 'JOIN', 'WHERE'],
+    title: 'Ascolti con almeno tre minuti mancanti',
+    prompt: 'Restituisci identificativo dell’ascolto, titolo del brano e secondi mancanti alla fine per gli ascolti in cui restavano almeno 180 secondi.',
+    expectedQuery: `
+      SELECT a.id, b.titolo, b.durata_secondi - a.secondi_ascoltati AS secondi_mancanti
+      FROM ascolti AS a
+      JOIN brani AS b ON b.id = a.brano_id
+      WHERE b.durata_secondi - a.secondi_ascoltati >= 180`,
+    hints: [
+      'I secondi mancanti sono la differenza tra la durata del brano e i secondi ascoltati.',
+      'Le due misure appartengono a tabelle diverse. Usa la differenza sia per selezionare le righe sia per produrre il valore richiesto.',
+    ],
+    tables: ['ascolti', 'brani'],
+  },
+  {
+    id: 'ex-041',
+    chapter: 'join',
+    difficulty: 'medio',
+    keywords: ['SELECT', 'FROM', 'JOIN', 'WHERE'],
+    title: 'Brani di artisti ambient',
+    prompt: 'Per ogni brano di un artista il cui genere principale è «ambient», mostra il titolo del brano, il titolo della pubblicazione e il nome dell’artista.',
+    expectedQuery: `
+      SELECT b.titolo AS brano, al.titolo AS pubblicazione, ar.nome AS artista
+      FROM brani AS b
+      JOIN album AS al ON al.id = b.album_id
+      JOIN artisti AS ar ON ar.id = al.artista_id
+      WHERE ar.genere_principale = 'ambient'`,
+    hints: [
+      'Lo schema collega il brano all’artista attraverso la pubblicazione.',
+      'Applica la condizione sul genere dopo aver raggiunto artisti. Qualifica i due titoli con gli alias delle rispettive tabelle.',
+    ],
+    tables: ['brani', 'album', 'artisti'],
+  },
+  {
+    id: 'ex-042',
+    chapter: 'join',
+    difficulty: 'medio',
+    keywords: ['SELECT', 'FROM', 'JOIN', 'WHERE', 'AND'],
+    title: 'Brani espliciti in playlist pubbliche',
+    prompt: 'Restituisci il nome della playlist, la posizione e il titolo per ogni brano esplicito presente in una playlist pubblica.',
+    expectedQuery: `
+      SELECT p.nome, bp.posizione, b.titolo
+      FROM playlist AS p
+      JOIN brani_playlist AS bp ON bp.playlist_id = p.id
+      JOIN brani AS b ON b.id = bp.brano_id
+      WHERE p.pubblica = 1 AND b.esplicito = 1`,
+    hints: [
+      'La posizione descrive l’inserimento in una specifica playlist. Lo stesso brano può avere posizioni diverse.',
+      'Dopo i due collegamenti scegli le righe in cui sia pubblica sia esplicito valgono uno.',
+    ],
+    tables: ['playlist', 'brani_playlist', 'brani'],
+  },
+  {
+    id: 'ex-043',
+    chapter: 'join',
+    difficulty: 'medio',
+    keywords: ['SELECT', 'FROM', 'LEFT JOIN', 'WHERE', 'IS NULL'],
+    title: 'Iscritti senza playlist',
+    prompt: 'Restituisci il nome utente e il piano degli iscritti che non hanno creato nessuna playlist.',
+    expectedQuery: `
+      SELECT u.nome_utente, u.abbonamento
+      FROM utenti AS u
+      LEFT JOIN playlist AS p ON p.utente_id = u.id
+      WHERE p.id IS NULL`,
+    hints: [
+      'L’assenza di una playlist riguarda il proprietario. Anche una playlist privata conta come esistente.',
+      'Nelle righe di una LEFT JOIN senza corrispondenza, la chiave primaria di playlist vale NULL.',
+    ],
+    tables: ['utenti', 'playlist'],
+  },
+  {
+    id: 'ex-044',
+    chapter: 'join',
+    difficulty: 'medio',
+    keywords: ['SELECT', 'FROM', 'JOIN', 'WHERE', 'AND', 'DATE'],
+    title: 'Aggiunte a ridosso dell’uscita',
+    prompt: 'Mostra il nome della playlist pubblica, il titolo del brano, la data di uscita della sua pubblicazione e la data di aggiunta alla playlist. Considera le aggiunte fatte nei primi 30 giorni dopo l’uscita, includendo il giorno dell’uscita ed escludendo il trentesimo giorno successivo.',
+    expectedQuery: `
+      SELECT p.nome, b.titolo, al.data_uscita, bp.data_aggiunta
+      FROM playlist AS p
+      JOIN brani_playlist AS bp ON bp.playlist_id = p.id
+      JOIN brani AS b ON b.id = bp.brano_id
+      JOIN album AS al ON al.id = b.album_id
+      WHERE p.pubblica = 1
+        AND bp.data_aggiunta >= al.data_uscita
+        AND bp.data_aggiunta < DATE(al.data_uscita, '+30 days')`,
+    hints: [
+      'Il confronto è tra la data di uscita della pubblicazione e la data di inserimento della singola voce.',
+      'Calcola l’estremo superiore con DATE e un modificatore di giorni. Il controllo inferiore esclude le aggiunte precedenti all’uscita.',
+    ],
+    tables: ['playlist', 'brani_playlist', 'brani', 'album'],
+  },
+  {
+    id: 'ex-045',
+    chapter: 'join',
+    difficulty: 'difficile',
+    keywords: ['SELECT', 'FROM', 'LEFT JOIN', 'AND', 'WHERE'],
+    title: 'Una playlist pubblica, se esiste',
+    prompt: 'Per ogni utente con piano «studenti», restituisci il nome utente e il nome di ciascuna sua playlist pubblica. Se non ha playlist pubbliche, restituisci una sola riga con nome della playlist NULL.',
+    expectedQuery: `
+      SELECT u.nome_utente, p.nome
+      FROM utenti AS u
+      LEFT JOIN playlist AS p ON p.utente_id = u.id AND p.pubblica = 1
+      WHERE u.abbonamento = 'studenti'`,
+    hints: [
+      'Un utente che ha soltanto playlist private va trattato come un utente senza playlist pubbliche.',
+      'La visibilità definisce quali playlist possono fare coppia con un utente. Metti questa condizione nella join e filtra il piano in WHERE.',
+    ],
+    tables: ['utenti', 'playlist'],
+  },
+  {
+    id: 'ex-046',
+    chapter: 'join',
+    difficulty: 'difficile',
+    keywords: ['SELECT', 'FROM', 'JOIN', 'WHERE', 'AND', 'ORDER BY'],
+    title: 'Dal catalogo italiano alle playlist pubbliche',
+    prompt: 'Per ogni brano di un artista italiano inserito in una playlist pubblica, restituisci il nome della playlist, la posizione, il titolo del brano e il nome dell’artista. Ordina per nome della playlist, poi per identificativo della playlist crescente e infine per posizione crescente.',
+    expectedQuery: `
+      SELECT p.nome AS playlist, bp.posizione, b.titolo, ar.nome AS artista
+      FROM playlist AS p
+      JOIN brani_playlist AS bp ON bp.playlist_id = p.id
+      JOIN brani AS b ON b.id = bp.brano_id
+      JOIN album AS al ON al.id = b.album_id
+      JOIN artisti AS ar ON ar.id = al.artista_id
+      WHERE p.pubblica = 1 AND ar.paese = 'Italia'
+      ORDER BY p.nome, p.id, bp.posizione`,
+    hints: [
+      'Per raggiungere il paese dell’artista, segui la voce della playlist fino alla pubblicazione del brano.',
+      'Filtra la visibilità su playlist e il paese su artisti. La posizione distingue le voci dopo che hai ordinato le playlist.',
+    ],
+    tables: ['playlist', 'brani_playlist', 'brani', 'album', 'artisti'],
+  },
+  {
+    id: 'ex-047',
+    chapter: 'join',
+    difficulty: 'difficile',
+    keywords: ['SELECT', 'FROM', 'JOIN', 'WHERE', 'AND'],
+    title: 'Brani in comune nelle playlist',
+    prompt: 'Trova i brani che compaiono sia in «Cortili dopo cena» sia in «Leggere in cortile». Restituisci il titolo del brano e le due posizioni, rispettivamente in «Cortili dopo cena» e in «Leggere in cortile».',
+    expectedQuery: `
+      SELECT b.titolo, v1.posizione AS posizione_cortili, v2.posizione AS posizione_leggere
+      FROM brani_playlist AS v1
+      JOIN playlist AS p1 ON p1.id = v1.playlist_id
+      JOIN brani_playlist AS v2 ON v2.brano_id = v1.brano_id
+      JOIN playlist AS p2 ON p2.id = v2.playlist_id
+      JOIN brani AS b ON b.id = v1.brano_id
+      WHERE p1.nome = 'Cortili dopo cena' AND p2.nome = 'Leggere in cortile'`,
+    hints: [
+      'Ogni posizione proviene da una voce diversa. I due inserimenti devono riferirsi allo stesso brano.',
+      'Usa due alias per le voci e due per le playlist. I nomi delle playlist fissano il ruolo di ciascuna coppia di alias.',
+    ],
+    tables: ['playlist', 'brani_playlist', 'brani'],
+  },
+  {
+    id: 'ex-048',
+    chapter: 'join',
+    difficulty: 'difficile',
+    keywords: ['SELECT', 'FROM', 'JOIN', 'AND', 'WHERE', 'BETWEEN'],
+    title: 'Compagni di paese, piani diversi',
+    prompt: 'Tra gli utenti iscritti nel 2026, restituisci le coppie di persone dello stesso paese con piani diversi. Mostra nome utente e piano di entrambe le persone e il paese condiviso. Mostra ogni coppia una volta sola.',
+    expectedQuery: `
+      SELECT u1.nome_utente AS primo_utente, u1.abbonamento AS primo_piano,
+             u2.nome_utente AS secondo_utente, u2.abbonamento AS secondo_piano, u1.paese
+      FROM utenti AS u1
+      JOIN utenti AS u2 ON u2.paese = u1.paese AND u1.id < u2.id
+      WHERE u1.abbonamento <> u2.abbonamento
+        AND u1.data_iscrizione BETWEEN '2026-01-01' AND '2026-12-31'
+        AND u2.data_iscrizione BETWEEN '2026-01-01' AND '2026-12-31'`,
+    hints: [
+      'Questa ricerca confronta due righe della tabella utenti. Il vincolo di iscrizione vale per entrambe.',
+      'Conserva una sola direzione per ogni coppia confrontando gli identificativi. Filtra l’anno su entrambi gli alias e confronta i piani tra loro.',
+    ],
+    tables: ['utenti'],
+  },
+  {
+    id: 'ex-049',
+    chapter: 'join',
+    difficulty: 'difficile',
+    keywords: ['SELECT', 'FROM', 'JOIN', 'LEFT JOIN', 'AND', 'WHERE', 'IS NULL'],
+    title: 'Brani mai ascoltati nel 2026',
+    prompt: 'Restituisci titolo del brano e titolo della sua pubblicazione per i brani senza ascolti iniziati nel 2026 in UTC. Includi i brani ascoltati soltanto negli anni precedenti.',
+    expectedQuery: `
+      SELECT b.titolo AS brano, al.titolo AS pubblicazione
+      FROM brani AS b
+      JOIN album AS al ON al.id = b.album_id
+      LEFT JOIN ascolti AS a ON a.brano_id = b.id
+        AND a.data_ora >= '2026-01-01' AND a.data_ora < '2027-01-01'
+      WHERE a.id IS NULL`,
+    hints: [
+      'Per ogni brano cerca corrispondenze soltanto tra gli ascolti del 2026. Un ascolto del 2025 non deve contare come corrispondenza.',
+      'Applica i limiti di data nella condizione della LEFT JOIN, poi cerca le righe prive dell’identificativo di un ascolto.',
+    ],
+    tables: ['brani', 'album', 'ascolti'],
+  },
+  {
+    id: 'ex-050',
+    chapter: 'join',
+    difficulty: 'difficile',
+    keywords: ['SELECT', 'FROM', 'JOIN', 'WHERE', 'AND', 'ORDER BY', 'DESC', 'LIMIT'],
+    title: 'Ascolti integrali dello stesso paese',
+    prompt: 'Trova i dieci ascolti integrali più recenti in cui utente e artista principale del brano risultano dello stesso paese. Mostra nome utente, titolo del brano, nome dell’artista, data e ora in UTC e identificativo dell’ascolto. Ordina dal più recente e, a parità di data e ora, per identificativo dell’ascolto decrescente.',
+    expectedQuery: `
+      SELECT u.nome_utente, b.titolo, ar.nome, a.data_ora, a.id
+      FROM ascolti AS a
+      JOIN utenti AS u ON u.id = a.utente_id
+      JOIN brani AS b ON b.id = a.brano_id
+      JOIN album AS al ON al.id = b.album_id
+      JOIN artisti AS ar ON ar.id = al.artista_id
+      WHERE u.paese = ar.paese AND a.secondi_ascoltati = b.durata_secondi
+      ORDER BY a.data_ora DESC, a.id DESC
+      LIMIT 10`,
+    hints: [
+      'Da ogni ascolto puoi risalire sia all’utente sia all’artista, seguendo due percorsi distinti nello schema.',
+      'Confronta i paesi e le due durate dopo le join. Scegli i dieci eventi soltanto dopo aver completato l’ordinamento.',
+    ],
+    tables: ['ascolti', 'utenti', 'brani', 'album', 'artisti'],
+  },
 ];
 
 export default exercises;
