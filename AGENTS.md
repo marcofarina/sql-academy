@@ -118,7 +118,9 @@ Repo git indipendente dentro il workspace `~/Developer/github/`, ignorato dal re
 
 | 2026-12-14 | F13 di `verifiche-v1` completata. Rivafrequenza ha cento esercizi, con i nuovi 28 di aggregazione e 22 di sottoquery e viste. Superati i confronti SQLite, i controlli automatici e il collaudo di dieci esercizi in Chrome. |
 
-**Prossimo passo** — F14 (musica in streaming, uscita dalla bozza e collaudo della verifica). In alternativa, F10 del piano `mondi-v1` (Sherlock Holmes: dominio, database e traccia, Claude Opus o Codex Sol). Restano anche le prove di Stranger Things sul sito pubblicato con lo zaino aperto, l’anteprima nei servizi di condivisione e l’uso senza rete.
+| 2026-12-14 | F14 di `verifiche-v1` in corso: Rivafrequenza fuori dalla bozza e riservata; verifiche automatiche e suite end-to-end superate. Resta il collaudo manuale della fase. |
+
+**Prossimo passo** — completare F14 (collaudo manuale della verifica). In alternativa, F10 del piano `mondi-v1` (Sherlock Holmes: dominio, database e traccia, Claude Opus o Codex Sol). Restano anche le prove di Stranger Things sul sito pubblicato con lo zaino aperto, l’anteprima nei servizi di condivisione e l’uso senza rete.
 
 ## Requisiti di Marco
 
