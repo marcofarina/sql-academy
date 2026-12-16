@@ -68,22 +68,39 @@ export function orderByLevel(
   return [...groups.keys()].sort((a, b) => a - b).flatMap((key) => shuffle(groups.get(key) ?? [], random));
 }
 
+/** Zona del tavolo in cui può stare l’angolo in alto a sinistra di una locandina, in px. */
+export interface TableArea {
+  width: number;
+  /** Il più alto e il più basso fra i bordi superiori possibili. */
+  top: number;
+  bottom: number;
+}
+
 /**
- * Lancia `count` locandine su un tavolo largo `width`: fasce orizzontali uguali
- * assegnate a caso, scarto di ±70 px, fra 250 e 460 px dall’alto, inclinazione
- * fra −15° e +15°. Le locandine restano dentro il tavolo.
+ * Lancia `count` locandine su tutto il tavolo sotto il titolo: una griglia di
+ * celle uguali (una, due o tre righe, secondo l’altezza disponibile), assegnate
+ * a caso, con uno scarto orizzontale fino a ±70 px, un punto a caso nell’altezza
+ * della cella e un’inclinazione fra −15° e +15°. Le locandine restano nell’area.
  */
-export function scatter(count: number, width: number, random: () => number = Math.random): Placement[] {
-  const bands = shuffle(
-    Array.from({ length: count }, (_, i) => i),
+export function scatter(count: number, area: TableArea, random: () => number = Math.random): Placement[] {
+  const { width, top } = area;
+  const bottom = Math.max(top, area.bottom);
+  const rows = clamp(Math.floor((bottom - top) / (POSTER_HEIGHT * 0.6)) + 1, 1, 3);
+  const columns = Math.ceil(count / rows);
+  const cellWidth = width / columns;
+  const cellHeight = (bottom - top) / rows;
+  const cells = shuffle(
+    Array.from({ length: rows * columns }, (_, i) => i),
     random,
-  );
-  const bandWidth = width / count;
-  return bands.map((band) => {
-    const centre = bandWidth * (band + 0.5) + between(random, -70, 70);
+  ).slice(0, count);
+  return cells.map((cell) => {
+    const row = Math.floor(cell / columns);
+    const column = cell % columns;
+    const shift = Math.min(70, cellWidth * 0.3);
+    const centre = cellWidth * (column + 0.5) + between(random, -shift, shift);
     return {
       x: clamp(centre - POSTER_WIDTH / 2, 0, Math.max(0, width - POSTER_WIDTH)),
-      y: between(random, 250, 460),
+      y: top + cellHeight * row + between(random, 0, cellHeight),
       rotate: between(random, -15, 15),
       scale: 1,
     };

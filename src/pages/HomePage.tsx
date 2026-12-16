@@ -24,6 +24,7 @@ import {
   throwStarts,
   transformOf,
   type Placement,
+  type TableArea,
   type UpcomingWorld,
   UPCOMING_WORLDS,
 } from './homeLayout.ts';
@@ -154,6 +155,19 @@ export function HomePage({ themes }: { themes: Theme[] }) {
     return () => observer.disconnect();
   }, []);
 
+  /**
+   * Zona di lancio: sotto il titolo e fino al fondo della parte del tavolo che
+   * si vede senza scorrere, con un margine per l’inclinazione delle locandine.
+   */
+  const tableArea = useCallback((width: number): TableArea => {
+    const table = tableRef.current;
+    const intro = table?.parentElement?.querySelector<HTMLElement>('.home-intro');
+    if (!table || !intro) return { width, top: 250, bottom: 460 };
+    const tableTop = table.getBoundingClientRect().top + window.scrollY;
+    const visible = Math.min(table.clientHeight, window.innerHeight - tableTop);
+    return { width, top: intro.offsetTop + intro.offsetHeight + 32, bottom: visible - POSTER_HEIGHT - 32 };
+  }, []);
+
   /** Fa volare le locandine verso le posizioni correnti, tutte insieme, ciascuna con la sua durata. */
   const fly = useCallback(() => {
     if (reducedMotion) return;
@@ -165,7 +179,7 @@ export function HomePage({ themes }: { themes: Theme[] }) {
   /** Primo lancio: le locandine partono ferme da sotto la pagina e volano al loro posto. */
   const throwIn = useCallback(
     (width: number, height: number) => {
-      const targets = scatter(count, width);
+      const targets = scatter(count, tableArea(width));
       setScattered(targets);
       if (reducedMotion) return;
       const arrivals = isDeck ? targets.map((_, i) => deckPlacement(i, width)) : targets;
@@ -178,7 +192,7 @@ export function HomePage({ themes }: { themes: Theme[] }) {
         }),
       );
     },
-    [count, isDeck, reducedMotion, fly],
+    [count, isDeck, reducedMotion, fly, tableArea],
   );
 
   // Il primo lancio parte appena il tavolo ha una misura.
@@ -249,7 +263,7 @@ export function HomePage({ themes }: { themes: Theme[] }) {
   const reshuffle = () => {
     if (!size) return;
     setOpen(null);
-    setScattered(scatter(count, size.width));
+    setScattered(scatter(count, tableArea(size.width)));
     setStack(orderByLevel(posters.map(posterEntry)).reverse());
     fly();
   };

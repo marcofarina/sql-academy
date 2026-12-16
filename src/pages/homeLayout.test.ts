@@ -10,22 +10,30 @@ const stats = (names: string[], exercises: number): ThemeStats => ({
 });
 
 describe('scatter', () => {
-  it('mette una locandina per fascia, dentro il tavolo, nei limiti della specifica', () => {
+  it('distribuisce le locandine su tutta l’area, dentro il tavolo, nei limiti della specifica', () => {
+    const area = { width: 1280, top: 200, bottom: 560 };
     for (const seed of [0, 0.25, 0.5, 0.99]) {
       let n = seed;
       const random = () => (n = (n * 9301 + 0.49297) % 1);
-      const placements = scatter(4, 1280, random);
-      expect(placements).toHaveLength(4);
-      const bands = placements.map((p) => Math.floor((p.x + POSTER_WIDTH / 2 + 70) / 320)).sort();
-      expect(new Set(bands).size).toBeGreaterThanOrEqual(3);
+      const placements = scatter(10, area, random);
+      expect(placements).toHaveLength(10);
+      const columns = new Set(placements.map((p) => Math.floor((p.x + POSTER_WIDTH / 2) / 256)));
+      expect(columns.size).toBeGreaterThanOrEqual(4);
+      expect(placements.some((p) => p.y < 380)).toBe(true);
+      expect(placements.some((p) => p.y > 380)).toBe(true);
       for (const p of placements) {
         expect(p.x).toBeGreaterThanOrEqual(0);
         expect(p.x).toBeLessThanOrEqual(1280 - POSTER_WIDTH);
-        expect(p.y).toBeGreaterThanOrEqual(250);
-        expect(p.y).toBeLessThanOrEqual(460);
+        expect(p.y).toBeGreaterThanOrEqual(area.top);
+        expect(p.y).toBeLessThanOrEqual(area.bottom);
         expect(Math.abs(p.rotate)).toBeLessThanOrEqual(15);
       }
     }
+  });
+
+  it('con poco spazio in altezza usa una riga sola, dal bordo superiore dell’area', () => {
+    const placements = scatter(4, { width: 1280, top: 300, bottom: 250 });
+    for (const p of placements) expect(p.y).toBe(300);
   });
 });
 
