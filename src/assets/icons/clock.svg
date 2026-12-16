@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- RB Icons · clock -->
+  <path class="rb-secondary" fill="currentColor" opacity=".4" d="M0 256A256 256 0 0 1 512 256A256 256 0 0 1 0 256ZM280 104A24 24 0 0 0 232 104V214.4A48 48 0 0 0 278 298.7L355 348.2A24 24 0 1 0 381 307.8L303.9 258.3A48 48 0 0 0 280 214.4Z"/>
+  <path class="rb-primary" fill="currentColor" d="M280 214.4A48 48 0 0 1 303.9 258.3L381 307.8A24 24 0 1 1 355 348.2L278 298.7A48 48 0 0 1 232 214.4V104A24 24 0 0 1 280 104Z"/>
+</svg>

@@ -3,8 +3,8 @@ import { useState, type FormEvent } from 'react';
 import { Icon } from '../icons/Icon.tsx';
 import { makeSebFile } from './seb.ts';
 
-/** Chiede le password per il solo scaricamento corrente. */
-export function SebDownload({ link }: { link: string }) {
+/** Chiede le password per il solo scaricamento corrente, in una riga che si apre. */
+export function SebDownload({ link, open, onToggle }: { link: string; open: boolean; onToggle(): void }) {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   const [openingPassword, setOpeningPassword] = useState('');
@@ -44,22 +44,31 @@ export function SebDownload({ link }: { link: string }) {
     }
   }
 
-  return <section className="zaino-scheda">
-    <h2><Icon name="shield-check" /> Safe Exam Browser</h2>
-    <p>Se la scuola usa Safe Exam Browser, distribuisci il file .seb al posto del link.</p>
-    <form onSubmit={download} autoComplete="off">
+  return <section className="v-group">
+    <button type="button" className="v-row verifica-seb-toggle" aria-expanded={open} aria-controls="verifica-seb"
+      onClick={onToggle}>
+      <Icon name="shield-check" />
+      <span className="v-row-main">
+        <span className="v-row-title">Safe Exam Browser</span>
+        <span className="v-row-meta">Un file .seb da distribuire al posto del link</span>
+      </span>
+      <Icon name="circle-chevron-down" />
+    </button>
+    <form id="verifica-seb" className="verifica-seb-form" hidden={!open} onSubmit={download} autoComplete="off">
+      <p>Dentro SEB lo studente non può uscire dalla prova. Il file si apre con una password che dai alla classe all’inizio.</p>
       <fieldset disabled={!link || busy}>
-        <label htmlFor="seb-opening">Password di apertura del file</label>
-        <input id="seb-opening" name="seb-opening" type="password" autoComplete="new-password" aria-describedby="seb-opening-help" required
+        <label htmlFor="seb-opening">Password di apertura</label>
+        <input id="seb-opening" className="v-field" name="seb-opening" type="password" autoComplete="new-password" aria-describedby="seb-opening-help" required
           onFocus={() => setOpeningPassword('')} />
-        <p id="seb-opening-help" className="hint-text">Scegli una password difficile da indovinare. Comunicala agli studenti all’inizio della prova. Se la perdi, genera un nuovo file.</p>
-        <label htmlFor="seb-quit">Password di uscita (facoltativa)</label>
-        <input id="seb-quit" name="seb-quit" type="password" autoComplete="new-password" aria-describedby="seb-quit-help" />
-        <p id="seb-quit-help" className="hint-text">Tienila a portata di mano durante la prova. Serve per uscire manualmente se la prova si blocca. Se lasci il campo vuoto, resta disponibile il pulsante di uscita nel riepilogo.</p>
-        <button type="submit"><Icon name="download" /> Scarica il file per Safe Exam Browser</button>
+        <p id="seb-opening-help">Difficile da indovinare. Se la perdi, scarica un file nuovo.</p>
+        <label htmlFor="seb-quit">Password di uscita</label>
+        <input id="seb-quit" className="v-field" name="seb-quit" type="password" autoComplete="new-password" aria-describedby="seb-quit-help" />
+        <p id="seb-quit-help">Facoltativa: serve solo se la prova si blocca. Senza, lo studente esce dal riepilogo.</p>
+        <button type="submit" className="v-secondary"><Icon name="download" /> Scarica il file .seb</button>
       </fieldset>
+      {!link && <p>Il file si scarica quando la prova è completa.</p>}
+      {message && <p className="v-callout" data-tone="error" role="alert">{message}</p>}
+      {openingPassword && <p className="v-callout" data-tone="success" role="status"><span>Password di apertura appena usata: <strong>{openingPassword}</strong></span></p>}
     </form>
-    {message && <p role="alert">{message}</p>}
-    {openingPassword && <p role="status">Password di apertura appena usata <strong>{openingPassword}</strong></p>}
   </section>;
 }

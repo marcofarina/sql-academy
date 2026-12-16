@@ -3830,55 +3830,26 @@ button.link-button {
   }
 }
 
-.docente-tabs { display: flex; gap: .75rem; padding-bottom: 0; }
-.docente-tabs button[aria-pressed='true'], .verifica-grid button[aria-pressed='true'] { background: var(--color-accent); color: var(--color-accent-text); }
-.verifica-grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(280px, 1fr); gap: 24px; align-items: start; }
-.verifica-grid aside { position: sticky; top: 24px; }
-.verifica-grid label { display: inline-flex; flex-direction: column; gap: .35rem; margin: .4rem; }
-.verifica-grid .verifica-choice, .verifica-catalog label { display: inline-flex; flex-direction: row; align-items: center; }
-.verifica-catalog { max-height: 24rem; overflow: auto; display: flex; flex-direction: column; }
-.verifica-grid input[type='number'] { width: 6rem; }
-.verifica-grid aside input { width: 100%; }
-@media (max-width: 800px) { .verifica-grid { grid-template-columns: 1fr; } .verifica-grid aside { position: static; } }
-.verifica-grid input:not([type='checkbox']), .verifica-grid select { min-height: 46px; padding: 8px 12px; border: 1.5px solid var(--color-control-border); border-radius: 6px; background: var(--color-field); color: var(--color-text); font: inherit; }
-.verifica-grid aside label { display: flex; margin: 0; }
-.verifica-grid aside input { min-width: 0; }
-.docente-tabs { border-bottom: 1px solid var(--color-rule); }
-.docente-tabs a { display: inline-flex; align-items: center; min-height: 46px; padding: 0 16px; font-weight: 700; color: var(--color-text); text-decoration: none; }
-.docente-tabs a[aria-current='page'] { box-shadow: inset 0 -3px 0 var(--color-text); }
-.verifica-grid fieldset { border: 0; padding: 0; margin: 16px 0; }
-.verifica-grid fieldset button { margin: 4px; }
-.verifica-grid dl { display: grid; grid-template-columns: auto 1fr; gap: 8px 20px; }
-.verifica-grid dd { margin: 0; }
-/* Preparazione della verifica, nella veste neutra. */
+/* Schede della pagina del docente (docs/design/verifica.md). */
 .docente-heading { padding-bottom: 0; }
-.docente-tabs { padding-top: 0; }
-.verifica-grid .zaino-scheda { margin-bottom: 24px; }
-.verifica-grid .verifica-link-card { border: 1.5px solid var(--color-text); }
-.verifica-grid h2 .icon { vertical-align: middle; }
-.verifica-segments { display: inline-flex; flex-wrap: wrap; gap: 3px; padding: 3px; border: 1.5px solid var(--color-control-border); border-radius: 8px; }
-.verifica-segments button { min-height: 40px; border: 0; padding: 6px 12px; }
-.verifica-selected { padding-left: 32px; }
-.verifica-selected li { padding: 12px 0; border-bottom: 1px solid var(--color-rule); display: list-item; }
-.verifica-selected li > div:first-child { display: inline-flex; flex-direction: column; margin-right: 12px; }
-.verifica-selected li::marker { font-weight: 800; }
-.verifica-selected small, .verifica-catalog small, .verifica-chapters small, .verifica-counts small { display: block; color: var(--color-muted); }
-.verifica-actions { display: inline-flex; gap: 6px; margin-left: 12px; }
-.verifica-actions button { min-height: 36px; padding: 4px 10px; }
-.verifica-catalog-area { margin-top: 20px; }
-.verifica-catalog label { display: flex; padding: 8px; border-bottom: 1px solid var(--color-rule); }
-.verifica-counts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-.verifica-counts label { padding: 12px; border: 1px solid var(--color-rule); border-radius: 8px; }
-.verifica-counts .difficulty-ticks { margin-left: 4px; }
-.verifica-chapters { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 14px; }
-.verifica-grid .verifica-chapters label { padding: 12px; border: 1px solid var(--color-control-border); border-radius: 8px; }
-.verifica-grid .verifica-chapters label:has(input:checked) { border: 1.5px solid var(--color-text); }
-.verifica-grid .verifica-keywords { border: 0; margin: 16px 0; }
-.verifica-rules > div { display: grid; grid-template-columns: 180px minmax(0, 1fr); align-items: center; gap: 12px; margin: 16px 0; }
-.verifica-rules input[type='number'] { width: 84px; }
-.verifica-link-card > input { width: 100%; }
-@media (max-width: 700px) { .verifica-counts, .verifica-chapters { grid-template-columns: 1fr; } .verifica-rules > div { grid-template-columns: 1fr; } }
-.verifica-grid aside { top: calc(var(--site-navigation-height) + 24px); }
-.verifica-grid .difficulty-ticks { color: var(--color-control-border); }
-.verifica-grid .difficulty-ticks i { inline-size: 5px; block-size: 14px; }
-@media (max-width: 800px) { .verifica-grid aside { top: auto; } }
+.docente-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  padding-top: 0;
+  padding-bottom: 0;
+  border-bottom: 1px solid var(--color-rule);
+}
+.docente-tabs a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 46px;
+  padding: 0 14px;
+  font-weight: 700;
+  color: var(--color-muted);
+  text-decoration: none;
+}
+.docente-tabs a:hover { color: var(--color-text); }
+.docente-tabs a[aria-current='page'] { color: var(--color-text); box-shadow: inset 0 -2px 0 var(--color-text); }
+.docente-tabs .docente-tabs-guide { margin-inline-start: auto; }

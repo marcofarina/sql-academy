@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- RB Icons · arrow-up-right-from-square -->
+  <path class="rb-secondary" fill="currentColor" opacity=".4" d="M208 176H64V448H336V304A32 32 0 0 1 400 304V480A32 32 0 0 1 368 512H32A32 32 0 0 1 0 480V144A32 32 0 0 1 32 112H208A32 32 0 0 1 208 176Z"/>
+  <path class="rb-primary" fill="currentColor" d="M217.4 249.4L402.7 64H288A32 32 0 0 1 288 0H480A32 32 0 0 1 512 32V224A32 32 0 0 1 448 224V109.3L262.6 294.6A32 32 0 0 1 217.4 249.4Z"/>
+</svg>

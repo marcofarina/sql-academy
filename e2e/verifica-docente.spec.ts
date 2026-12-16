@@ -9,23 +9,24 @@ test('il docente prepara link fissi ed estratti e vede gli errori', async ({ bro
   page.on('pageerror', error => errors.push(error.message));
   page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
   await page.goto('/#/docente/verifica');
-  await page.getByRole('combobox', { name: 'Tema', exact: true }).selectOption('star-wars');
+  await page.getByRole('combobox', { name: 'Mondo', exact: true }).selectOption('star-wars');
   await page.getByRole('button', { name: 'Aggiungi dal catalogo' }).click();
   await page.getByLabel('Cerca', { exact: true }).fill('ex-001');
   await page.locator('.verifica-catalog input').first().check();
-  await page.getByRole('button', { name: 'Con tempo' }).click();
+  await page.getByRole('switch', { name: 'Tempo limite' }).click();
   await page.getByLabel('Minuti').fill('');
   await expect(page.getByRole('button', { name: 'Copia il link' })).toBeDisabled();
   await expect(page.getByText('NaN', { exact: true })).toHaveCount(0);
   await page.getByLabel('Minuti').fill('50');
-  await page.getByLabel('Titolo, facoltativo').fill('Prova SQL');
+  await page.getByLabel('Titolo', { exact: true }).fill('Prova SQL');
   await page.getByRole('button', { name: 'Copia il link' }).click();
-  await page.getByLabel('Password di apertura del file').fill('apertura di prova');
+  await page.getByRole('button', { name: /Safe Exam Browser/ }).click();
+  await page.getByLabel('Password di apertura', { exact: true }).fill('apertura di prova');
   const sebPending = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Scarica il file per Safe Exam Browser' }).click();
+  await page.getByRole('button', { name: 'Scarica il file .seb' }).click();
   const seb = await sebPending;
   expect(seb.suggestedFilename()).toBe('verifica-sql-academy.seb');
-  await expect(page.getByLabel('Password di apertura del file')).toHaveValue('');
+  await expect(page.getByLabel('Password di apertura', { exact: true })).toHaveValue('');
   await expect(page.getByText('apertura di prova', { exact: true })).toBeVisible();
   const fixed = await page.evaluate(() => navigator.clipboard.readText());
   expect(fixed).toContain('/verifica/1.f.50.n.f.60.1/Prova%20SQL');
@@ -33,7 +34,7 @@ test('il docente prepara link fissi ed estratti e vede gli errori', async ({ bro
   await page.getByRole('link', { name: 'Prova la verifica' }).click();
   const popup = await popupPromise;
   await expect(popup.getByRole('heading', { name: 'Prova SQL' })).toBeVisible();
-  await expect(popup.getByText('1, nello stesso ordine per tutti')).toBeVisible();
+  await expect(popup.getByText('nello stesso ordine per tutti')).toBeVisible();
   await popup.close();
 
   await page.getByRole('button', { name: 'Estratti per ogni studente' }).click();
@@ -43,7 +44,7 @@ test('il docente prepara link fissi ed estratti e vede gli errori', async ({ bro
   const difficult = page.getByLabel(/Difficili/);
   await difficult.fill('30');
   await expect(page.getByRole('button', { name: 'Copia il link' })).toBeDisabled();
-  await expect(page.getByLabel('Indirizzo')).toHaveValue(/abbastanza esercizi/);
+  await expect(page.getByText(/abbastanza esercizi/)).toBeVisible();
   await difficult.fill('0');
   await facile.fill('1');
   await page.getByRole('button', { name: 'Copia il link' }).click();
@@ -52,7 +53,7 @@ test('il docente prepara link fissi ed estratti e vede gli errori', async ({ bro
   const randomPopupPromise = page.waitForEvent('popup');
   await page.getByRole('link', { name: 'Prova la verifica' }).click();
   const randomPopup = await randomPopupPromise;
-  await expect(randomPopup.getByText('1 per la tua prova (1 facile)')).toBeVisible();
+  await expect(randomPopup.getByText('per la tua prova (1 facile)')).toBeVisible();
   await randomPopup.goto('/#/star-wars/verifica/2.f.0.n.s.60.1');
   await expect(randomPopup.getByRole('alert')).toContainText('non è valido');
   await page.getByRole('button', { name: 'Scuro' }).click();

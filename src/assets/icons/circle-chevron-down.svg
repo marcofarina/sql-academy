@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- RB Icons · circle-chevron-down -->
+  <path class="rb-secondary" fill="currentColor" opacity=".4" d="M0 256A256 256 0 0 1 512 256A256 256 0 0 1 0 256ZM166.6 177.4A32 32 0 0 0 121.4 222.6L233.4 334.6A32 32 0 0 0 278.6 334.6L390.6 222.6A32 32 0 0 0 345.4 177.4L256 266.7L166.6 177.4Z"/>
+  <path class="rb-primary" fill="currentColor" d="M166.6 177.4L256 266.7L345.4 177.4A32 32 0 0 1 390.6 222.6L278.6 334.6A32 32 0 0 1 233.4 334.6L121.4 222.6A32 32 0 0 1 166.6 177.4Z"/>
+</svg>

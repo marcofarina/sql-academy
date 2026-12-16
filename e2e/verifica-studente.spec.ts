@@ -61,8 +61,8 @@ test('prova fissa: risponde, verifica, consulta e riprende dopo un’uscita', as
   const closeButton = page.getByRole('button', { name: 'Consegna', exact: true });
   await closeButton.click();
   const confirmation = page.getByRole('dialog', { name: 'Consegnare la prova?' });
-  await expect(confirmation.getByText('Esercizi senza risposta (2).')).toBeVisible();
-  await expect(confirmation.getByText('Esercizi modificati dopo la verifica (1).')).toBeVisible();
+  await expect(confirmation).toContainText('Esercizio 2 · senza risposta');
+  await expect(confirmation).toContainText('Esercizio 1 · modificato dopo la verifica');
   await page.keyboard.press('Escape');
   await expect(closeButton).toBeFocused();
 
@@ -87,7 +87,7 @@ test('prova fissa: risponde, verifica, consulta e riprende dopo un’uscita', as
   await expect(cover).toBeVisible();
   await expect(cover.getByRole('button', { name: 'Torna alla prova' })).toBeFocused();
   await expect(editor).toHaveCount(0);
-  await expect(page.getByText('Uscite: 1')).toBeVisible();
+  await expect(page.getByText('1 uscita', { exact: true })).toBeVisible();
   await cover.getByRole('button', { name: 'Torna alla prova' }).click();
   await expect(editor).toHaveText('SELECT 1;');
   const attempt = await savedAttempt(page);
@@ -199,7 +199,7 @@ test.describe('schermo piccolo', () => {
 
   test('mostra il link da portare sul computer', async ({ page }) => {
     await page.goto(FIXED);
-    await expect(page.getByRole('heading', { name: 'Per eseguire questa prova è necessario un computer' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Questa prova si fa al computer' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Comincia a schermo intero' })).toHaveCount(0);
     await expect(page.getByRole('textbox', { name: 'Link della verifica' })).toHaveValue(/Prova%20fissa$/);
     expect(await savedAttempt(page)).toBeNull();

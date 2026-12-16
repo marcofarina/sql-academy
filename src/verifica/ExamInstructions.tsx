@@ -8,12 +8,7 @@ import type { Exercise } from '../themes/contract.ts';
 import type { Verifica } from './link.ts';
 import { selectExamExercises } from './selection.ts';
 
-import { HINT_LABEL } from './examLabels.ts';
-
-/** Segnaposto delle icone RB che mancano nelle risorse locali. */
-export function ExamIconPlaceholder() {
-  return <span className="exam-icon-placeholder" aria-hidden="true" />;
-}
+import { HINT_SHORT } from './examLabels.ts';
 
 /** Barra ridotta delle istruzioni e degli stati senza prova in corso. */
 export function ExamHeader({ themeTitle }: { themeTitle?: string }) {
@@ -28,7 +23,9 @@ export function ExamHeader({ themeTitle }: { themeTitle?: string }) {
 }
 
 /** Spiega quali dispositivi possono aprire la prova e permette di copiarne il link. */
-export function ExamDesktopNotice({ title, themeTitle, started }: { title: string; themeTitle: string; started: boolean }) {
+export function ExamDesktopNotice({ title, themeTitle, count, minutes, started }: {
+  title: string; themeTitle: string; count: number; minutes: number; started: boolean;
+}) {
   const [copy, setCopy] = useState('');
   async function copyLink() {
     try {
@@ -40,22 +37,23 @@ export function ExamDesktopNotice({ title, themeTitle, started }: { title: strin
   }
 
   return (
-    <>
+    <div className="vui">
       <ExamHeader />
       <main className="exam-desktop">
-        <ExamIconPlaceholder />
-        <h1>Per eseguire questa prova è necessario un computer</h1>
-        {started && <p>Hai già cominciato la verifica. Le risposte sono salvate nel browser che hai usato per iniziare.</p>}
-        <p>Apri lo stesso link da un computer con mouse o trackpad.</p>
-        <section className="exam-card">
+        <Icon name="desktop-computer" />
+        <h1>Questa prova si fa al computer</h1>
+        <p>{started ? 'Hai cominciato questa verifica su un computer: puoi continuarla solo lì. Le risposte sono salvate in quel browser.'
+          : 'La verifica si svolge a schermo intero, e su un telefono o un tablet non si può.'}</p>
+        {!started && <p>Apri lo stesso link da un computer con mouse o trackpad: quello della scuola o quello di casa.</p>}
+        <section className="v-group">
           <h2>{title}</h2>
-          <p>{themeTitle}</p>
-          <input aria-label="Link della verifica" value={window.location.href} readOnly />
+          <p>{themeTitle} · {count} {count === 1 ? 'esercizio' : 'esercizi'}{minutes ? ` · ${minutes} minuti` : ''}</p>
+          <input className="v-field" aria-label="Link della verifica" value={window.location.href} readOnly onFocus={(event) => event.currentTarget.select()} />
           <button type="button" className="primary" onClick={() => void copyLink()}><Icon name="copy" /> Copia il link</button>
-          <p role="status">{copy}</p>
+          <p role="status">{copy || 'Mandatelo per e-mail o in chat.'}</p>
         </section>
       </main>
-    </>
+    </div>
   );
 }
 
@@ -77,61 +75,55 @@ export function ExamInstructions({ title, themeTitle, config, exercises, seb, bu
     : '';
   const instructions = [
     ...(seb ? [] : [
-      [null, <>La prova comincia <strong>a schermo intero</strong>. Puoi uscirne, cambiare finestra o scheda e ricaricare la pagina. Il sito registra questi eventi con l’ora e la durata.</>],
-      ['file-lines', <>Se la prova si copre, premi «Torna alla prova». Il docente trova gli eventi nel riepilogo e nel file della prova.</>],
+      ['expand', <>La prova si svolge <strong>a schermo intero</strong>. Se esci, passi a un’altra finestra o ricarichi la pagina, la prova si copre e l’uscita <strong>si registra</strong> con l’ora e la durata. Il docente la vede nel riepilogo.</>],
     ] as const),
-    ['entity-relationship', <>Dalla barra della prova puoi consultare la traccia, lo schema ER e il modello logico.</>],
-    ['terminal-window', <>Il browser salva le query mentre scrivi.{!seb && ' Se la pagina si chiude, riapri lo stesso link nello stesso browser per riprendere.'} Se cade la rete, non ricaricare la pagina e continua nella stessa scheda.</>],
-    ['download', <>Alla fine scarica il <strong>file della prova</strong> e consegnalo come ti ha indicato il docente.{seb && ' Controlla che il file sia stato salvato prima di chiudere Safe Exam Browser.'}</>],
+    ['entity-relationship', <>Puoi consultare la traccia, lo schema ER e il modello logico. Il resto del sito resta chiuso fino alla fine.</>],
+    ['terminal-window', <>Le query si salvano in questo browser mentre scrivi.{!seb && ' Se la pagina si chiude, riapri lo stesso link qui e riprendi da dove eri.'} Se cade la rete, non ricaricare la pagina: continua nella stessa scheda.</>],
+    ['download', <>Alla fine scarichi il <strong>file della prova</strong> e lo consegni come dice il docente.{seb && ' Controlla che il file sia salvato prima di chiudere Safe Exam Browser.'}</>],
   ] as const;
 
   return (
-    <>
+    <div className="vui">
       <ExamHeader themeTitle={themeTitle} />
-      <main className="exam-instructions">
-        <section className="exam-intro">
-          <p className="exam-kicker">Verifica</p>
-          <h1>{title}</h1>
-          <h2>Prima di cominciare</h2>
-          <ul>
+      <main className="exam-page">
+        <p className="exam-kicker">Verifica</p>
+        <h1>{title}</h1>
+        <dl className="exam-facts">
+          <div><dt>Esercizi</dt><dd>{count}<small>{config.mode === 'f' ? 'nello stesso ordine per tutti' : `per la tua prova${breakdown ? ` (${breakdown})` : ''}`}</small></dd></div>
+          <div><dt>Tempo</dt><dd>{config.minutes ? `${config.minutes} min` : 'Libero'}<small>{config.minutes ? 'da quando cominci' : 'senza limite'}</small></dd></div>
+          <div><dt>Suggerimenti</dt><dd>{HINT_SHORT[config.hints]}<small>{config.hints === 'n' ? 'durante la prova' : 'senza costo'}</small></dd></div>
+          <div><dt>Punti</dt><dd>{points}<small>{config.feedback === 's' ? 'esito dopo ogni verifica' : 'esito alla fine'}</small></dd></div>
+        </dl>
+        {selection.missing > 0 && <p className="v-callout" data-tone="warning" role="status" style={{ marginBottom: 32 }}>
+          <Icon name="triangle-exclamation" />
+          <span>{count === 0 ? 'Gli esercizi richiesti non sono disponibili. Chiedi al docente un nuovo link.' :
+            `Esercizi mancanti rispetto al link del docente: ${selection.missing}. Puoi svolgere quelli disponibili.`}</span>
+        </p>}
+        <section className="v-section" aria-labelledby="exam-before-title">
+          <h2 className="v-label" id="exam-before-title">Prima di cominciare</h2>
+          <ul className="v-group exam-before">
             {instructions.map(([icon, text]) => (
-              <li key={icon ?? 'schermo-intero'}>{icon ? <Icon name={icon} /> : <ExamIconPlaceholder />}<span>{text}</span></li>
+              <li className="v-row" key={icon}><Icon name={icon} /><p>{text}</p></li>
             ))}
           </ul>
         </section>
-        <div className="exam-start">
-          <section className="exam-card">
-            <h2>Le regole di questa prova</h2>
-            <dl className="exam-rules">
-              <dt>Esercizi</dt><dd>{config.mode === 'f' ? `${count}, nello stesso ordine per tutti` : `${count} per la tua prova (${breakdown})`}</dd>
-              <dt>Tempo</dt><dd>{config.minutes ? `${config.minutes} min da quando cominci. Alla scadenza la prova si chiude da sola.` : 'Senza limite'}</dd>
-              <dt>Aiuti</dt><dd>{HINT_LABEL[config.hints]}</dd>
-              <dt>Esito</dt><dd>{config.feedback === 's' ? 'Dopo ogni verifica' : 'Alla fine. Durante la prova puoi eseguire le query e vedere le righe che restituiscono.'}</dd>
-              <dt>Punti</dt><dd>10, 20 o 30 a esercizio, secondo la difficoltà. {points} punti in tutto.</dd>
-            </dl>
-            {selection.missing > 0 && <p className="notice notice-warning" role="status"><Icon name="triangle-exclamation" />
-              {count === 0 ? 'Gli esercizi richiesti non sono disponibili. Chiedi al docente un nuovo link.' :
-                `Esercizi mancanti rispetto al link del docente: ${selection.missing}. Puoi svolgere quelli disponibili.`}
-            </p>}
-          </section>
-          {count > 0 && (
-            <form className="exam-card exam-name" onSubmit={(event) => {
-              event.preventDefault();
-              if (valid && !busy) onStart(name.trim());
-            }}>
-              <h2>Chi sei</h2>
-              <label htmlFor="exam-student">Nome e cognome</label>
-              <input id="exam-student" autoComplete="name" placeholder="Anna Bianchi" value={name}
-                onChange={(event) => setName(event.target.value)} aria-describedby="exam-name-info" />
-              <p id="exam-name-info">Il sito salva nome e cognome solo in questo browser e nel file che scarichi. Non li invia.</p>
-              {seb && <p className="notice">Sei in Safe Exam Browser. La prova si apre direttamente nell’app.</p>}
-              <button type="submit" className="primary" disabled={!valid || busy}><ExamIconPlaceholder /> {seb ? 'Comincia la prova' : 'Comincia a schermo intero'}</button>
-              {!valid && <p>Scrivi nome e cognome per cominciare.</p>}
-              {error && <p role="alert">{error}</p>}
-            </form>
-          )}
-        </div>
+        {count > 0 && (
+          <form className="v-group v-group-strong exam-start" aria-labelledby="exam-start-title" onSubmit={(event) => {
+            event.preventDefault();
+            if (valid && !busy) onStart(name.trim());
+          }}>
+            <h2 id="exam-start-title" className="v-sr-only">Chi sei</h2>
+            <label htmlFor="exam-student">Nome e cognome</label>
+            <input id="exam-student" className="v-field" autoComplete="name" placeholder="Anna Bianchi" value={name}
+              onChange={(event) => setName(event.target.value)} aria-describedby="exam-name-info" />
+            <p id="exam-name-info">Resta in questo browser e nel file della prova. Il sito non lo invia a nessuno.</p>
+            {seb && <p className="v-callout" data-tone="success"><Icon name="shield-check" /><span>Sei in Safe Exam Browser: la prova non chiede lo schermo intero.</span></p>}
+            <button type="submit" className="primary" disabled={!valid || busy}><Icon name="expand" /> {seb ? 'Comincia la prova' : 'Comincia a schermo intero'}</button>
+            <p>{valid ? (config.minutes ? 'Il tempo parte quando premi il pulsante.' : 'La prova comincia quando premi il pulsante.') : 'Scrivi nome e cognome per cominciare.'}</p>
+            {error && <p role="alert">{error}</p>}
+          </form>
+        )}
       </main>
-    </>
+    </div>
   );
 }

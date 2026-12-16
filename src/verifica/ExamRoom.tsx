@@ -9,7 +9,6 @@ import type { DatabaseSource } from '../sql/engine.ts';
 import type { Exercise, Theme } from '../themes/contract.ts';
 import { TraceText } from '../trace/TraceSection.tsx';
 import { DIFFICULTY_LABEL } from '../training/exercises.ts';
-import { ExamIconPlaceholder } from './ExamInstructions.tsx';
 import { ExamConfirmation } from './ExamConfirmation.tsx';
 import { ExamWorkspace } from './ExamWorkspace.tsx';
 import { answerLabel, answerStatus } from './examLabels.ts';
@@ -56,15 +55,15 @@ function Cover({ view, now, busy, error, closing, timedOut, onReturn }: {
   return (
     <section className="exam-cover" role="alertdialog" aria-modal="true" aria-labelledby="exam-cover-title" aria-describedby="exam-cover-info">
       <div>
-        <ExamIconPlaceholder />
+        <Icon name="eye-slash" />
         <h1 id="exam-cover-title">{timedOut ? 'Tempo scaduto' : closing ? 'Consegna in corso' : reloadOnly ? 'La pagina è stata ricaricata' : 'La prova è nascosta'}</h1>
         {closing ? <p id="exam-cover-info">Chiusura della prova in corso…</p> : <>
-          <p id="exam-cover-info">{exit ? `${reason} alle ${CLOCK.format(exit.at)}. Il docente vedrà l’uscita nel riepilogo, con l’ora e la durata.`
-            : reload ? `La pagina si è riaperta alle ${CLOCK.format(reload.at)}, dopo circa ${elapsed(reload.durata)}. Il docente vedrà la ricarica nel riepilogo.`
+          <p id="exam-cover-info">{exit ? `${reason} alle ${CLOCK.format(exit.at)}. L’uscita è registrata con l’ora e la durata, e il docente la vedrà nel riepilogo.`
+            : reload ? `La pagina si è riaperta alle ${CLOCK.format(reload.at)}, dopo circa ${elapsed(reload.durata)}. La ricarica è registrata e il docente la vedrà nel riepilogo.`
             : 'Il browser sta riaprendo il tentativo salvato.'}</p>
-          {exit && <p className="exam-cover-detail">Uscita n. {exitCount(view.attempt)} · finora {timer(now - exit.at)} · {exit.segnali.map((s) => SIGNALS[s].label).join(', ')}</p>}
-          <button ref={returnButton} type="button" disabled={busy} onClick={onReturn}><ExamIconPlaceholder /> Torna alla prova</button>
-          <p className="exam-cover-detail">Premi «Torna alla prova» per rientrare a schermo intero. Le query che hai scritto sono salvate in questo browser.</p>
+          {exit && <p className="exam-cover-detail">Uscita n. {exitCount(view.attempt)} · fuori da {timer(now - exit.at)} · {exit.segnali.map((s) => SIGNALS[s].label).join(', ')}</p>}
+          <button ref={returnButton} type="button" className="primary" disabled={busy} onClick={onReturn}><Icon name="expand" /> Torna alla prova</button>
+          <p className="exam-cover-note">{view.attempt.seb ? 'La prova si scopre e riprendi dall’esercizio dove eri.' : 'Il browser torna a schermo intero e la prova si scopre.'} Le tue query sono al sicuro.</p>
           {error && <p role="alert">{error}</p>}
         </>}
       </div>
@@ -107,7 +106,7 @@ export function ExamRoom({ theme, title, exam, exercises, source, schema, contro
   }
 
   return (
-    <main className="exam-room" data-covered={showCover} onKeyDown={(event) => {
+    <main className="exam-room vui" data-covered={showCover} onKeyDown={(event) => {
       if (!referenceVisible || event.key !== 'Escape') return;
       event.preventDefault();
       closePanel();
@@ -128,7 +127,7 @@ export function ExamRoom({ theme, title, exam, exercises, source, schema, contro
           </nav>
           <div className="exam-reference-buttons" role="group" aria-label="Consulta">
             {REFERENCE_KEYS.map((key) => (
-              <button type="button" key={key} aria-label={REFERENCES[key].title} aria-pressed={reference === key}
+              <button type="button" className="v-tertiary" key={key} aria-label={REFERENCES[key].title} aria-pressed={reference === key}
                 onClick={(event) => {
                   if (reference === key) closePanel();
                   else {
@@ -142,26 +141,27 @@ export function ExamRoom({ theme, title, exam, exercises, source, schema, contro
         <div className="exam-room-controls">
           {remaining !== null && (
             <div className="exam-counter exam-time" data-warning={low} role="timer" aria-label="Tempo residuo">
-              <ExamIconPlaceholder />{showCover && !timedOut && <span>Il tempo scorre</span>}<time>{timer(remaining)}</time>
+              <Icon name="clock" />{showCover && !timedOut && <span>Il tempo scorre</span>}<time>{timer(remaining)}</time>
             </div>
           )}
           {attempt.sblocco && <div className="exam-counter" data-warning="true">
-            Senza tempo · sbloccata alle {CLOCK.format(attempt.sblocco.at)}
+            <Icon name="lock-open" /> Senza tempo · sbloccata alle {CLOCK.format(attempt.sblocco.at)}
           </div>}
           <span className="exam-sr-only" role="status">{low && remaining > 0 ? 'Restano cinque minuti o meno.' : ''}</span>
           <div className="exam-counter" data-warning={exits > 0} role="status" aria-label={`Uscite registrate: ${exits}`}>
-            <ExamIconPlaceholder /> Uscite: {exits}
+            <Icon name="eye-slash" /> {exits} {exits === 1 ? 'uscita' : 'uscite'}
           </div>
-          <button type="button" className="exam-scheme" aria-label={`Passa allo schema ${scheme === 'chiaro' ? 'scuro' : 'chiaro'}`}
+          <button type="button" className="v-icon-button exam-scheme" aria-label={`Passa allo schema ${scheme === 'chiaro' ? 'scuro' : 'chiaro'}`}
             onClick={() => chooseSiteScheme(scheme === 'chiaro' ? 'scuro' : 'chiaro')}>
             <Icon name={scheme === 'chiaro' ? 'moon' : 'sun'} />
           </button>
           {!showCover && <ExamConfirmation title="Consegnare la prova?" label="Consegna" cancel="Torna alla prova"
             primary icon={<Icon name="flag-checkered" />} onConfirm={controller.submit}>
-            <p>La consegna salva le query che hai scritto negli editor e calcola il punteggio.</p>
-            {(empty.length > 0 || edited.length > 0) && <p>Controlla gli esercizi elencati qui sotto.</p>}
-            {empty.length > 0 && <p>Esercizi senza risposta ({empty.join(', ')}).</p>}
-            {edited.length > 0 && <p>Esercizi modificati dopo la verifica ({edited.join(', ')}).</p>}
+            <p>Dopo la consegna non puoi più cambiare le risposte. Il sito corregge le query che trova negli editor.</p>
+            {(empty.length > 0 || edited.length > 0) && <ul className="v-group" aria-label="Da controllare">
+              {empty.map((n) => <li className="v-row" data-tone="muted" key={`vuoto-${n}`}><Icon name="circle-minus" /><span><strong>Esercizio {n}</strong> · senza risposta</span></li>)}
+              {edited.map((n) => <li className="v-row" data-tone="warning" key={`modifica-${n}`}><Icon name="triangle-exclamation" /><span><strong>Esercizio {n}</strong> · modificato dopo la verifica</span></li>)}
+            </ul>}
           </ExamConfirmation>}
         </div>
       </header>
@@ -172,7 +172,7 @@ export function ExamRoom({ theme, title, exam, exercises, source, schema, contro
         {referenceVisible && (
           <aside className="exam-reference" role="dialog" aria-modal="false" aria-labelledby="exam-reference-title">
             <header><h2 id="exam-reference-title">{REFERENCES[reference].title}</h2>
-              <button ref={closeReference} type="button" onClick={closePanel}>Torna all’esercizio</button>
+              <button ref={closeReference} type="button" className="v-secondary" onClick={closePanel}>Torna all’esercizio</button>
             </header>
             <div className="exam-reference-content">
               {reference === 'trace' ? <TraceText theme={theme} /> :

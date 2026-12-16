@@ -351,11 +351,11 @@ function ConsegnaPage({ themes }: { themes: Theme[] }) {
 
 export function DocentePage({ themes, tab }: { themes: Theme[]; tab?: 'verifica' | 'correggi' }) {
   const ordinaryThemes = useMemo(() => themes.filter((theme) => !theme.manifest.reserved), [themes]);
-  return <><header className="page docente-heading"><h1>Pagina del docente</h1><p className="lead">Assegna esercizi da svolgere in addestramento o prepara una verifica e correggi i file consegnati dalla classe.</p></header>
-    <nav className="page docente-tabs" aria-label="Pagina del docente"><a href="#/docente" aria-current={!tab ? 'page' : undefined}>Consegna con un link</a><a href="#/docente/verifica" aria-current={tab === 'verifica' ? 'page' : undefined}>Verifica</a><a href="#/docente/correggi" aria-current={tab === 'correggi' ? 'page' : undefined}>Correggi le prove</a></nav>
+  return <><header className="page docente-heading"><h1>Pagina del docente</h1><p className="lead">Assegna esercizi, prepara una verifica e correggi i file che ti consegna la classe.</p></header>
+    <nav className="page docente-tabs" aria-label="Pagina del docente"><a href="#/docente" aria-current={!tab ? 'page' : undefined}>Consegna con un link</a><a href="#/docente/verifica" aria-current={tab === 'verifica' ? 'page' : undefined}>Verifica</a><a href="#/docente/correggi" aria-current={tab === 'correggi' ? 'page' : undefined}>Correggi le prove</a>
+      {tab && <span className="docente-tabs-guide vui"><TeacherExamGuide /></span>}</nav>
     {!tab ? <ConsegnaPage themes={ordinaryThemes} /> : tab === 'verifica' ? (
       <main className="page docente-page">
-        <TeacherExamGuide />
         <VerificaBuilder themes={themes} />
       </main>
     ) : <RegradePage themes={themes} />}

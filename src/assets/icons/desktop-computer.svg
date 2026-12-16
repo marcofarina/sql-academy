@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512">
+  <!-- RB Icons · desktop-computer -->
+  <path class="rb-secondary" fill="currentColor" opacity=".4" d="M32 0H544A32 32 0 0 1 576 32V352A32 32 0 0 1 544 384H32A32 32 0 0 1 0 352V32A32 32 0 0 1 32 0ZM64 48A16 16 0 0 0 48 64V320A16 16 0 0 0 64 336H512A16 16 0 0 0 528 320V64A16 16 0 0 0 512 48Z"/>
+  <path class="rb-primary" fill="currentColor" d="M240 384H336V464H424A24 24 0 0 1 424 512H152A24 24 0 0 1 152 464H240Z"/>
+</svg>

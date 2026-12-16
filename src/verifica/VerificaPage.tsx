@@ -25,13 +25,14 @@ type Load = { ready: LoadedExam } | { error: string };
 
 function ExamMessage({ title, themeTitle, message, error }: { title: string; themeTitle: string; message: string; error?: boolean }) {
   return (
-    <>
+    <div className="vui">
       <ExamHeader themeTitle={themeTitle} />
-      <main className="exam-message">
+      <main className="exam-page exam-message">
+        <p className="exam-kicker">Verifica</p>
         <h1>{title}</h1>
         <p role={error ? 'alert' : 'status'}>{message}</p>
       </main>
-    </>
+    </div>
   );
 }
 
@@ -48,7 +49,10 @@ function LoadedVerifica({ theme, data }: { theme: Theme; data: LoadedExam }) {
     return <ExamSummary title={title} themeTitle={themeTitle} exam={exam} exercises={exercises} attempt={attempt} controller={controller} />;
   }
   if (!controller.desktop) {
-    return <ExamDesktopNotice title={title} themeTitle={themeTitle} started={!!attempt && isOpen(attempt)} />;
+    const { config } = exam;
+    const count = config.mode === 'f' ? config.ids.length : Object.values(config.counts).reduce((n, c) => n + c, 0);
+    return <ExamDesktopNotice title={title} themeTitle={themeTitle} count={count} minutes={config.minutes}
+      started={!!attempt && isOpen(attempt)} />;
   }
   if (!attempt || controller.newAttempt) {
     if (schema.state.status === 'loading') {

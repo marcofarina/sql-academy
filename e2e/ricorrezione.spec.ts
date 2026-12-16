@@ -19,10 +19,11 @@ test('ricorregge tre file e protegge il CSV', async ({ page }) => {
   formula.esercizi[0].allaChiusura.query = 'WITH RECURSIVE n(x) AS (VALUES(1) UNION ALL SELECT x+1 FROM n) SELECT sum(x) FROM n;';
   await page.goto('/#/docente/correggi');
   await page.locator('input[type=file]').setInputFiles([original, altered, formula].map((data, i) => ({ name: `${i}.json`, mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(data)) })));
-  await expect(page.getByText('3 prove ricorrette · 0 file non accettati')).toBeVisible({ timeout: 30000 });
+  await expect(page.getByText('3 prove ricorrette')).toBeVisible({ timeout: 30000 });
   await expect(page.getByText('punti del file diversi dal ricalcolo').first()).toBeVisible();
   await page.getByRole('button', { name: '=1+1' }).click();
-  await expect(page.getByText(/tempo · 0 punti alla chiusura/)).toBeVisible();
+  await expect(page.getByText(/Tempo · 0 punti alla chiusura/)).toBeVisible();
+  await page.getByRole('dialog', { name: '=1+1' }).getByRole('button', { name: 'Chiudi' }).click();
   const csvPending = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Esporta CSV' }).click();
   const csv = await readFile(await (await csvPending).path(), 'utf8');
@@ -31,7 +32,8 @@ test('ricorregge tre file e protegge il CSV', async ({ page }) => {
   other.prova.titolo = 'Altra prova';
   other.prova.impronta = createHash('sha256').update([other.prova.tema, other.prova.codice, other.prova.titolo].join('\n')).digest('hex').slice(0, 12);
   await page.locator('input[type=file]').setInputFiles([original, other].map((data, i) => ({ name: `rifiutato-${i}.json`, mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(data)) })));
-  await expect(page.getByText('3 prove ricorrette · 2 file non accettati')).toBeVisible();
+  await expect(page.getByText('3 prove ricorrette')).toBeVisible();
+  await expect(page.getByText('2 file non accettati')).toBeVisible();
   await expect(page.getByText(/stessa ora di inizio/)).toBeVisible();
   await expect(page.getByText(/altra prova/)).toBeVisible();
 });

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- RB Icons · circle-info -->
+  <path class="rb-secondary" fill="currentColor" opacity=".4" d="M0 256A256 256 0 0 1 512 256A256 256 0 0 1 0 256ZM208 128A48 48 0 0 0 304 128A48 48 0 0 0 208 128ZM288 240A32 32 0 0 0 224 240V384A32 32 0 0 0 288 384V240Z"/>
+  <path class="rb-primary" fill="currentColor" d="M208 128A48 48 0 0 1 304 128A48 48 0 0 1 208 128ZM288 240V384A32 32 0 0 1 224 384V240A32 32 0 0 1 288 240Z"/>
+</svg>

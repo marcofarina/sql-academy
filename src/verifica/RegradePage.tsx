@@ -1,17 +1,79 @@
 /** Pagina docente per leggere e ricorreggere localmente i file della classe. */
-import { useRef, useState } from 'react';
+import { useRef, useState, type DragEvent } from 'react';
 import { Icon } from '../icons/Icon.tsx';
 import './verifica.css';
 import { engine } from '../sql/browser.ts';
 import type { Theme } from '../themes/contract.ts';
+import { LogRows } from './ExamSummary.tsx';
 import { sqlGrader } from './grading.ts';
 import { csvRows, readExamFile, regradeExam, type GradedExam } from './regrade.ts';
 
+const CLOCK = new Intl.DateTimeFormat('it-IT', { hour: 'numeric', minute: '2-digit' });
+const VERDICT: Record<string, string> = {
+  corretto: 'Corretta', sbagliato: 'Sbagliata', errore: 'Errore', tempo: 'Tempo', vuoto: 'Vuota',
+};
+const SIGNAL: Record<string, string> = { 'schermo-intero': 'schermo intero', fuoco: 'cambio di finestra', scheda: 'scheda nascosta' };
+type FileEvent = GradedExam['file']['registro'][number];
+
 const total = (answers: GradedExam['close']) => answers.reduce((n, a) => n + a.points, 0);
 const time = (s: string) => new Date(s).toLocaleString('it-IT');
+const clock = (s: string) => CLOCK.format(new Date(s));
 const count = (row: GradedExam, tipo: string) => row.file.registro.filter(e => e.tipo === tipo).length;
 const outside = (row: GradedExam) => row.file.registro.filter(e => e.tipo === 'uscita').reduce((n, e) => n + (e.durata ?? 0), 0);
+const hintsOf = (row: GradedExam) => row.file.esercizi.reduce((n, e) => n + e.suggerimenti, 0);
 const notes = (r: GradedExam) => [r.file.sblocco && `sbloccata ${time(r.file.sblocco.at)}`, r.file.chiusura.motivo === 'scadenza' && 'tempo scaduto', r.mismatch && 'punti del file diversi dal ricalcolo', r.exam.config.mode === 'e' && (r.reproducible ? 'estrazione confermata' : 'estrazione non riproducibile')].filter(Boolean).join(' · ');
+const shortNotes = (r: GradedExam) => [r.file.sblocco && `sbloccata alle ${clock(r.file.sblocco.at)}`, r.file.chiusura.motivo === 'scadenza' && 'tempo scaduto', r.mismatch && 'punti del file diversi dal ricalcolo', r.exam.config.mode === 'e' && (r.reproducible ? 'estrazione confermata' : 'estrazione non riproducibile')].filter(Boolean).join(' · ');
+const seconds = (s: number) => s < 60 ? `${s} s` : `${Math.floor(s / 60)} min ${s % 60} s`;
+
+function eventDetail(event: FileEvent, ids: readonly string[]) {
+  const exercise = event.esercizio ? `esercizio ${ids.indexOf(event.esercizio) + 1}` : '';
+  switch (event.tipo) {
+    case 'inizio': return event.seb ? 'in Safe Exam Browser' : 'nel browser';
+    case 'uscita': return [event.segnali?.map(s => SIGNAL[s] ?? s).join(', '), event.durata !== undefined && seconds(event.durata), exercise].filter(Boolean).join(' · ');
+    case 'ricarica': return event.durata !== undefined ? `pagina riaperta dopo circa ${seconds(event.durata)}` : 'pagina riaperta';
+    case 'incolla': return `${event.caratteri} ${event.caratteri === 1 ? 'carattere' : 'caratteri'} · ${exercise}`;
+    case 'aiuto': return `suggerimento ${event.suggerimento} · ${exercise}`;
+    case 'verifica': return `${(VERDICT[event.esito ?? ''] ?? event.esito ?? '').toLowerCase()} · ${exercise}`;
+    case 'sblocco': return 'ripresa senza limite di tempo';
+    case 'scaricamento': return 'richiesto il file della prova';
+    default: return exercise;
+  }
+}
+
+function Detail({ row, onClose }: { row: GradedExam; onClose(): void }) {
+  const { file } = row;
+  const ids = file.esercizi.map(e => e.id);
+  const ended = file.chiusuraFinale ?? file.chiusura;
+  return <>
+    <header className="v-sheet-head">
+      <div style={{ flex: 1 }}>
+        <h2 id="regrade-detail-title">{file.studente}</h2>
+        <p>Cominciata alle {clock(file.inizio)} · {file.chiusura.motivo === 'scadenza' ? 'tempo scaduto' : 'consegnata'} alle {clock(ended.at)} · <strong style={{ color: 'var(--color-text)' }}>{total(row.final ?? row.close)} su {row.maximum}</strong></p>
+      </div>
+      <button type="button" className="v-secondary" onClick={onClose}>Chiudi</button>
+    </header>
+    <div className="v-sheet-body regrade-sheet">
+      {row.mismatch && <p className="v-callout" data-tone="warning" style={{ marginBottom: 24 }}><Icon name="triangle-exclamation" />
+        <span>Il file dichiarava {file.punteggio.allaChiusura} punti alla chiusura; ricalcolati: {total(row.close)}. Conta il ricalcolo.{row.final && ` Finale dichiarato: ${file.punteggio.finale}; ricalcolato: ${total(row.final)}.`}</span></p>}
+      <section>
+        <h3>Le query, rieseguite</h3>
+        {row.close.map((answer, i) => <div className="regrade-answer" key={i}>
+          <header>{i + 1} · {row.exercises[i].title}
+            <span data-verdict={answer.verdict}>{VERDICT[answer.verdict] ?? answer.verdict} · {answer.points} punti alla chiusura</span></header>
+          {answer.query.trim() ? <pre className="regrade-query">{answer.query}</pre> : <p>Nessuna query.</p>}
+          {row.final && <>
+            <header style={{ marginTop: 12 }}>Finale<span data-verdict={row.final[i].verdict}>{VERDICT[row.final[i].verdict] ?? row.final[i].verdict} · {row.final[i].points} punti</span></header>
+            {row.final[i].query.trim() ? <pre className="regrade-query">{row.final[i].query}</pre> : <p>Nessuna query.</p>}
+          </>}
+        </div>)}
+      </section>
+      <section>
+        <h3>Registro</h3>
+        <LogRows events={file.registro} detail={(i) => eventDetail(file.registro[i], ids)} />
+      </section>
+    </div>
+  </>;
+}
 
 /** Carica più prove, mostra gli esiti e offre l’esportazione della tabella. */
 export function RegradePage({ themes }: { themes: Theme[] }) {
@@ -19,7 +81,10 @@ export function RegradePage({ themes }: { themes: Theme[] }) {
   const [errors, setErrors] = useState<{ name: string; reason: string }[]>([]);
   const [progress, setProgress] = useState('');
   const [opened, setOpened] = useState<string>();
+  const [over, setOver] = useState(false);
   const busy = useRef(false);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const opener = useRef<HTMLButtonElement | null>(null);
   const load = async (files: FileList | File[]) => {
     if (busy.current) return;
     busy.current = true;
@@ -31,7 +96,7 @@ export function RegradePage({ themes }: { themes: Theme[] }) {
       setProgress(`Ricorrezione: ${i + 1} di ${list.length} (${file.name})…`);
       try {
         const loaded = await readExamFile(file, themes);
-        if (next.length && loaded.exam.impronta !== next[0].exam.impronta) throw new Error('Il file è di un’altra prova.');
+        if (next.length && loaded.exam.impronta !== next[0].exam.impronta) throw new Error('È di un’altra prova.');
         if (next.some(r => r.file.studente.trim().toLocaleLowerCase('it-IT') === loaded.file.studente.trim().toLocaleLowerCase('it-IT') && r.file.inizio === loaded.file.inizio)) throw new Error('È già presente una prova con questo nome e la stessa ora di inizio.');
         const script = await loaded.theme.loadDatabaseScript();
         next.push(await regradeExam(loaded, sqlGrader(engine, { key: loaded.exam.tema, script })));
@@ -46,22 +111,114 @@ export function RegradePage({ themes }: { themes: Theme[] }) {
   };
   const rowKey = (r: GradedExam) => `${r.file.studente}\n${r.file.inizio}`;
   const sorted = [...rows].sort((a, b) => a.file.studente.localeCompare(b.file.studente, 'it'));
+  const openedRow = sorted.find(r => rowKey(r) === opened);
   const download = () => {
-    const data = [['Studente', 'Alla chiusura', 'Finale', 'Massimo', 'Soglia', 'Uscite', 'Fuori (secondi)', 'Ricariche', 'Incolla', 'Aiuti', 'Inizio', 'Chiusura', 'Chiusura finale', 'Note'], ...sorted.map(r => [r.file.studente, total(r.close), r.final ? total(r.final) : '', r.maximum, r.threshold, count(r, 'uscita'), outside(r), count(r, 'ricarica'), count(r, 'incolla'), r.file.esercizi.reduce((n, e) => n + e.suggerimenti, 0), time(r.file.inizio), time(r.file.chiusura.at), r.file.chiusuraFinale ? time(r.file.chiusuraFinale.at) : '', notes(r)])];
+    const data = [['Studente', 'Alla chiusura', 'Finale', 'Massimo', 'Soglia', 'Uscite', 'Fuori (secondi)', 'Ricariche', 'Incolla', 'Aiuti', 'Inizio', 'Chiusura', 'Chiusura finale', 'Note'], ...sorted.map(r => [r.file.studente, total(r.close), r.final ? total(r.final) : '', r.maximum, r.threshold, count(r, 'uscita'), outside(r), count(r, 'ricarica'), count(r, 'incolla'), hintsOf(r), time(r.file.inizio), time(r.file.chiusura.at), r.file.chiusuraFinale ? time(r.file.chiusuraFinale.at) : '', notes(r)])];
     const url = URL.createObjectURL(new Blob([csvRows(data)], { type: 'text/csv;charset=utf-8' }));
-    const link = document.createElement('a'); link.href = url; link.download = 'prove-classe.csv'; link.click(); URL.revokeObjectURL(url);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'prove-classe.csv';
+    link.click();
+    URL.revokeObjectURL(url);
   };
-  return <main className="page docente-page">
-    <h2>Correggi le prove</h2>
-    <div className="regrade-top"><section className="zaino-scheda regrade-drop" onDragOver={e => e.preventDefault()} onDrop={e => { e.preventDefault(); void load(e.dataTransfer.files); }}>
-      <h3>Trascina qui i file della classe</h3><p>Oppure scegli i file. Restano sul tuo computer: il sito li legge nel browser e riesegue le query.</p>
-      <label>Scegli i file <input type="file" accept=".json,application/json" multiple disabled={!!progress} onChange={e => { if (e.target.files) void load(e.target.files); e.target.value = ''; }} /></label>
-    </section><section className="zaino-scheda"><h3>La prova</h3>{rows[0] ? <><p>{rows[0].exam.titolo || 'Verifica'} · {rows[0].theme.manifest.title}</p><p>Impronta: {rows[0].exam.impronta} · soglia: {rows[0].exam.config.threshold}%</p></> : <p>Carica i file: la prova si riconosce dal primo.</p>}</section></div>
-    <p role="status">{progress}</p>
-    {rows.length > 0 && <section className="zaino-scheda regrade-class"><h3>La classe</h3><p>{rows.length} prove ricorrette · {errors.length} file non accettati</p><button type="button" className="primary" onClick={download}><Icon name="table" /> Esporta CSV</button><div className="table-scroll"><table className="catalog-table"><thead><tr><th>Studente</th><th>Alla chiusura</th><th>Finale</th><th>Esercizi</th><th>Uscite</th><th>Fuori</th><th>Ricariche</th><th>Incolla</th><th>Aiuti</th><th>Note</th></tr></thead><tbody>{sorted.map(r => <tr key={rowKey(r)}><td><button type="button" aria-expanded={opened === rowKey(r)} onClick={() => setOpened(opened === rowKey(r) ? undefined : rowKey(r))}>{r.file.studente}</button></td><td>{total(r.close)} / {r.maximum} (soglia {r.threshold})</td><td>{r.final ? total(r.final) : '—'}</td><td><span aria-label={(r.final ?? r.close).map((a, i) => `${i + 1}: ${a.verdict}`).join(', ')}>{(r.final ?? r.close).map((a, i) => <span key={i} aria-hidden="true" className={`regrade-mark regrade-mark-${a.verdict}`} />)}</span></td><td>{count(r, 'uscita')}</td><td>{outside(r)} s</td><td>{count(r, 'ricarica')}</td><td>{count(r, 'incolla')}</td><td>{r.file.esercizi.reduce((n, e) => n + e.suggerimenti, 0)}</td><td>{notes(r)}</td></tr>)}</tbody></table></div>
-    {sorted.filter(r => rowKey(r) === opened).map(r => <div className="regrade-detail" key={rowKey(r)}><h4>{r.file.studente} · le query, rieseguite</h4><p>Inizio: {time(r.file.inizio)} · chiusura: {time(r.file.chiusura.at)}{r.file.chiusuraFinale && ` · chiusura finale: ${time(r.file.chiusuraFinale.at)}`}</p>{r.close.map((a, i) => <div key={i}><strong>{r.exercises[i].title}: {a.verdict} · {a.points} punti alla chiusura</strong><pre className="regrade-query">{a.query}</pre>{r.final && <><strong>Finale: {r.final[i].verdict} · {r.final[i].points} punti</strong><pre className="regrade-query">{r.final[i].query}</pre></>}</div>)}{r.mismatch && <p>Il file dichiarava {r.file.punteggio.allaChiusura} punti alla chiusura; ricalcolati: {total(r.close)}. Conta il ricalcolo.{r.final && ` Finale dichiarato: ${r.file.punteggio.finale}; ricalcolato: ${total(r.final)}.`}</p>}<h4>Registro</h4><ul>{r.file.registro.map((e, i) => <li key={i}>{time(e.at)} · {e.tipo}{e.esercizio && ` · ${e.esercizio}`}{e.durata !== undefined && ` · ${e.durata} s`}{e.segnali && ` · ${e.segnali.join(', ')}`}{e.caratteri !== undefined && ` · ${e.caratteri} caratteri`}{e.suggerimento !== undefined && ` · suggerimento ${e.suggerimento}`}{e.esito && ` · ${e.esito}`}{e.seb !== undefined && ` · ${e.seb ? 'SEB' : 'browser'}`}</li>)}</ul></div>)}
+  const drop = (event: DragEvent) => {
+    event.preventDefault();
+    setOver(false);
+    void load(event.dataTransfer.files);
+  };
+  const closeDetail = () => dialog.current?.close();
+  const first = rows[0];
+  const config = first?.exam.config;
+  const fileInput = (label: string, primary: boolean) => (
+    <label className={`button ${primary ? 'primary' : 'v-secondary'}`}>
+      <Icon name="file-import" /> {label}
+      <input type="file" className="v-sr-only" accept=".json,application/json" multiple disabled={!!progress}
+        onChange={e => { if (e.target.files) void load(e.target.files); e.target.value = ''; }} />
+    </label>
+  );
+
+  return <main className="page docente-page regrade vui">
+    <h2 className="v-sr-only">Correggi le prove</h2>
+    {first && config && <div className="regrade-head">
+      <div>
+        <h2>{first.exam.titolo || 'Verifica'} <span>· {first.theme.manifest.title}</span></h2>
+        <p>{config.mode === 'f' ? `${first.exercises.length} esercizi uguali per tutti` : `${first.exercises.length} esercizi estratti per studente`}
+          {' · '}{config.minutes ? `${config.minutes} minuti` : 'senza limite di tempo'}
+          {' · '}il 6 vale {first.threshold} punti su {first.maximum} · impronta <span className="v-mono">{first.exam.impronta}</span></p>
+      </div>
+      <div className="regrade-actions">
+        {fileInput('Aggiungi file', false)}
+        <button type="button" className="primary" onClick={download}><Icon name="download" /> Esporta CSV</button>
+      </div>
+    </div>}
+
+    {!first && <section className={`regrade-drop`} data-over={over}
+      onDragOver={e => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)} onDrop={drop}>
+      <Icon name="file-import" />
+      <h2>Trascina qui i file della classe</h2>
+      <p>Sono i file .json che gli studenti scaricano alla fine della prova. Restano sul tuo computer: il sito li legge nel browser e riesegue le query.</p>
+      {fileInput('Scegli i file', true)}
     </section>}
-    {errors.length > 0 && <section className="notice notice-error"><h3><Icon name="triangle-exclamation" /> File non accettati</h3><ul>{errors.map((e, i) => <li key={i}><strong>{e.name}</strong>: {e.reason}</li>)}</ul></section>}
-    <p>Il sito ricalcola esiti e punti dalle query. Il registro proviene dal file consegnato e può essere stato modificato.</p>
+
+    <p className="v-note" role="status" style={{ margin: 0 }}>{progress}</p>
+
+    {errors.length > 0 && <div className="v-callout regrade-errors" data-tone="warning" role="alert">
+      <Icon name="triangle-exclamation" />
+      <div>
+        <strong>{errors.length === 1 ? '1 file non accettato' : `${errors.length} file non accettati`}</strong>
+        <ul>{errors.map((e, i) => <li key={i}><span className="v-mono" style={{ color: 'inherit' }}>{e.name}</span>: {e.reason}</li>)}</ul>
+      </div>
+    </div>}
+
+    {rows.length > 0 && <section className="v-group" aria-labelledby="regrade-class-title"
+      onDragOver={e => e.preventDefault()} onDrop={drop}>
+      <div className="regrade-class-head">
+        <h3 id="regrade-class-title">La classe</h3>
+        <p>{rows.length} {rows.length === 1 ? 'prova ricorretta' : 'prove ricorrette'}</p>
+      </div>
+      <div className="regrade-table">
+        <table>
+          <thead><tr>
+            <th scope="col">Studente</th><th scope="col" className="regrade-number">Punti</th><th scope="col">Esercizi</th>
+            <th scope="col" className="regrade-number">Uscite</th><th scope="col" className="regrade-number">Fuori</th>
+            <th scope="col" className="regrade-number">Ricariche</th><th scope="col" className="regrade-number">Incolla</th>
+            <th scope="col" className="regrade-number">Aiuti</th><th scope="col">Note</th>
+          </tr></thead>
+          <tbody>{sorted.map(r => {
+            const key = rowKey(r);
+            const exits = count(r, 'uscita');
+            const away = outside(r);
+            const pastes = count(r, 'incolla');
+            const note = shortNotes(r);
+            return <tr key={key} aria-current={opened === key ? 'true' : undefined}>
+              <td><button type="button" className="regrade-student" aria-haspopup="dialog" aria-expanded={opened === key} onClick={(event) => {
+                opener.current = event.currentTarget;
+                setOpened(key);
+                dialog.current?.showModal();
+              }}>{r.file.studente}</button></td>
+              <td className="regrade-points">{total(r.close)}{r.final && ` → ${total(r.final)}`}<small> / {r.maximum}</small></td>
+              <td><span className="regrade-marks" role="img" aria-label={(r.final ?? r.close).map((a, i) => `${i + 1} ${(VERDICT[a.verdict] ?? a.verdict).toLowerCase()}`).join(', ')}>
+                {(r.final ?? r.close).map((a, i) => <span key={i} className={`regrade-mark regrade-mark-${a.verdict}`} />)}</span></td>
+              <td className="regrade-number" data-warning={exits > 0}>{exits}</td>
+              <td className="regrade-number">{away ? seconds(away) : '—'}</td>
+              <td className="regrade-number" data-warning={count(r, 'ricarica') > 0}>{count(r, 'ricarica')}</td>
+              <td className="regrade-number" data-warning={pastes > 0}>{pastes}</td>
+              <td className="regrade-number">{hintsOf(r)}</td>
+              <td className="regrade-notes" data-warning={r.mismatch || (r.exam.config.mode === 'e' && !r.reproducible)}>{note || '—'}</td>
+            </tr>;
+          })}</tbody>
+        </table>
+      </div>
+    </section>}
+
+    <p className="v-note" style={{ margin: 0 }}>{rows.length
+      ? 'Esiti e punti si ricalcolano rieseguendo le query: quelli scritti nel file non contano. Il registro invece è quello del file, e uno studente potrebbe averlo ritoccato.'
+      : 'La prova si riconosce dal primo file. I file di altre prove vengono indicati e non entrano nella tabella.'}</p>
+
+    <dialog ref={dialog} className="v-sheet vui" aria-labelledby="regrade-detail-title"
+      onClose={() => { setOpened(undefined); opener.current?.focus(); }}
+      onClick={(event) => { if (event.target === dialog.current) closeDetail(); }}>
+      {openedRow && <Detail row={openedRow} onClose={closeDetail} />}
+    </dialog>
   </main>;
 }

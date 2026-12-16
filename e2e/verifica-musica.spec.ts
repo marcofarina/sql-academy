@@ -5,7 +5,7 @@ import { expect, test } from '@playwright/test';
 test('prepara e ricorregge una verifica di Rivafrequenza', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 820 });
   await page.goto('/#/docente/verifica');
-  await page.getByRole('combobox', { name: 'Tema', exact: true }).selectOption('musica');
+  await page.getByRole('combobox', { name: 'Mondo', exact: true }).selectOption('musica');
   await page.getByRole('button', { name: 'Aggiungi dal catalogo' }).click();
   await page.getByLabel('Cerca', { exact: true }).fill('ex-001');
   await page.locator('.verifica-catalog input').first().check();
@@ -24,6 +24,6 @@ test('prepara e ricorregge una verifica di Rivafrequenza', async ({ page }) => {
   expect(file.esercizi[0].allaChiusura.query).toBe("SELECT nome, genere_principale FROM artisti WHERE paese = 'Italia';");
   await page.goto('/#/docente/correggi');
   await page.locator('input[type=file]').setInputFiles({ name: 'prova.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(file)) });
-  await expect(page.getByText('1 prove ricorrette · 0 file non accettati')).toBeVisible({ timeout: 30000 });
+  await expect(page.getByText('1 prova ricorretta')).toBeVisible({ timeout: 30000 });
   await expect(page.getByRole('row', { name: /Anna Bianchi/ })).toContainText('10 / 10');
 });

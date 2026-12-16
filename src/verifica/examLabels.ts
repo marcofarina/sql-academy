@@ -3,6 +3,9 @@ import type { Answer } from './attempt.ts';
 
 export const HINT_LABEL = { n: 'Nessuno', p: 'Solo il primo suggerimento', t: 'Tutti i suggerimenti' } as const;
 
+/** Le stesse regole, brevi: nelle istruzioni e nei selettori. */
+export const HINT_SHORT = { n: 'Nessuno', p: 'Il primo', t: 'Tutti' } as const;
+
 const ANSWER_STATUS = {
   scritto: 'risposta scritta',
   corretto: 'risposta corretta',

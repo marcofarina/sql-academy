@@ -12,6 +12,7 @@ import { SqlError, SqlTimeoutError, type DatabaseSource, type ResultSet } from '
 import type { Exercise } from '../themes/contract.ts';
 import { DIFFICULTY_LABEL } from '../training/exercises.ts';
 import { HINT_LABEL, answerStatus } from './examLabels.ts';
+import { Ticks } from './ui.tsx';
 import type { Answer } from './attempt.ts';
 import { examVerdict } from './grading.ts';
 import type { Verifica } from './link.ts';
@@ -20,6 +21,10 @@ import type { useExam } from './useExam.ts';
 const LIMIT = 200;
 
 type Output = { result: ResultSet | null } | { sqlError: string } | { message: string };
+
+const VERIFIED_ICON = {
+  corretto: 'circle-check', sbagliato: 'circle-xmark', errore: 'circle-xmark', tempo: 'circle-xmark', modifica: 'triangle-exclamation',
+} as const;
 
 const VERIFIED_MESSAGE = {
   corretto: 'Verificata. Risposta corretta.',
@@ -79,21 +84,22 @@ export function ExamWorkspace({ exercise, answer, index, ids, config, source, ta
 
   return (
     <div className="exam-workspace">
-      <article className="exam-card exam-brief">
-        <p className="exam-kicker">Esercizio {index + 1} di {ids.length} · {DIFFICULTY_LABEL[exercise.difficulty].toLowerCase()} · {REWARD[exercise.difficulty]} punti</p>
+      <article className="exam-brief">
+        <p className="exam-kicker">Esercizio {index + 1} di {ids.length} · <Ticks difficulty={exercise.difficulty} /> {DIFFICULTY_LABEL[exercise.difficulty].toLowerCase()} · {REWARD[exercise.difficulty]} punti</p>
         <h2>{exercise.title}</h2>
         <p className="exam-prompt">{exercise.prompt}</p>
         {status in VERIFIED_MESSAGE && (
-          <p role="status" className={`notice notice-${status === 'corretto' ? 'success' : status === 'modifica' ? 'warning' : 'error'}`}>
-            {VERIFIED_MESSAGE[status as keyof typeof VERIFIED_MESSAGE]}
+          <p role="status" className="v-callout" data-tone={status === 'corretto' ? 'success' : status === 'modifica' ? 'warning' : 'error'}>
+            <Icon name={VERIFIED_ICON[status as keyof typeof VERIFIED_ICON]} />
+            <span>{VERIFIED_MESSAGE[status as keyof typeof VERIFIED_MESSAGE]}</span>
           </p>
         )}
         {config.hints !== 'n' && (
           <section className="exam-hints" aria-label="Aiuti">
-            <h3>Aiuti · {HINT_LABEL[config.hints].toLowerCase()}, senza costo</h3>
+            <h3>Suggerimenti · {HINT_LABEL[config.hints].toLowerCase()}, senza costo</h3>
             {hints.map((hint, i) => <p className="exam-hint" key={i}>{hint}</p>)}
             {answer.suggerimenti < hintLimit && (
-              <button type="button" onClick={() => dispatch({ tipo: 'aiuto', esercizio: exercise.id })}>
+              <button type="button" className="v-secondary" onClick={() => dispatch({ tipo: 'aiuto', esercizio: exercise.id })}>
                 <Icon name="lightbulb" /> Mostra il suggerimento{hintLimit > 1 ? ` ${answer.suggerimenti + 1} di ${hintLimit}` : ''}
               </button>
             )}
@@ -109,23 +115,23 @@ export function ExamWorkspace({ exercise, answer, index, ids, config, source, ta
           }}
           onPaste={(caratteri) => dispatch({ tipo: 'incolla', esercizio: exercise.id, caratteri })}
           onRun={() => void perform(false)} />
-        <div className="toolbar exam-editor-actions">
+        <div className="exam-editor-actions">
           <button type="button" className="primary" onClick={() => void perform(false)} disabled={!canRun}><Icon name="circle-play" /> Esegui</button>
           {config.feedback === 's' && (
-            <button type="button" onClick={() => void perform(true)} disabled={!canRun}><Icon name="circle-check" /> Verifica</button>
+            <button type="button" className="v-secondary" onClick={() => void perform(true)} disabled={!canRun}><Icon name="circle-check" /> Verifica</button>
           )}
           {answer.query && <span className="exam-saved">Salvata in questo browser</span>}
           <div className="exam-step-actions">
-            {index > 0 && <button type="button" onClick={() => dispatch({ tipo: 'navigazione', esercizio: ids[index - 1] })}><Icon name="circle-arrow-left" /> Precedente</button>}
-            {index + 1 < ids.length && <button type="button" onClick={() => dispatch({ tipo: 'navigazione', esercizio: ids[index + 1] })}>Successivo <Icon name="circle-arrow-right" /></button>}
+            {index > 0 && <button type="button" className="v-secondary" onClick={() => dispatch({ tipo: 'navigazione', esercizio: ids[index - 1] })}><Icon name="circle-arrow-left" /> Precedente</button>}
+            {index + 1 < ids.length && <button type="button" className="v-secondary" onClick={() => dispatch({ tipo: 'navigazione', esercizio: ids[index + 1] })}>Successivo <Icon name="circle-arrow-right" /></button>}
           </div>
         </div>
-        <div className="exam-card exam-result" aria-live="polite">
+        <div className="v-group exam-result" aria-live="polite">
           {busy ? <p>Esecuzione…</p> : !output ? <p>Esegui la query per vedere il risultato.</p>
             : 'sqlError' in output ? <SqlErrorNotice message={output.sqlError} tables={tables ?? EMPTY_TABLES} />
-            : 'message' in output ? <p className="notice notice-error">{output.message}</p>
+            : 'message' in output ? <p className="v-callout" data-tone="error"><Icon name="circle-xmark" /><span>{output.message}</span></p>
             : output.result ? <>
-              <p>{config.feedback === 'f' ? 'L’esito comparirà alla fine.' : 'Premi «Verifica» per controllare la risposta.'}</p>
+              <p className="exam-result-head">{config.feedback === 'f' ? 'L’esito comparirà alla fine.' : 'Premi «Verifica» per controllare la risposta.'}</p>
               <ResultTable resultSet={output.result} caption="Il tuo risultato" />
             </> : <p>La query non ha restituito un risultato.</p>}
         </div>
