@@ -403,16 +403,16 @@ h1 .icon-box {
 }
 
 .site-bar:not(.site-bar--theme) .site-ranking {
-  grid-column: 5;
-}
-
-.site-bar:not(.site-bar--theme) .zaino-link {
   grid-column: 4;
 }
 
-/* Le risorse per i docenti stanno fuori dai temi, prima dello zaino. */
-.site-teacher {
+.site-bar:not(.site-bar--theme) .zaino-link {
   grid-column: 3;
+}
+
+/* Le risorse per i docenti stanno fuori dai temi, dopo la classifica. */
+.site-teacher {
+  grid-column: 5;
   grid-row: 1;
   gap: 7px;
   min-height: 44px;
@@ -636,7 +636,7 @@ h1 .icon-box {
 
   .site-bar,
   .site-bar:not(.site-bar--theme) {
-    grid-template-columns: auto minmax(0, 1fr) 44px auto 44px;
+    grid-template-columns: auto minmax(0, 1fr) auto 44px 44px;
     grid-template-rows: 55px;
     column-gap: 6px;
     padding-inline: 12px;
@@ -697,10 +697,6 @@ h1 .icon-box {
   .site-teacher {
     grid-column: 5;
     justify-content: center;
-  }
-
-  .site-teacher {
-    grid-column: 3;
   }
 
   .site-bar.site-bar--theme {
@@ -3828,10 +3824,10 @@ button.link-button {
   touch-action: auto;
 }
 
-/* Barra fuori dai temi su telefono: zaino, classifica e selettore dello schema in fila. */
+/* Barra fuori dai temi su telefono: zaino, classifica, docenti e selettore dello schema in fila. */
 @media (max-width: 56rem) {
   .site-bar:not(.site-bar--theme) {
-    grid-template-columns: auto minmax(0, 1fr) auto 44px 44px auto;
+    grid-template-columns: auto minmax(0, 1fr) auto 44px 44px 44px auto;
   }
 
   .site-bar:not(.site-bar--theme) .zaino-link {
@@ -3842,8 +3838,12 @@ button.link-button {
     grid-column: 5;
   }
 
-  .site-bar:not(.site-bar--theme) .scheme-switch {
+  .site-bar:not(.site-bar--theme) .site-teacher {
     grid-column: 6;
+  }
+
+  .site-bar:not(.site-bar--theme) .scheme-switch {
+    grid-column: 7;
     grid-row: 1;
     margin-inline-start: 6px;
   }

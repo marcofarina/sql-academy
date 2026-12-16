@@ -71,17 +71,6 @@ export function SiteLayout(props: LayoutPage & { children: ReactNode }) {
               <span className="site-control-label">Guida</span>
             </button>
           )}
-          {page !== 'theme' && (
-            <a
-              className="site-teacher"
-              href={formatRoute({ page: 'docente' })}
-              aria-current={page === 'docente' ? 'page' : undefined}
-              aria-label="Per i docenti"
-            >
-              <Icon name="graduation-cap" />
-              <span className="site-control-label">Per i docenti</span>
-            </a>
-          )}
           <ZainoLink current={page === 'zaino'} />
           <a
             className="site-ranking"
@@ -92,6 +81,17 @@ export function SiteLayout(props: LayoutPage & { children: ReactNode }) {
             <Icon name="trophy" />
             <span className="site-control-label">Classifica</span>
           </a>
+          {page !== 'theme' && (
+            <a
+              className="site-teacher"
+              href={formatRoute({ page: 'docente' })}
+              aria-current={page === 'docente' ? 'page' : undefined}
+              aria-label="Per i docenti"
+            >
+              <Icon name="chalkboard-teacher" />
+              <span className="site-control-label">Per i docenti</span>
+            </a>
+          )}
           {theme ? theme.switcher : (
             <SchemeSwitch scheme={siteScheme} onChoose={chooseSiteScheme} icons={{ chiaro: { name: 'sun' }, scuro: { name: 'moon' } }} />
           )}
