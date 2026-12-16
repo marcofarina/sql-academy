@@ -3002,6 +3002,15 @@ button.link-button {
   color: var(--home-muted);
 }
 
+/* «Rimescola» sta in basso a destra, sopra le locandine: sul fondo del tavolo
+   o, se il tavolo è più alto della finestra, sul fondo della parte visibile. */
+.home-reshuffle {
+  position: absolute;
+  top: min(calc(100svh - var(--site-bar-height) - 78px), calc(100% - 78px));
+  right: 40px;
+  z-index: 500;
+}
+
 .home button {
   border-color: var(--home-control-border);
   border-radius: 6px;

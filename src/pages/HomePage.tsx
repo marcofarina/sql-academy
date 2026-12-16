@@ -339,19 +339,18 @@ export function HomePage({ themes }: { themes: Theme[] }) {
     <main className={isDeck ? 'home is-deck' : 'home'}>
       <div className="home-intro">
         <h1 className="home-title">Scegli un mondo, interroga il database.</h1>
-        <div className="home-aside">
-          {isDeck ? (
+        {isDeck && (
+          <div className="home-aside">
             <p>Sfoglia le locandine, toccane una per aprire la sua scheda.</p>
-          ) : (
-            <>
-              <p>Le locandine sono sul tavolo: spostale per scoprirle, cliccane una per aprire la sua scheda.</p>
-              <button type="button" onClick={reshuffle}>
-                <Icon name="dice" /> Rimescola
-              </button>
-            </>
-          )}
-        </div>
+          </div>
+        )}
       </div>
+
+      {!isDeck && (
+        <button type="button" className="home-reshuffle" onClick={reshuffle}>
+          <Icon name="dice" /> Rimescola
+        </button>
+      )}
 
       <div className="table-area" ref={tableRef}>
         {posters.map((poster, index) => {
