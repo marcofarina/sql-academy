@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512">
+  <!-- RB Icons · graduation-cap -->
+  <path class="rb-secondary" fill="currentColor" opacity=".4" d="M128 250.7L308.8 318A32 32 0 0 0 331.2 318L512 250.7V352C512 416 416 448 320 448C224 448 128 416 128 352ZM568 229.9L600 218V340.3A32 32 0 0 1 616 368V416A32 32 0 0 1 552 416V368A32 32 0 0 1 568 340.3Z"/>
+  <path class="rb-primary" fill="currentColor" d="M10.4 177L308.8 66A32 32 0 0 1 331.2 66L629.6 177A16 16 0 0 1 629.6 207L331.2 318A32 32 0 0 1 308.8 318L10.4 207A16 16 0 0 1 10.4 177Z"/>
+</svg>

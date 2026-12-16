@@ -282,6 +282,8 @@
 }
 .v-sheet[open] { display: flex; flex-direction: column; }
 .v-sheet::backdrop, .v-dialog::backdrop { background: var(--v-veil); }
+/* Con un pannello o una finestra aperti la pagina sotto non scorre. */
+html:has(.v-sheet[open], .v-dialog[open]) { overflow: hidden; scrollbar-gutter: stable; }
 .v-sheet-head {
   display: flex;
   align-items: flex-start;
