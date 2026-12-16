@@ -134,6 +134,8 @@ export function returnLink(hash: string | null, themeTitle: (id: string) => stri
     label = 'Torna all’informativa';
   } else if (route.page === 'docente') {
     label = 'Torna alla pagina per i docenti';
+  } else if (route.page === 'verifica') {
+    label = 'Torna alla verifica';
   }
   return { href: hash, label };
 }

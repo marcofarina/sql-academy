@@ -145,6 +145,8 @@ test('la pagina per i docenti', () => {
     expect(formatRoute({ page: 'docente', tab })).toBe(`#/docente/${tab}`);
   }
   expect(returnLink('#/docente', () => undefined)).toEqual({ href: '#/docente', label: 'Torna alla pagina per i docenti' });
+  const verifica = '#/star-wars/verifica/1.f.50.n.f.60.1/Prova%20SQL';
+  expect(returnLink(verifica, () => undefined)).toEqual({ href: verifica, label: 'Torna alla verifica' });
 });
 
 describe('rotta della verifica', () => {
