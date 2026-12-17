@@ -76,8 +76,7 @@ function Content({ section }: { section: Section }) {
       <li>Scegli «Safe Exam Browser» accanto al riepilogo della prova. Scrivi la password di firma, se vuoi i file firmati, e una password di apertura, poi scarica il file .seb. Se vuoi l’uscita manuale, imposta anche una password di uscita diversa e tienila a portata di mano.</li>
       <li>
         Distribuisci il file .seb al posto del link. All’inizio della prova comunica la password di apertura alla classe.
-        Con la password di firma, distribuisci il file .seb solo all’inizio della prova: chi lo apre fuori da SEB con la password
-        di apertura può leggere il link e la chiave della firma.
+        Se hai impostato la password di firma, distribuisci il file .seb solo all’inizio della prova, perché il file contiene la chiave della firma.
       </li>
       <li>A fine prova gli studenti attendono che il file sia salvato, poi usano «Chiudi Safe Exam Browser» dal riepilogo. Dopo aver chiuso l’app potrebbero non ritrovare il riepilogo.</li>
     </ol>
@@ -85,32 +84,17 @@ function Content({ section }: { section: Section }) {
   </>;
   return <>
     <h3>Limiti della verifica</h3>
-    <ul>
-      <li>
-        Nel browser normale lo studente può uscire dallo schermo intero, cambiare finestra o scheda e ricaricare la pagina:
-        il registro mostra ora e durata di ogni episodio. Anche con SEB lo studente può usare un altro dispositivo.
-        La dicitura «Safe Exam Browser rilevato» viene dal browser e non certifica l’ambiente della prova.
-      </li>
-      <li>
-        Esercizi e soluzioni sono nel codice pubblico, anche per i mondi riservati alle verifiche.
-        L’estrazione riduce la probabilità che due studenti abbiano gli stessi esercizi.
-      </li>
-      <li>
-        Senza password di firma il file della prova si può modificare prima della consegna. La ricorrezione ricalcola i punti
-        dalle query; nome, orari e registro sono quelli scritti nel file.
-      </li>
-      <li>
-        La firma si imposta solo con SEB, perché fuori da SEB lo studente vede il link e può ricavarne la chiave. Anche con SEB, chi conosce la
-        password di apertura può decifrare il file .seb e leggere la chiave prima o durante la prova. Dalla chiave si può tentare
-        di indovinare la password per tentativi, fuori dal sito: per questo serve una password lunga.
-      </li>
-      <li>
-        La firma non certifica gli orari, che vengono dall’orologio dello studente. Lo studente può anche rifare la prova da capo
-        e consegnare il tentativo migliore, firmato come il primo: lo mostrano l’ora di inizio e il registro.
-      </li>
-      <li>Se lo studente cancella i dati del sito dal browser, può cominciare un nuovo tentativo con un altro orario di inizio.</li>
-    </ul>
-    <p>Raccogli i file a fine ora e confronta il contatore delle uscite sullo schermo con gli orari del riepilogo.</p>
+    <p>
+      La modalità verifica funziona tutta nel browser dello studente, senza un server che segua la prova. Per questo il sito non può
+      garantire che la prova sia svolta senza aiuti esterni, né che il file consegnato sia quello prodotto alla fine della prova:
+      anche se è improbabile, esistono modi per alterare lo svolgimento o il file e ottenere un punteggio che lo studente non ha meritato.
+    </p>
+    <p>
+      Il registro delle uscite, la firma dei file e Safe Exam Browser rendono questi tentativi più difficili e più facili da notare,
+      ma non li escludono. Durante la prova sorveglia la classe come faresti con una verifica su carta. In correzione, tratta gli
+      avvisi e le firme non valide come indizi da chiarire con lo studente.
+    </p>
+    <p>Raccogli i file a fine ora e confronta il contatore delle uscite che vedi sullo schermo con gli orari del riepilogo.</p>
   </>;
 }
 

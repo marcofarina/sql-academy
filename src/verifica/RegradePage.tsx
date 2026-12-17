@@ -7,6 +7,7 @@ import type { Theme } from '../themes/contract.ts';
 import { LogRows } from './ExamSummary.tsx';
 import { sqlGrader } from './grading.ts';
 import { checkSignatures, csvRows, readExamFile, regradeExam, type GradedExam, type SignatureStatus } from './regrade.ts';
+import { formatGrade, LOWEST_GRADE, percentage, suggestedGrade } from './grade.ts';
 import { normalizePassword } from './signature.ts';
 import { TIME_WARNING_LABEL, timeWarnings, type TimeWarning } from './timeWarnings.ts';
 
@@ -25,6 +26,8 @@ const SIGNAL: Record<string, string> = { 'schermo-intero': 'schermo intero', fuo
 type FileEvent = GradedExam['file']['registro'][number];
 
 const total = (answers: GradedExam['close']) => answers.reduce((n, a) => n + a.points, 0);
+const percentOf = (r: GradedExam, answers: GradedExam['close']) => percentage(total(answers), r.maximum);
+const gradeOf = (r: GradedExam, answers: GradedExam['close']) => formatGrade(suggestedGrade(total(answers), r.maximum, r.threshold));
 const time = (s: string) => new Date(s).toLocaleString('it-IT');
 const clock = (s: string) => CLOCK.format(new Date(s));
 const count = (row: GradedExam, tipo: string) => row.file.registro.filter(e => e.tipo === tipo).length;
@@ -159,7 +162,7 @@ export function RegradePage({ themes }: { themes: Theme[] }) {
   const rowKey = (r: GradedExam) => `${r.file.studente}\n${r.file.inizio}`;
   const openedRow = sorted.find(r => rowKey(r) === opened);
   const download = () => {
-    const data = [['Studente', 'Alla chiusura', 'Finale', 'Massimo', 'Soglia', 'Uscite', 'Fuori (secondi)', 'Ricariche', 'Incolla', 'Aiuti', 'Inizio', 'Chiusura', 'Chiusura finale', 'Note', 'Firma', 'Avvisi'], ...sorted.map(r => [r.file.studente, total(r.close), r.final ? total(r.final) : '', r.maximum, r.threshold, count(r, 'uscita'), outside(r), count(r, 'ricarica'), count(r, 'incolla'), hintsOf(r), time(r.file.inizio), time(r.file.chiusura.at), r.file.chiusuraFinale ? time(r.file.chiusuraFinale.at) : '', notes(r), SIGNATURE[signatureOf(r) ?? 'non-controllata'].csv, warningsOf(r).map(w => TIME_WARNING_LABEL[w]).join('; ')])];
+    const data = [['Studente', 'Alla chiusura', 'Finale', 'Massimo', 'Soglia', 'Percentuale alla chiusura', 'Voto indicativo alla chiusura', 'Percentuale finale', 'Voto indicativo finale', 'Uscite', 'Fuori (secondi)', 'Ricariche', 'Incolla', 'Aiuti', 'Inizio', 'Chiusura', 'Chiusura finale', 'Note', 'Firma', 'Avvisi'], ...sorted.map(r => [r.file.studente, total(r.close), r.final ? total(r.final) : '', r.maximum, r.threshold, percentOf(r, r.close), gradeOf(r, r.close), r.final ? percentOf(r, r.final) : '', r.final ? gradeOf(r, r.final) : '', count(r, 'uscita'), outside(r), count(r, 'ricarica'), count(r, 'incolla'), hintsOf(r), time(r.file.inizio), time(r.file.chiusura.at), r.file.chiusuraFinale ? time(r.file.chiusuraFinale.at) : '', notes(r), SIGNATURE[signatureOf(r) ?? 'non-controllata'].csv, warningsOf(r).map(w => TIME_WARNING_LABEL[w]).join('; ')])];
     const url = URL.createObjectURL(new Blob([csvRows(data)], { type: 'text/csv;charset=utf-8' }));
     const link = document.createElement('a');
     link.href = url;
@@ -191,6 +194,7 @@ export function RegradePage({ themes }: { themes: Theme[] }) {
         <p>{config.mode === 'f' ? `${first.exercises.length} esercizi uguali per tutti` : `${first.exercises.length} esercizi estratti per studente`}
           {' · '}{config.minutes ? `${config.minutes} minuti` : 'senza limite di tempo'}
           {' · '}il 6 vale {first.threshold} punti su {first.maximum} · impronta <span className="v-mono">{first.exam.impronta}</span></p>
+        <p>Il voto indicativo è una proposta: 0 punti valgono {LOWEST_GRADE}, i punti del 6 valgono 6 e il massimo vale 10. Fra questi valori il voto cresce in proporzione ai punti ed è arrotondato al quarto di voto.</p>
       </div>
       <div className="regrade-actions">
         {fileInput('Aggiungi file', false)}
@@ -251,7 +255,8 @@ export function RegradePage({ themes }: { themes: Theme[] }) {
       <div className="regrade-table">
         <table>
           <thead><tr>
-            <th scope="col">Studente</th><th scope="col" className="regrade-number">Punti</th><th scope="col">Esercizi</th>
+            <th scope="col">Studente</th><th scope="col" className="regrade-number">Punti</th><th scope="col" className="regrade-number">Percentuale</th>
+            <th scope="col" className="regrade-number">Voto indicativo</th><th scope="col">Esercizi</th>
             <th scope="col" className="regrade-number">Uscite</th><th scope="col" className="regrade-number">Fuori</th>
             <th scope="col" className="regrade-number">Ricariche</th><th scope="col" className="regrade-number">Incolla</th>
             <th scope="col" className="regrade-number">Aiuti</th><th scope="col">Firma</th><th scope="col">Note</th>
@@ -271,6 +276,8 @@ export function RegradePage({ themes }: { themes: Theme[] }) {
                 dialog.current?.showModal();
               }}>{r.file.studente}</button></td>
               <td className="regrade-points">{total(r.close)}{r.final && ` → ${total(r.final)}`}<small> / {r.maximum}</small></td>
+              <td className="regrade-number">{percentOf(r, r.close)} %{r.final && ` → ${percentOf(r, r.final)} %`}</td>
+              <td className="regrade-grade">{gradeOf(r, r.close)}{r.final && ` → ${gradeOf(r, r.final)}`}</td>
               <td><span className="regrade-marks" role="img" aria-label={(r.final ?? r.close).map((a, i) => `${i + 1} ${(VERDICT[a.verdict] ?? a.verdict).toLowerCase()}`).join(', ')}>
                 {(r.final ?? r.close).map((a, i) => <span key={i} className={`regrade-mark regrade-mark-${a.verdict}`} />)}</span></td>
               <td className="regrade-number" data-warning={exits > 0}>{exits}</td>

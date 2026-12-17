@@ -862,6 +862,7 @@ html:has(.v-sheet[open], .v-dialog[open]) { overflow: hidden; scrollbar-gutter: 
 .regrade-table .regrade-number { text-align: end; font-variant-numeric: tabular-nums; }
 .regrade-table td.regrade-number[data-warning='true'] { color: var(--color-warning); font-weight: 700; }
 .regrade-table .regrade-points { text-align: end; white-space: nowrap; font: 800 24px/1 var(--font-display); }
+.regrade-table .regrade-grade { text-align: end; white-space: nowrap; font: 800 22px/1 var(--font-display); }
 .regrade-table .regrade-points small { font: 400 13px var(--font-body); color: var(--color-muted); }
 .regrade-table tr[aria-current='true'] td { background: var(--color-highlight); }
 .regrade-student {
