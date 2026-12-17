@@ -21,7 +21,9 @@ async function links(page: Page) {
   const signed = await field.inputValue();
   expect(unsigned).toMatch(/\/verifica\/1\.f\./);
   expect(signed).toMatch(/\/verifica\/2\.f\./);
-  return { unsigned, signed, key: signed.split('~')[1] };
+  await page.getByLabel('Titolo', { exact: true }).fill('Seconda verifica');
+  await expect(field).toHaveValue(/~[A-Za-z0-9_-]{43}\/Seconda%20verifica$/);
+  return { unsigned, signed, second: await field.inputValue(), key: signed.split('~')[1] };
 }
 
 async function deliver(page: Page, link: string) {
@@ -45,13 +47,12 @@ async function regrade(page: Page, files: unknown[], password: string) {
   await page.locator('input[type=file]').setInputFiles(files.map((data, i) => ({
     name: `${i}.json`, mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(data)),
   })));
-  await expect(page.getByText(files.length === 1 ? '1 prova ricorretta' : `${files.length} prove ricorrette`)).toBeVisible({ timeout: 30000 });
 }
 
 const signatureCells = (page: Page) => page.locator('td.regrade-signature');
 
 test('firma il file della prova e la controlla nella ricorrezione', async ({ page }) => {
-  const { unsigned, signed, key } = await links(page);
+  const { unsigned, signed, second, key } = await links(page);
 
   const good = await deliver(page, signed);
   expect(good.file).toMatchObject({ versione: 2, firma: { algoritmo: 'HMAC-SHA256' } });
@@ -85,6 +86,21 @@ test('firma il file della prova e la controlla nella ricorrezione', async ({ pag
   await expect(signatureCells(page)).toHaveAttribute('data-warning', 'true');
   await regrade(page, [v1], '');
   await expect(signatureCells(page)).toHaveText(['Senza firma']);
+
+  const other = await deliver(page, second);
+  const secondStudent = structuredClone(other.file);
+  secondStudent.studente = 'Clara Verdi';
+  await regrade(page, [good.file, other.file, secondStudent], PASSWORD);
+  const examPicker = page.getByLabel('Verifica da visualizzare');
+  await expect(examPicker.locator('option')).toHaveCount(2);
+  await expect(signatureCells(page)).toHaveText(['Valida']);
+  await examPicker.selectOption(other.file.prova.impronta);
+  await expect(signatureCells(page)).toHaveText(['Valida', 'File modificato']);
+  const pending = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Esporta CSV' }).click();
+  const csv = await readFile(await (await pending).path(), 'utf8');
+  expect(csv).toContain('"Clara Verdi"');
+  expect(csv.trimEnd().split('\r\n')).toHaveLength(3);
 });
 
 test('segnala gli orari incoerenti senza impedire ricorrezione ed esportazione', async ({ page }) => {

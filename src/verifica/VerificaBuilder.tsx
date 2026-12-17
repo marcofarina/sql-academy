@@ -73,7 +73,7 @@ export function VerificaBuilder({ themes }: { themes: Theme[] }) {
   const [copied, setCopied] = useState('');
   const [sebOpen, setSebOpen] = useState(false);
   const [password, setPassword] = useState('');
-  const [derived, setDerived] = useState<{ input: string; key: string }>();
+  const [derived, setDerived] = useState<{ input: string; key: string | null }>();
 
   useEffect(() => {
     if (!theme) return;
@@ -88,7 +88,8 @@ export function VerificaBuilder({ themes }: { themes: Theme[] }) {
   const counts = Object.fromEntries(DIFFICULTIES.map(d => [d, numeric(countInputs[d])])) as Record<Difficulty, number>;
   const minutes = numeric(minutesInput);
   const threshold = numeric(thresholdInput);
-  const signing = normalizePassword(password) !== '';
+  const secret = normalizePassword(password);
+  const signing = secret !== '';
   const base = { minutes: timed ? minutes : 0, hints, feedback, threshold, ...(signing ? { signed: true as const } : {}) };
   const config: Verifica = mode === 'f' ? { ...base, mode, ids } : { ...base, mode, counts, scope };
   const code = encodeVerifica(config);
@@ -106,13 +107,13 @@ export function VerificaBuilder({ themes }: { themes: Theme[] }) {
     : randomConfig && !enough(exercises, randomConfig) ? 'Non ci sono abbastanza esercizi per ogni difficoltà scelta.'
     : !decodeVerifica(code) ? 'La configurazione non può essere scritta nel link.'
     : signing && !passwordLongEnough(password) ? 'La password di controllo deve avere almeno dieci caratteri.' : '';
-  const clean = cleanTitle(title);
+  const clean = cleanTitle(title) ?? '';
   // La chiave si ricava dalla password e dall’identità della prova: cambia con mondo, codice e titolo.
-  const keyInput = signing && !invalid ? [themeId, code, clean ?? '', normalizePassword(password)].join('\n') : '';
-  const key = keyInput && derived?.input === keyInput ? derived.key : '';
-  const pending = keyInput !== '' && !key;
+  const keyInput = signing && !invalid ? [themeId, code, clean, secret].join('\n') : '';
+  const key = keyInput && derived?.input === keyInput ? derived.key : undefined;
+  const pending = keyInput !== '' && key === undefined;
   const linkCode = signing ? `${code}~${key}` : code;
-  const link = !invalid && !pending ? `${window.location.origin}${window.location.pathname}${formatRoute({ page: 'verifica', themeId, code: linkCode, ...(clean ? { title: clean } : {}) })}` : '';
+  const link = !invalid && (!signing || key) ? `${window.location.origin}${window.location.pathname}${formatRoute({ page: 'verifica', themeId, code: linkCode, ...(clean ? { title: clean } : {}) })}` : '';
   const max = mode === 'f' ? ids.reduce((n, id) => n + (DIFFICULTIES.indexOf(exercises.find(e => e.id === id)?.difficulty ?? 'facile') + 1) * 10, 0)
     : DIFFICULTIES.reduce((n, d, i) => n + Math.max(0, Number.isFinite(counts[d]) ? counts[d] : 0) * (i + 1) * 10, 0);
   const target = threshold >= 1 && threshold <= 100 ? Math.ceil(max * threshold / 100) : undefined;
@@ -137,14 +138,13 @@ export function VerificaBuilder({ themes }: { themes: Theme[] }) {
   useEffect(() => {
     if (!keyInput || derived?.input === keyInput) return;
     let cancelled = false;
-    const [tema, codice, titolo, secret] = keyInput.split('\n');
     const timer = setTimeout(() => {
-      deriveKey(secret, { tema, codice, titolo }, window.crypto.subtle)
+      deriveKey(secret, { tema: themeId, codice: code, titolo: clean }, window.crypto.subtle)
         .then(result => { if (!cancelled) setDerived({ input: keyInput, key: result }); })
-        .catch(() => {});
+        .catch(() => { if (!cancelled) setDerived({ input: keyInput, key: null }); });
     }, 300);
     return () => { cancelled = true; clearTimeout(timer); };
-  }, [keyInput, derived]);
+  }, [keyInput, derived, secret, themeId, code, clean]);
 
   async function copy() {
     try {
@@ -339,7 +339,10 @@ export function VerificaBuilder({ themes }: { themes: Theme[] }) {
             <div className="v-row v-row-wide">
               <label htmlFor="verifica-password">Password di controllo</label>
               <input id="verifica-password" className="v-field" type="password" autoComplete="new-password" value={password}
-                placeholder="Facoltativa, consigliata" aria-describedby="verifica-password-help" onChange={e => setPassword(e.target.value)} />
+                placeholder="Facoltativa, consigliata" aria-describedby="verifica-password-help" onChange={e => {
+                  setDerived(undefined);
+                  setPassword(e.target.value);
+                }} />
             </div>
           </div>
           <div className="v-note" id="verifica-password-help">
@@ -370,7 +373,8 @@ export function VerificaBuilder({ themes }: { themes: Theme[] }) {
             <p role="status">{copied === 'errore' ? 'Il link è selezionato: copialo con la tastiera.' : ''}</p>
             <p>«Prova la verifica» la apre in una scheda nuova. Il tuo tentativo resta in questo browser e si cancella con «Azzera i progressi».</p>
           </> : <>
-            <p className="v-callout" role="status"><Icon name="circle-info" /><span>{pending ? 'Preparazione della firma…' : <>Il link compare quando la prova è completa. <strong>{invalid}</strong></>}</span></p>
+            <p className="v-callout" role="status"><Icon name="circle-info" /><span>{pending ? 'Preparazione della firma…' : key === null ? 'Il browser non ha preparato la firma.' : <>Il link compare quando la prova è completa. <strong>{invalid}</strong></>}</span></p>
+            {key === null && <button type="button" className="v-secondary" onClick={() => setDerived(undefined)}>Riprova</button>}
             <div className="verifica-link-actions">
               <button type="button" className="primary" disabled><Icon name="copy" /> Copia il link</button>
             </div>

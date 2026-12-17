@@ -96,12 +96,13 @@ function Detail({ row, signature, warnings, checked, onClose }: {
 /** Carica più prove, mostra gli esiti e offre l’esportazione della tabella. */
 export function RegradePage({ themes }: { themes: Theme[] }) {
   const [rows, setRows] = useState<GradedExam[]>([]);
+  const [selectedExam, setSelectedExam] = useState('');
   const [errors, setErrors] = useState<{ name: string; reason: string }[]>([]);
   const [progress, setProgress] = useState('');
   const [opened, setOpened] = useState<string>();
   const [over, setOver] = useState(false);
   const [password, setPassword] = useState('');
-  const [signatures, setSignatures] = useState<{ rows: GradedExam[]; password: string; statuses: SignatureStatus[] }>();
+  const [signatures, setSignatures] = useState<{ rows: GradedExam[]; password: string; statuses?: SignatureStatus[] }>();
   const [now, setNow] = useState(() => Date.now());
   const busy = useRef(false);
   const dialog = useRef<HTMLDialogElement>(null);
@@ -117,16 +118,15 @@ export function RegradePage({ themes }: { themes: Theme[] }) {
       setProgress(`Ricorrezione: ${i + 1} di ${list.length} (${file.name})…`);
       try {
         const loaded = await readExamFile(file, themes);
-        if (next.length && loaded.exam.impronta !== next[0].exam.impronta) throw new Error('È di un’altra prova.');
-        if (next.some(r => r.file.studente.trim().toLocaleLowerCase('it-IT') === loaded.file.studente.trim().toLocaleLowerCase('it-IT') && r.file.inizio === loaded.file.inizio)) throw new Error('È già presente una prova con questo nome e la stessa ora di inizio.');
+        if (next.some(r => r.exam.impronta === loaded.exam.impronta && r.file.studente.trim().toLocaleLowerCase('it-IT') === loaded.file.studente.trim().toLocaleLowerCase('it-IT') && r.file.inizio === loaded.file.inizio)) throw new Error('È già presente una prova con questo nome e la stessa ora di inizio.');
         const script = await loaded.theme.loadDatabaseScript();
         next.push(await regradeExam(loaded, sqlGrader(engine, { key: loaded.exam.tema, script })));
-        setRows([...next]);
       } catch (error) {
         rejected.push({ name: file.name, reason: error instanceof Error ? error.message : 'Impossibile leggere o correggere il file.' });
         setErrors([...rejected]);
       }
     }
+    setRows(next);
     setProgress('');
     setNow(Date.now());
     busy.current = false;
@@ -137,25 +137,33 @@ export function RegradePage({ themes }: { themes: Theme[] }) {
     const timer = setTimeout(() => {
       checkSignatures(rows, secret, window.crypto.subtle)
         .then(statuses => { if (!cancelled) setSignatures({ rows, password: secret, statuses }); })
-        .catch(() => {});
+        .catch(() => { if (!cancelled) setSignatures({ rows, password: secret }); });
     }, 300);
     return () => { cancelled = true; clearTimeout(timer); };
   }, [rows, secret]);
-  const current = signatures?.rows === rows && signatures.password === secret ? signatures.statuses : undefined;
+  const result = signatures?.rows === rows && signatures.password === secret ? signatures : undefined;
+  const current = result?.statuses;
+  const checking = rows.length > 0 && !result;
   const signatureOf = (r: GradedExam) => current?.[rows.indexOf(r)];
   const warningList = timeWarnings(rows.map(r => ({ file: r.file, minutes: r.exam.config.minutes, impronta: r.exam.impronta })), now);
   const warningsOf = (r: GradedExam) => warningList[rows.indexOf(r)] ?? [];
   const checked = secret !== '';
-  const wrongPassword = checked && !!current && current.includes('non-valida') && !current.includes('valida');
+  const exams = new Map<string, GradedExam>();
+  for (const row of rows) {
+    if (!exams.has(row.exam.impronta)) exams.set(row.exam.impronta, row);
+  }
+  const activeExam = selectedExam || rows[0]?.exam.impronta;
+  const sorted = rows.filter(r => r.exam.impronta === activeExam).sort((a, b) => a.file.studente.localeCompare(b.file.studente, 'it'));
+  const visibleSignatures = sorted.map(signatureOf);
+  const wrongPassword = checked && visibleSignatures.includes('non-valida') && !visibleSignatures.includes('valida');
   const rowKey = (r: GradedExam) => `${r.file.studente}\n${r.file.inizio}`;
-  const sorted = [...rows].sort((a, b) => a.file.studente.localeCompare(b.file.studente, 'it'));
   const openedRow = sorted.find(r => rowKey(r) === opened);
   const download = () => {
     const data = [['Studente', 'Alla chiusura', 'Finale', 'Massimo', 'Soglia', 'Uscite', 'Fuori (secondi)', 'Ricariche', 'Incolla', 'Aiuti', 'Inizio', 'Chiusura', 'Chiusura finale', 'Note', 'Firma', 'Avvisi'], ...sorted.map(r => [r.file.studente, total(r.close), r.final ? total(r.final) : '', r.maximum, r.threshold, count(r, 'uscita'), outside(r), count(r, 'ricarica'), count(r, 'incolla'), hintsOf(r), time(r.file.inizio), time(r.file.chiusura.at), r.file.chiusuraFinale ? time(r.file.chiusuraFinale.at) : '', notes(r), SIGNATURE[signatureOf(r) ?? 'non-controllata'].csv, warningsOf(r).map(w => TIME_WARNING_LABEL[w]).join('; ')])];
     const url = URL.createObjectURL(new Blob([csvRows(data)], { type: 'text/csv;charset=utf-8' }));
     const link = document.createElement('a');
     link.href = url;
-    link.download = 'prove-classe.csv';
+    link.download = exams.size > 1 ? `prove-classe-${activeExam}.csv` : 'prove-classe.csv';
     link.click();
     URL.revokeObjectURL(url);
   };
@@ -165,7 +173,7 @@ export function RegradePage({ themes }: { themes: Theme[] }) {
     void load(event.dataTransfer.files);
   };
   const closeDetail = () => dialog.current?.close();
-  const first = rows[0];
+  const first = activeExam ? exams.get(activeExam) : undefined;
   const config = first?.exam.config;
   const fileInput = (label: string, primary: boolean) => (
     <label className={`button ${primary ? 'primary' : 'v-secondary'}`}>
@@ -186,7 +194,16 @@ export function RegradePage({ themes }: { themes: Theme[] }) {
       </div>
       <div className="regrade-actions">
         {fileInput('Aggiungi file', false)}
-        <button type="button" className="primary" onClick={download}><Icon name="download" /> Esporta CSV</button>
+        <button type="button" className="primary" disabled={checking || !!progress} onClick={download}><Icon name="download" /> Esporta CSV</button>
+      </div>
+    </div>}
+
+    {exams.size > 1 && <div className="v-group">
+      <div className="v-row v-row-wide">
+        <label htmlFor="regrade-exam">Verifica da visualizzare</label>
+        <select id="regrade-exam" className="v-field" value={activeExam} onChange={e => setSelectedExam(e.target.value)}>
+          {[...exams].map(([id, row]) => <option key={id} value={id}>{row.exam.titolo || 'Verifica'} · {row.theme.manifest.title} · {id}</option>)}
+        </select>
       </div>
     </div>}
 
@@ -212,7 +229,10 @@ export function RegradePage({ themes }: { themes: Theme[] }) {
     {wrongPassword && <p className="v-callout" data-tone="warning" role="alert"><Icon name="triangle-exclamation" />
       <span>Nessuna firma risulta valida: ricontrolla la password di controllo.</span></p>}
 
-    <p className="v-note" role="status" style={{ margin: 0 }}>{progress}</p>
+    {result && !current && <p className="v-callout" data-tone="warning" role="alert">
+      <Icon name="triangle-exclamation" /><span>Il browser non ha completato il controllo delle firme. Puoi esportare i risultati con le firme da controllare.</span></p>}
+
+    <p className="v-note" role="status" style={{ margin: 0 }}>{progress || (checking ? 'Controllo delle firme…' : '')}</p>
 
     {errors.length > 0 && <div className="v-callout regrade-errors" data-tone="warning" role="alert">
       <Icon name="triangle-exclamation" />
@@ -226,7 +246,7 @@ export function RegradePage({ themes }: { themes: Theme[] }) {
       onDragOver={e => e.preventDefault()} onDrop={drop}>
       <div className="regrade-class-head">
         <h3 id="regrade-class-title">La classe</h3>
-        <p>{rows.length} {rows.length === 1 ? 'prova ricorretta' : 'prove ricorrette'}</p>
+        <p>{sorted.length} {sorted.length === 1 ? 'prova ricorretta' : 'prove ricorrette'}</p>
       </div>
       <div className="regrade-table">
         <table>
@@ -258,7 +278,7 @@ export function RegradePage({ themes }: { themes: Theme[] }) {
               <td className="regrade-number" data-warning={count(r, 'ricarica') > 0}>{count(r, 'ricarica')}</td>
               <td className="regrade-number" data-warning={pastes > 0}>{pastes}</td>
               <td className="regrade-number">{hintsOf(r)}</td>
-              <td className="regrade-signature" data-warning={signatureWarning(signature, checked)}>{signature ? SIGNATURE[signature].label : '…'}</td>
+              <td className="regrade-signature" data-warning={signatureWarning(signature, checked)}>{checking ? '…' : SIGNATURE[signature ?? 'non-controllata'].label}</td>
               <td className="regrade-notes" data-warning={r.mismatch || (r.exam.config.mode === 'e' && !r.reproducible) || warnings.length > 0}>{note || '—'}</td>
             </tr>;
           })}</tbody>

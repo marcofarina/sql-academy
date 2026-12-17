@@ -46,9 +46,9 @@ function Content({ section }: { section: Section }) {
       dello studente e non lo invia.
     </p>
     <p>
-      In «Correggi le prove» carica insieme i file della stessa verifica. Il sito li legge nel tuo browser e riesegue le query per
-      ricalcolare esiti e punti. Scegli il nome di uno studente per vedere query e registro. Premi «Esporta CSV» per scaricare la
-      tabella della classe da aprire in un foglio di calcolo.
+      In «Correggi le prove» puoi caricare insieme file di più verifiche. Il sito li legge nel tuo browser e riesegue le query per
+      ricalcolare esiti e punti. Se hai caricato più verifiche, scegli quella da visualizzare. Scegli il nome di uno studente per vedere
+      query e registro. Premi «Esporta CSV» per scaricare la tabella della verifica che stai visualizzando.
     </p>
     <h3>Controlla le firme</h3>
     <p>

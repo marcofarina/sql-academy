@@ -74,8 +74,13 @@ export async function checkSignatures(
     if (!exam.config.signed) return 'assente';
     if (!signature || signature.algoritmo !== SIGNATURE_ALGORITHM) return 'mancante';
     if (!password) return 'non-controllata';
-    if (!keys.has(exam.impronta)) keys.set(exam.impronta, deriveKey(password, exam, subtle));
-    return await verifyPayload(payload, signature.valore, await keys.get(exam.impronta)!, subtle) ? 'valida' : 'non-valida';
+    const identity = [exam.tema, exam.codice, exam.titolo].join('\n');
+    let key = keys.get(identity);
+    if (!key) {
+      key = deriveKey(password, exam, subtle);
+      keys.set(identity, key);
+    }
+    return await verifyPayload(payload, signature.valore, await key, subtle) ? 'valida' : 'non-valida';
   }));
 }
 

@@ -49,14 +49,20 @@ export async function deriveKey(password: string, exam: ExamIdentity, subtle: Su
   return toBase64Url(new Uint8Array(bits));
 }
 
-/** Serializza in JSON compatto con le chiavi di ogni oggetto in ordine. */
-export function stableJson(value: unknown): string {
-  if (Array.isArray(value)) return `[${value.map(stableJson).join(',')}]`;
+function serialize(value: unknown, depth: number): string {
+  // Il file della prova contiene solo pochi livelli di oggetti e liste.
+  if (depth > 32) throw new RangeError('Struttura del file troppo profonda.');
+  if (Array.isArray(value)) return `[${value.map(item => serialize(item, depth + 1)).join(',')}]`;
   if (typeof value === 'object' && value !== null) {
     const record = value as Record<string, unknown>;
-    return `{${Object.keys(record).sort().map((key) => `${JSON.stringify(key)}:${stableJson(record[key])}`).join(',')}}`;
+    return `{${Object.keys(record).sort().map((key) => `${JSON.stringify(key)}:${serialize(record[key], depth + 1)}`).join(',')}}`;
   }
   return JSON.stringify(value);
+}
+
+/** Serializza in JSON compatto con le chiavi di ogni oggetto in ordine. */
+export function stableJson(value: unknown): string {
+  return serialize(value, 0);
 }
 
 function hmacKey(key: string, subtle: Pick<SubtleCrypto, 'importKey'>) {
@@ -72,5 +78,12 @@ export async function signPayload(payload: Record<string, unknown>, key: string,
 /** Confronta la firma con il contenuto, a tempo costante grazie a Web Crypto. */
 export async function verifyPayload(payload: Record<string, unknown>, signature: string, key: string, subtle: Subtle<'verify'>): Promise<boolean> {
   if (!isKey(signature)) return false;
-  return subtle.verify('HMAC', await hmacKey(key, subtle), decode(signature), new TextEncoder().encode(stableJson(payload)));
+  let serialized: string;
+  try {
+    serialized = stableJson(payload);
+  } catch (error) {
+    if (error instanceof RangeError) return false;
+    throw error;
+  }
+  return subtle.verify('HMAC', await hmacKey(key, subtle), decode(signature), new TextEncoder().encode(serialized));
 }

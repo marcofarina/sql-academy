@@ -31,9 +31,11 @@ test('ricorregge tre file e protegge il CSV', async ({ page }) => {
   const other = structuredClone(original);
   other.prova.titolo = 'Altra prova';
   other.prova.impronta = createHash('sha256').update([other.prova.tema, other.prova.codice, other.prova.titolo].join('\n')).digest('hex').slice(0, 12);
-  await page.locator('input[type=file]').setInputFiles([original, other].map((data, i) => ({ name: `rifiutato-${i}.json`, mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(data)) })));
+  await page.locator('input[type=file]').setInputFiles([original, other].map((data, i) => ({ name: `aggiunto-${i}.json`, mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(data)) })));
   await expect(page.getByText('3 prove ricorrette')).toBeVisible();
-  await expect(page.getByText('2 file non accettati')).toBeVisible();
+  await expect(page.getByText('1 file non accettato')).toBeVisible();
   await expect(page.getByText(/stessa ora di inizio/)).toBeVisible();
-  await expect(page.getByText(/altra prova/)).toBeVisible();
+  await page.getByLabel('Verifica da visualizzare').selectOption(other.prova.impronta);
+  await expect(page.getByRole('heading', { name: /Altra prova/ })).toBeVisible();
+  await expect(page.getByText('1 prova ricorretta')).toBeVisible();
 });
