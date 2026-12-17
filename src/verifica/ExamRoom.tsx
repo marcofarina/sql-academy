@@ -71,6 +71,25 @@ function Cover({ view, now, busy, error, closing, timedOut, onReturn }: {
   );
 }
 
+/** Schema ER o modello logico in una finestra grande quanto lo schermo, con il diagramma intero. */
+function ZoomDialog({ title, onClose, children }: { title: string; onClose(): void; children: React.ReactNode }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  // Nessuna chiusura nel cleanup: chiuderla farebbe scattare `onClose`; smontata, sparisce da sé.
+  useEffect(() => {
+    if (dialog.current && !dialog.current.open) dialog.current.showModal();
+  }, []);
+  return (
+    <dialog ref={dialog} className="exam-zoom vui" aria-label={title} onClose={onClose}
+      onClick={(event) => { if (event.target === dialog.current) dialog.current?.close(); }}>
+      <header>
+        <h2>{title}</h2>
+        <button type="button" className="v-secondary" autoFocus onClick={() => dialog.current?.close()}>Chiudi</button>
+      </header>
+      <div className="exam-zoom-content">{children}</div>
+    </dialog>
+  );
+}
+
 /** Mostra l’esercizio attivo, con i riferimenti del tema consultabili nella stessa pagina. */
 export function ExamRoom({ theme, title, exam, exercises, source, schema, controller, view }: {
   theme: Theme; title: string; exam: Exam; exercises: readonly Exercise[]; source: DatabaseSource;
@@ -83,6 +102,7 @@ export function ExamRoom({ theme, title, exam, exercises, source, schema, contro
   const index = ids.indexOf(id);
   const exercise = exercises.find((item) => item.id === id)!;
   const [reference, setReference] = useState<Reference | null>(null);
+  const [zoom, setZoom] = useState(false);
   const opener = useRef<HTMLButtonElement>(null);
   const closeReference = useRef<HTMLButtonElement>(null);
   const tables = schema.state.status === 'ready' ? schema.state.sandbox.tables : undefined;
@@ -102,12 +122,14 @@ export function ExamRoom({ theme, title, exam, exercises, source, schema, contro
 
   function closePanel() {
     setReference(null);
+    setZoom(false);
     opener.current?.focus();
   }
 
   return (
     <main className="exam-room vui" data-covered={showCover} onKeyDown={(event) => {
-      if (!referenceVisible || event.key !== 'Escape') return;
+      // Esc nella vista grande chiude solo quella (lo fa il dialogo da sé).
+      if (!referenceVisible || event.key !== 'Escape' || (event.target as Element).closest('dialog')) return;
       event.preventDefault();
       closePanel();
     }}>
@@ -172,12 +194,19 @@ export function ExamRoom({ theme, title, exam, exercises, source, schema, contro
         {referenceVisible && (
           <aside className="exam-reference" role="dialog" aria-modal="false" aria-labelledby="exam-reference-title">
             <header><h2 id="exam-reference-title">{REFERENCES[reference].title}</h2>
-              <button ref={closeReference} type="button" className="v-secondary" onClick={closePanel}>Torna all’esercizio</button>
+              <span className="exam-reference-actions">
+                {reference !== 'trace' && <button type="button" className="v-tertiary" onClick={() => setZoom(true)}>
+                  <Icon name="expand" /> Ingrandisci</button>}
+                <button ref={closeReference} type="button" className="v-secondary" onClick={closePanel}>Torna all’esercizio</button>
+              </span>
             </header>
             <div className="exam-reference-content">
               {reference === 'trace' ? <TraceText theme={theme} /> :
                 reference === 'er' ? <ErSection theme={theme} /> : <LogicalSection theme={theme} controller={schema} />}
             </div>
+            {zoom && reference !== 'trace' && <ZoomDialog title={REFERENCES[reference].title} onClose={() => setZoom(false)}>
+              {reference === 'er' ? <ErSection theme={theme} /> : <LogicalSection theme={theme} controller={schema} />}
+            </ZoomDialog>}
           </aside>
         )}
       </div>

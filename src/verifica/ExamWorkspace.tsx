@@ -4,6 +4,7 @@ import { verifyAnswer } from '../exercises/verify.ts';
 import { Icon } from '../icons/Icon.tsx';
 import { REWARD } from '../points/points.ts';
 import { ResultTable } from '../sandbox/ResultsView.tsx';
+import { SchemaPanel } from '../sandbox/SchemaPanel.tsx';
 import { SqlEditor } from '../sandbox/SqlEditor.tsx';
 import { SqlErrorNotice } from '../sandbox/SqlErrorNotice.tsx';
 import type { TableInfo } from '../sandbox/session.ts';
@@ -82,12 +83,16 @@ export function ExamWorkspace({ exercise, answer, index, ids, config, source, ta
     }
   }
 
+  const involved = (tables ?? EMPTY_TABLES).filter((table) => exercise.tables.includes(table.name));
+
   return (
     <div className="exam-workspace">
       <article className="exam-brief">
         <p className="exam-kicker">Esercizio {index + 1} di {ids.length} · <Ticks difficulty={exercise.difficulty} /> {DIFFICULTY_LABEL[exercise.difficulty].toLowerCase()} · {REWARD[exercise.difficulty]} punti</p>
         <h2>{exercise.title}</h2>
         <p className="exam-prompt">{exercise.prompt}</p>
+        {/* Come nell’addestramento: le tabelle che servono, con colonne e vincoli. */}
+        {involved.length > 0 && <div className="exam-tables"><SchemaPanel tables={involved} /></div>}
         {status in VERIFIED_MESSAGE && (
           <p role="status" className="v-callout" data-tone={status === 'corretto' ? 'success' : status === 'modifica' ? 'warning' : 'error'}>
             <Icon name={VERIFIED_ICON[status as keyof typeof VERIFIED_ICON]} />
