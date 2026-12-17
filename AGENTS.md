@@ -120,8 +120,9 @@ Repo git indipendente dentro il workspace `~/Developer/github/`, ignorato dal re
 
 | 2026-12-14 | F14 di `verifiche-v1` completata: Rivafrequenza fuori dalla bozza e riservata; controlli automatici e collaudo delle prove superati. Prova SEB della fase da ripetere a cura di Marco; nessuna pubblicazione. |
 | 2026-12-16 | Ridisegno della modalità verifica (F16 aggiunta a `verifiche-v1`), con le tavole approvate da Marco nell’Artifact «SQL Academy — modalità verifica, revisione». Gruppi di righe, segmenti, stepper e pannelli laterali (`src/verifica/ui.tsx`, `verifica.css` riscritto), un solo colore d’azione, nove icone RB nuove nel progetto al posto dei segnaposto. Specifica `docs/design/verifica.md` e palette `verifica` aggiornate. Verifiche automatiche, end-to-end e collaudo Chromium a 1280 e 375 px superati; nessuna pubblicazione. |
+| 2026-12-17 | Aggiunta a `verifiche-v1` la F17, decisa con Marco: firma facoltativa e consigliata del file della prova. Con una password di controllo del docente il link porta una chiave PBKDF2, il file si firma con HMAC-SHA256 e la ricorrezione la verifica. Senza password nessuna firma. La fase controlla anche le icone di tutte le pagine e disegna l’icona della firma. Nessun codice. |
 
-**Prossimo passo** — F15 facoltativa di `verifiche-v1` (QR del riepilogo), se Marco decide di farla; altrimenti pubblicazione su sua richiesta. In alternativa, F10 del piano `mondi-v1` (Sherlock Holmes: dominio, database e traccia, Claude Opus o Codex Sol). Restano anche le prove di Stranger Things sul sito pubblicato con lo zaino aperto, l’anteprima nei servizi di condivisione e l’uso senza rete.
+**Prossimo passo** — F17 di `verifiche-v1` (firma del file della prova, Claude Opus o Codex Sol, con revisione incrociata); F15 facoltativa (QR del riepilogo), se Marco decide di farla; poi pubblicazione su sua richiesta. In alternativa, F10 del piano `mondi-v1` (Sherlock Holmes: dominio, database e traccia, Claude Opus o Codex Sol). Restano anche le prove di Stranger Things sul sito pubblicato con lo zaino aperto, l’anteprima nei servizi di condivisione e l’uso senza rete.
 
 ## Requisiti di Marco
 
