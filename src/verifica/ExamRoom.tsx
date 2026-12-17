@@ -63,7 +63,7 @@ function Cover({ view, now, busy, error, closing, timedOut, onReturn }: {
             : 'Il browser sta riaprendo il tentativo salvato.'}</p>
           {exit && <p className="exam-cover-detail">Uscita n. {exitCount(view.attempt)} · fuori da {timer(now - exit.at)} · {exit.segnali.map((s) => SIGNALS[s].label).join(', ')}</p>}
           <button ref={returnButton} type="button" className="primary" disabled={busy} onClick={onReturn}><Icon name="expand" /> Torna alla prova</button>
-          <p className="exam-cover-note">{view.attempt.seb ? 'La prova si scopre e riprendi dall’esercizio dove eri.' : 'Il browser torna a schermo intero e la prova si scopre.'} Le tue query sono al sicuro.</p>
+          <p className="exam-cover-note">{view.attempt.seb ? 'La prova torna visibile e riprendi dall’esercizio in cui eri.' : 'Il browser torna a schermo intero e la prova torna visibile.'} Le query scritte finora sono salvate.</p>
           {error && <p role="alert">{error}</p>}
         </>}
       </div>

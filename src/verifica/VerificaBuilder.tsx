@@ -8,11 +8,12 @@ import { useSandbox } from '../sandbox/useSandbox.ts';
 import { TraceText } from '../trace/TraceSection.tsx';
 import { Icon } from '../icons/Icon.tsx';
 import { formatRoute } from '../routing/route.ts';
-import { CHAPTERS, DIFFICULTIES, type Chapter, type Difficulty, type Exercise, type Theme } from '../themes/contract.ts';
-import { CHAPTER_INFO, DIFFICULTY_LABEL, filterCatalog, keywordsOf, type CatalogFilters } from '../training/exercises.ts';
+import { CHAPTERS, DIFFICULTIES, type Difficulty, type Exercise, type Theme } from '../themes/contract.ts';
+import { CHAPTER_INFO, type CatalogFilters } from '../training/exercises.ts';
 import { keywordGroups } from '../training/keywordGroups.ts';
 import { availability, decodeVerifica, encodeVerifica, enough, VERIFICA_MAX, type Scope, type Verifica } from './link.ts';
 import { deriveKey, normalizePassword, passwordLongEnough } from './signature.ts';
+import { ExerciseCatalog, SelectedExercises } from './ExerciseCatalog.tsx';
 import { Segments, Stepper, Ticks } from './ui.tsx';
 import './verifica.css';
 
@@ -22,7 +23,8 @@ const DIFFICULTY_COUNT: Record<Difficulty, [string, string]> = {
 };
 const HINT_OPTIONS = [['n', 'Nessuno'], ['p', 'Il primo'], ['t', 'Tutti']] as const;
 const HINT_SUMMARY = { n: 'Nessuno', p: 'Solo il primo', t: 'Tutti' } as const;
-const FEEDBACK_OPTIONS = [['s', 'Dopo ogni verifica'], ['f', 'Solo alla fine']] as const;
+const FEEDBACK_OPTIONS = [['s', 'Dopo ogni esercizio'], ['f', 'Solo alla fine']] as const;
+const TARGET_OPTIONS = [['browser', 'Browser semplice'], ['seb', 'Safe Exam Browser']] as const;
 const REFERENCE_OPTIONS = [['', 'Chiusa'], ['trace', 'Traccia'], ['er', 'Schema ER'], ['logical', 'Modello logico']] as const;
 type ReferenceKey = typeof REFERENCE_OPTIONS[number][0];
 
@@ -48,12 +50,10 @@ function ThemeLogicalReference({ theme }: { theme: Theme }) {
   return <LogicalSection theme={theme} controller={controller} />;
 }
 
-function exerciseMeta(exercise: Exercise) {
-  return `${exercise.id} · capitolo ${CHAPTER_INFO[exercise.chapter].number} · ${DIFFICULTY_LABEL[exercise.difficulty].toLowerCase()}`;
-}
-
 /** Permette al docente di preparare una prova anche su un mondo riservato. */
-export function VerificaBuilder({ themes }: { themes: Theme[] }) {
+export function VerificaBuilder({ themes: allThemes }: { themes: Theme[] }) {
+  // Il mondo riservato alle verifiche viene per primo ed è la scelta iniziale.
+  const themes = [...allThemes.filter((item) => item.manifest.reserved), ...allThemes.filter((item) => !item.manifest.reserved)];
   const [themeId, setThemeId] = useState(themes[0]?.manifest.id ?? '');
   const theme = themes.find((item) => item.manifest.id === themeId);
   const reserved = themes.find((item) => item.manifest.reserved);
@@ -71,7 +71,7 @@ export function VerificaBuilder({ themes }: { themes: Theme[] }) {
   const [catalog, setCatalog] = useState(false);
   const [filters, setFilters] = useState<CatalogFilters>({ text: '' });
   const [copied, setCopied] = useState('');
-  const [sebOpen, setSebOpen] = useState(false);
+  const [place, setPlace] = useState<'browser' | 'seb'>('browser');
   const [password, setPassword] = useState('');
   const [derived, setDerived] = useState<{ input: string; key: string | null }>();
 
@@ -89,7 +89,8 @@ export function VerificaBuilder({ themes }: { themes: Theme[] }) {
   const minutes = numeric(minutesInput);
   const threshold = numeric(thresholdInput);
   const secret = normalizePassword(password);
-  const signing = secret !== '';
+  // La firma ha senso solo in SEB: nel browser semplice lo studente vede il link con la chiave.
+  const signing = place === 'seb' && secret !== '';
   const base = { minutes: timed ? minutes : 0, hints, feedback, threshold, ...(signing ? { signed: true as const } : {}) };
   const config: Verifica = mode === 'f' ? { ...base, mode, ids } : { ...base, mode, counts, scope };
   const code = encodeVerifica(config);
@@ -106,7 +107,7 @@ export function VerificaBuilder({ themes }: { themes: Theme[] }) {
     : mode === 'e' && !scopeValid ? 'Scegli almeno un capitolo o una parola chiave.'
     : randomConfig && !enough(exercises, randomConfig) ? 'Non ci sono abbastanza esercizi per ogni difficoltà scelta.'
     : !decodeVerifica(code) ? 'La configurazione non può essere scritta nel link.'
-    : signing && !passwordLongEnough(password) ? 'La password di controllo deve avere almeno dieci caratteri.' : '';
+    : signing && !passwordLongEnough(password) ? 'La password di firma deve avere almeno dieci caratteri.' : '';
   const clean = cleanTitle(title) ?? '';
   // La chiave si ricava dalla password e dall’identità della prova: cambia con mondo, codice e titolo.
   const keyInput = signing && !invalid ? [themeId, code, clean, secret].join('\n') : '';
@@ -117,12 +118,6 @@ export function VerificaBuilder({ themes }: { themes: Theme[] }) {
   const max = mode === 'f' ? ids.reduce((n, id) => n + (DIFFICULTIES.indexOf(exercises.find(e => e.id === id)?.difficulty ?? 'facile') + 1) * 10, 0)
     : DIFFICULTIES.reduce((n, d, i) => n + Math.max(0, Number.isFinite(counts[d]) ? counts[d] : 0) * (i + 1) * 10, 0);
   const target = threshold >= 1 && threshold <= 100 ? Math.ceil(max * threshold / 100) : undefined;
-  const move = (index: number, offset: number) => setIds(current => {
-    const result = [...current];
-    const other = index + offset;
-    if (other >= 0 && other < result.length) [result[index], result[other]] = [result[other], result[index]];
-    return result;
-  });
   const changeTheme = (id: string) => {
     setThemeId(id);
     setIds([]);
@@ -130,7 +125,6 @@ export function VerificaBuilder({ themes }: { themes: Theme[] }) {
     setFilters({ text: '' });
   };
   const toggle = (id: string) => setIds(ids.includes(id) ? ids.filter(x => x !== id) : [...ids, id]);
-  const results = filterCatalog(exercises, filters);
   const breakdown = DIFFICULTIES.flatMap(d => counts[d] > 0 ? [`${counts[d]} ${DIFFICULTY_COUNT[d][counts[d] === 1 ? 0 : 1]}`] : []).join(', ');
   const exercisesSummary = mode === 'f' ? `${ids.length}, uguali per tutti` : `${Math.max(0, total)} per studente${breakdown ? `: ${breakdown}` : ''}`;
   const pointsSummary = `${max} in tutto${target === undefined ? '' : `, il 6 vale ${target}`}`;
@@ -177,80 +171,20 @@ export function VerificaBuilder({ themes }: { themes: Theme[] }) {
           </div>
           {loaded?.id === themeId && !loaded.exercises && <p className="v-callout" data-tone="error" role="alert">
             <Icon name="triangle-exclamation" /> Gli esercizi non si sono caricati. Ricarica la pagina.</p>}
-          {reserved && <p className="v-note">{reserved.manifest.title} è il mondo riservato alle verifiche: gli studenti non l’hanno mai visto.</p>}
+          {reserved && <p className="v-note">{reserved.manifest.title} è il mondo riservato alle verifiche.</p>}
         </section>
 
         <section className="v-section" aria-labelledby="verifica-esercizi">
           <div className="v-label">
             <h2 id="verifica-esercizi">Esercizi</h2>
             <Segments label="Composizione della prova" value={mode} onChange={setMode}
-              options={[['f', 'Uguali per tutti'], ['e', 'Estratti per ogni studente']]} />
+              options={[['f', 'Uguali per tutti'], ['e', 'Casuali per ogni studente']]} />
           </div>
           {mode === 'f' ? <>
-            <ol className="v-group" aria-label="Esercizi della prova">
-              {ids.map((id, i) => {
-                const exercise = exercises.find(e => e.id === id);
-                const name = exercise?.title ?? id;
-                return (
-                  <li className="v-row verifica-exercise" key={id}>
-                    <span className="display" aria-hidden="true">{i + 1}</span>
-                    <div className="v-row-main">
-                      <span className="v-row-title">{name}</span>
-                      {exercise && <span className="v-row-meta">{exerciseMeta(exercise)}</span>}
-                    </div>
-                    {exercise && <Ticks difficulty={exercise.difficulty} />}
-                    <span className="verifica-exercise-actions">
-                      <button type="button" className="v-icon-button v-up" aria-label={`Sposta su ${name}`} disabled={i === 0}
-                        onClick={() => move(i, -1)}><Icon name="circle-chevron-down" /></button>
-                      <button type="button" className="v-icon-button" aria-label={`Sposta giù ${name}`} disabled={i === ids.length - 1}
-                        onClick={() => move(i, 1)}><Icon name="circle-chevron-down" /></button>
-                      <button type="button" className="v-icon-button" aria-label={`Togli ${name}`}
-                        onClick={() => setIds(ids.filter(x => x !== id))}><Icon name="circle-xmark" /></button>
-                    </span>
-                  </li>
-                );
-              })}
-              <li className="v-row">
-                <button type="button" className="v-tertiary" style={{ paddingInline: 0 }} aria-expanded={catalog}
-                  onClick={() => setCatalog(!catalog)}><Icon name={catalog ? 'circle-minus' : 'circle-plus'} /> Aggiungi dal catalogo</button>
-                <span className="v-row-main" />
-                <span className="v-row-meta">{ids.length} di {VERIFICA_MAX}</span>
-              </li>
-            </ol>
-            {catalog && (
-              <div className="v-group verifica-catalog-panel">
-                <div className="verifica-catalog-filters">
-                  <label>Cerca<input className="v-field" type="search" value={filters.text}
-                    onChange={e => setFilters({ ...filters, text: e.target.value })} /></label>
-                  <label>Capitolo<select className="v-field" value={filters.chapter ?? ''}
-                    onChange={e => setFilters({ ...filters, chapter: (e.target.value || undefined) as Chapter | undefined })}>
-                    <option value="">Tutti</option>
-                    {CHAPTERS.map(c => <option key={c} value={c}>{CHAPTER_INFO[c].number} · {CHAPTER_INFO[c].title}</option>)}
-                  </select></label>
-                  <label>Difficoltà<select className="v-field" value={filters.difficulty ?? ''}
-                    onChange={e => setFilters({ ...filters, difficulty: (e.target.value || undefined) as Difficulty | undefined })}>
-                    <option value="">Tutte</option>
-                    {DIFFICULTIES.map(d => <option key={d} value={d}>{DIFFICULTY_LABEL[d]}</option>)}
-                  </select></label>
-                  <label>Parola chiave<select className="v-field" value={filters.keyword ?? ''}
-                    onChange={e => setFilters({ ...filters, keyword: e.target.value || undefined })}>
-                    <option value="">Tutte</option>
-                    {keywordsOf(exercises).map(k => <option key={k} value={k}>{k}</option>)}
-                  </select></label>
-                </div>
-                <p className="v-note" style={{ margin: '0 20px 12px' }} role="status">{results.length} esercizi trovati</p>
-                <div className="verifica-catalog">
-                  {results.map(e => (
-                    <label className="v-row" key={e.id}>
-                      <input type="checkbox" checked={ids.includes(e.id)} disabled={!ids.includes(e.id) && ids.length >= VERIFICA_MAX}
-                        onChange={() => toggle(e.id)} />
-                      <span className="v-row-main"><span className="v-row-title">{e.title}</span><span className="v-row-meta">{exerciseMeta(e)}</span></span>
-                      <Ticks difficulty={e.difficulty} />
-                    </label>
-                  ))}
-                </div>
-              </div>
-            )}
+            <SelectedExercises label="Esercizi della prova" ids={ids} exercises={exercises} max={VERIFICA_MAX}
+              catalogOpen={catalog} onToggleCatalog={() => setCatalog(!catalog)} onChange={setIds} />
+            {catalog && <ExerciseCatalog exercises={exercises} filters={filters} onFilters={setFilters}
+              selected={ids} max={VERIFICA_MAX} onToggle={toggle} />}
             <p className="v-note">Gli studenti li trovano in quest’ordine.</p>
           </> : <>
             <div className="v-group">
@@ -330,40 +264,41 @@ export function VerificaBuilder({ themes }: { themes: Theme[] }) {
               <Stepper label="Soglia del 6" value={thresholdInput} min={1} max={100} step={5} unit="%" onChange={setThresholdInput} />
             </div>
           </div>
-          <p className="v-note">Durante la prova non c’è mai la soluzione. I suggerimenti non tolgono punti, ma il riepilogo li mostra. Il sito non dà voti: dice quanti punti valgono il 6.</p>
-        </section>
-
-        <section className="v-section" aria-labelledby="verifica-firma">
-          <h2 className="v-label" id="verifica-firma">Firma dei file</h2>
-          <div className="v-group">
-            <div className="v-row v-row-wide">
-              <label htmlFor="verifica-password">Password di controllo</label>
-              <input id="verifica-password" className="v-field" type="password" autoComplete="new-password" value={password}
-                placeholder="Facoltativa, consigliata" aria-describedby="verifica-password-help" onChange={e => {
-                  setDerived(undefined);
-                  setPassword(e.target.value);
-                }} />
-            </div>
-          </div>
-          <div className="v-note" id="verifica-password-help">
-            <p className="v-note-icon"><Icon name="file-contract" /><span>Se svolgi la prova con Safe Exam Browser e imposti una password di firma, i file consegnati dagli studenti vengono firmati crittograficamente. In fase di correzione delle prove, inserendo la propria password, il sito verifica la firma digitale e avvisa se il file è stato modificato dopo il termine della prova.</span></p>
-            <p>Il sito non salva le password e non è in grado di recuperarle. Se la password viene dimenticata, la prova può essere corretta ugualmente, ma senza la verifica della firma digitale.</p>
-          </div>
+          <p className="v-note">Durante la prova la soluzione non è mai visualizzata. I suggerimenti non tolgono punti, ma nel riepilogo viene mostrato se sono stati usati. Il sito non assegna voti: calcola solo i punti totali ottenuti e la soglia della sufficienza.</p>
         </section>
       </div>
 
       <aside className="verifica-aside">
+        <div className="verifica-target">
+          <Segments label="Dove si svolge la prova" value={place} options={TARGET_OPTIONS} onChange={setPlace} />
+        </div>
         <section className="v-group v-group-strong v-card verifica-link-card" aria-labelledby="verifica-link-title">
-          <h2 id="verifica-link-title"><Icon name="link" /> Link della verifica</h2>
+          <h2 id="verifica-link-title">{place === 'seb' ? <><Icon name="shield-check" /> Safe Exam Browser</> : <><Icon name="link" /> Link della verifica</>}</h2>
           <dl className="verifica-summary">
             <dt>Esercizi</dt><dd>{exercisesSummary}</dd>
             <dt>Tempo</dt><dd>{timed ? `${minutesInput || '—'} minuti` : 'Senza limite'}</dd>
             <dt>Suggerimenti</dt><dd>{HINT_SUMMARY[hints]}</dd>
-            <dt>Esito</dt><dd>{feedback === 's' ? 'Dopo ogni verifica' : 'Solo alla fine'}</dd>
+            <dt>Esito</dt><dd>{feedback === 's' ? 'Dopo ogni esercizio' : 'Solo alla fine'}</dd>
             <dt>Punti</dt><dd>{pointsSummary}</dd>
-            <dt>Firma</dt><dd>{signing ? 'Con la password di controllo' : 'Nessuna'}</dd>
+            {place === 'seb' && <><dt>Firma</dt><dd>{signing ? 'Con la password di firma' : 'Nessuna'}</dd></>}
           </dl>
-          {link ? <>
+          {!link && <>
+            <p className="v-callout" role="status"><Icon name="circle-info" /><span>{pending ? 'Preparazione della firma…' : key === null ? 'Il browser non ha preparato la firma.' : <>{place === 'seb' ? 'Il file si scarica' : 'Il link compare'} quando la prova è completa. <strong>{invalid}</strong></>}</span></p>
+            {key === null && <button type="button" className="v-secondary" onClick={() => setDerived(undefined)}>Riprova</button>}
+          </>}
+          {place === 'seb' && <div className="verifica-seb-form">
+            <label htmlFor="verifica-password">Password di firma</label>
+            <input id="verifica-password" className="v-field" type="password" autoComplete="new-password" value={password}
+              placeholder="Facoltativa, consigliata" aria-describedby="verifica-password-help" onChange={e => {
+                setDerived(undefined);
+                setPassword(e.target.value);
+              }} />
+            <p id="verifica-password-help">Con questa password il sito firma i file della prova. Quando correggi, la stessa password permette al sito di controllare che nessun file sia stato modificato dopo la consegna. Il sito non salva la password e non può recuperarla.</p>
+          </div>}
+          {place === 'seb' ? <>
+            <SebDownload key={link} link={link} />
+            {link && <a className="button v-tertiary verifica-try" href={link} target="_blank" rel="noopener"><Icon name="arrow-up-right-from-square" /> Prova la verifica</a>}
+          </> : link ? <>
             <label htmlFor="verifica-link" className="v-sr-only">Indirizzo della verifica</label>
             <input id="verifica-link" className="v-field v-mono" readOnly value={link} onFocus={e => e.currentTarget.select()} />
             <div className="verifica-link-actions">
@@ -372,16 +307,13 @@ export function VerificaBuilder({ themes }: { themes: Theme[] }) {
             </div>
             <p role="status">{copied === 'errore' ? 'Il link è selezionato: copialo con la tastiera.' : ''}</p>
             <p>«Prova la verifica» la apre in una scheda nuova. Il tuo tentativo resta in questo browser e si cancella con «Azzera i progressi».</p>
-          </> : <>
-            <p className="v-callout" role="status"><Icon name="circle-info" /><span>{pending ? 'Preparazione della firma…' : key === null ? 'Il browser non ha preparato la firma.' : <>Il link compare quando la prova è completa. <strong>{invalid}</strong></>}</span></p>
-            {key === null && <button type="button" className="v-secondary" onClick={() => setDerived(undefined)}>Riprova</button>}
+          </> : (
             <div className="verifica-link-actions">
               <button type="button" className="primary" disabled><Icon name="copy" /> Copia il link</button>
             </div>
-          </>}
+          )}
         </section>
-        <SebDownload key={link} link={link} open={sebOpen} onToggle={() => setSebOpen(!sebOpen)} />
-        <p className="v-note v-note-icon"><Icon name="circle-info" /><span>Fuori da SEB il sito <strong>registra</strong> le uscite dallo schermo intero, i cambi di finestra e le ricariche, ma non le impedisce.</span></p>
+        {place === 'browser' && <p className="v-note v-note-icon"><Icon name="circle-info" /><span>Fuori da SEB il sito <strong>registra</strong> le uscite dallo schermo intero, i cambi di finestra e le ricariche, ma non le impedisce.</span></p>}
       </aside>
     </div>
   );

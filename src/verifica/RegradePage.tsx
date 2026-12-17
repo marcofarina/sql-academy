@@ -16,10 +16,10 @@ const VERDICT: Record<string, string> = {
 };
 const SIGNATURE: Record<SignatureStatus, { label: string; csv: string; text: string }> = {
   valida: { label: 'Valida', csv: 'valida', text: 'La firma è valida: il file non è stato modificato dopo la consegna.' },
-  'non-valida': { label: 'File modificato', csv: 'non valida', text: 'La firma non corrisponde: il file è stato modificato dopo la consegna, oppure la password di controllo non è quella della prova.' },
+  'non-valida': { label: 'File modificato', csv: 'non valida', text: 'La firma non corrisponde: il file è stato modificato dopo la consegna, oppure la password di firma non è quella della prova.' },
   mancante: { label: 'Mancante', csv: 'mancante', text: 'La prova era firmata, ma questo file non ha la firma: qualcuno l’ha tolta.' },
-  assente: { label: 'Senza firma', csv: 'assente', text: 'La prova è stata creata senza password di controllo: il file non ha firma.' },
-  'non-controllata': { label: 'Da controllare', csv: 'non controllata', text: 'Il file è firmato. Scrivi la password di controllo per verificare la firma.' },
+  assente: { label: 'Senza firma', csv: 'assente', text: 'La prova è stata creata senza password di firma: il file non ha firma.' },
+  'non-controllata': { label: 'Da controllare', csv: 'non controllata', text: 'Il file è firmato. Scrivi la password di firma per controllarla.' },
 };
 const SIGNAL: Record<string, string> = { 'schermo-intero': 'schermo intero', fuoco: 'cambio di finestra', scheda: 'scheda nascosta' };
 type FileEvent = GradedExam['file']['registro'][number];
@@ -211,23 +211,23 @@ export function RegradePage({ themes }: { themes: Theme[] }) {
       onDragOver={e => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)} onDrop={drop}>
       <Icon name="file-import" />
       <h2>Trascina qui i file della classe</h2>
-      <p>Sono i file .json che gli studenti scaricano alla fine della prova. Restano sul tuo computer: il sito li legge nel browser e riesegue le query.</p>
+      <p>Sono i file .json che gli studenti scaricano alla fine della prova. Il sito li legge nel tuo browser, senza inviarli in rete, e riesegue le query.</p>
       {fileInput('Scegli i file', true)}
     </section>}
 
     <section className="regrade-password" aria-label="Firma dei file">
       <div className="v-group">
         <div className="v-row v-row-wide">
-          <label htmlFor="regrade-password"><Icon name="file-contract" /> Password di controllo</label>
+          <label htmlFor="regrade-password"><Icon name="file-contract" /> Password di firma</label>
           <input id="regrade-password" className="v-field" type="password" autoComplete="off" value={password}
             aria-describedby="regrade-password-help" onChange={e => setPassword(e.target.value)} />
         </div>
       </div>
-      <p className="v-note" id="regrade-password-help" style={{ marginTop: 8 }}>Se hai creato la prova con una password di controllo, scrivila qui: il sito controlla la firma di ogni file. Non la salva.</p>
+      <p className="v-note" id="regrade-password-help" style={{ marginTop: 8 }}>Se hai creato la prova con una password di firma, scrivila qui per controllare la firma di ogni file. Il sito non salva la password.</p>
     </section>
 
     {wrongPassword && <p className="v-callout" data-tone="warning" role="alert"><Icon name="triangle-exclamation" />
-      <span>Nessuna firma risulta valida: ricontrolla la password di controllo.</span></p>}
+      <span>Nessuna firma risulta valida: ricontrolla la password di firma.</span></p>}
 
     {result && !current && <p className="v-callout" data-tone="warning" role="alert">
       <Icon name="triangle-exclamation" /><span>Il browser non ha completato il controllo delle firme. Puoi esportare i risultati con le firme da controllare.</span></p>}
@@ -287,7 +287,7 @@ export function RegradePage({ themes }: { themes: Theme[] }) {
     </section>}
 
     <p className="v-note" style={{ margin: 0 }}>{rows.length
-      ? 'Esiti e punti si ricalcolano rieseguendo le query: quelli scritti nel file non contano. Il registro invece è quello del file, e uno studente potrebbe averlo ritoccato.'
+      ? 'Il sito ricalcola esiti e punti rieseguendo le query e ignora quelli scritti nel file. Il registro delle uscite invece viene letto dal file, che lo studente potrebbe aver modificato.'
       : 'La prova si riconosce dal primo file. I file di altre prove vengono indicati e non entrano nella tabella.'}</p>
 
     <dialog ref={dialog} className="v-sheet vui" aria-labelledby="regrade-detail-title"

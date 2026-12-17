@@ -12,18 +12,20 @@ async function links(page: Page) {
   const boxes = page.locator('.verifica-catalog input[type=checkbox]');
   await boxes.nth(0).check();
   await boxes.nth(1).check();
-  const field = page.locator('#verifica-link');
-  const unsigned = await field.inputValue();
-  await page.getByLabel('Password di controllo').fill('corta');
-  await expect(page.getByText('La password di controllo deve avere almeno dieci caratteri.')).toBeVisible();
-  await page.getByLabel('Password di controllo').fill(PASSWORD);
-  await expect(field).toHaveValue(/~[A-Za-z0-9_-]{43}$/);
-  const signed = await field.inputValue();
+  const unsigned = await page.locator('#verifica-link').inputValue();
+  // La firma si imposta solo per Safe Exam Browser; il link firmato resta in «Prova la verifica».
+  await page.getByRole('button', { name: 'Safe Exam Browser' }).click();
+  const field = page.getByRole('link', { name: 'Prova la verifica' });
+  await page.getByLabel('Password di firma').fill('corta');
+  await expect(page.getByText('La password di firma deve avere almeno dieci caratteri.')).toBeVisible();
+  await page.getByLabel('Password di firma').fill(PASSWORD);
+  await expect(field).toHaveAttribute('href', /~[A-Za-z0-9_-]{43}$/);
+  const signed = (await field.getAttribute('href'))!;
   expect(unsigned).toMatch(/\/verifica\/1\.f\./);
   expect(signed).toMatch(/\/verifica\/2\.f\./);
   await page.getByLabel('Titolo', { exact: true }).fill('Seconda verifica');
-  await expect(field).toHaveValue(/~[A-Za-z0-9_-]{43}\/Seconda%20verifica$/);
-  return { unsigned, signed, second: await field.inputValue(), key: signed.split('~')[1] };
+  await expect(field).toHaveAttribute('href', /~[A-Za-z0-9_-]{43}\/Seconda%20verifica$/);
+  return { unsigned, signed, second: (await field.getAttribute('href'))!, key: signed.split('~')[1] };
 }
 
 async function deliver(page: Page, link: string) {
@@ -59,7 +61,7 @@ test('firma il file della prova e la controlla nella ricorrezione', async ({ pag
   expect(good.file.prova.codice).toMatch(/^2\.f\./);
   expect(good.text).not.toContain(key);
   expect(good.storage).not.toContain(key);
-  await expect(page.getByText('Il file è firmato: se lo modifichi, il docente se ne accorge.')).toBeVisible();
+  await expect(page.getByText('Il file è firmato: se viene modificato, il sito lo segnala al docente durante la correzione.')).toBeVisible();
 
   const plain = await deliver(page, unsigned);
   expect(plain.file).toMatchObject({ versione: 2, firma: null });
@@ -73,7 +75,7 @@ test('firma il file della prova e la controlla nella ricorrezione', async ({ pag
 
   await regrade(page, [good.file, changed], 'password sbagliata');
   await expect(signatureCells(page)).toHaveText(['File modificato', 'File modificato']);
-  await expect(page.getByText('Nessuna firma risulta valida: ricontrolla la password di controllo.')).toBeVisible();
+  await expect(page.getByText('Nessuna firma risulta valida: ricontrolla la password di firma.')).toBeVisible();
 
   await regrade(page, [good.file], '');
   await expect(signatureCells(page)).toHaveText(['Da controllare']);

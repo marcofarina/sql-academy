@@ -13,6 +13,12 @@ import type { DatabaseSource } from '../sql/engine.ts';
 type LocalAction = Parameters<typeof saveExamAction>[5];
 type Active = { archive: ExamArchive; index: number; view: AttemptView };
 const POINTER = '(any-pointer: fine)';
+/**
+ * Su macOS il passaggio a schermo intero è animato e alcuni browser (Dia, per
+ * esempio) tolgono il fuoco alla finestra per un attimo: i segnali di questo
+ * intervallo si ricontrollano alla fine, invece di diventare un’uscita.
+ */
+const SETTLE_MS = 2000;
 
 function subscribeDesktop(update: () => void) {
   const pointer = window.matchMedia(POINTER);
@@ -61,6 +67,8 @@ export function useExam(exam: Exam, exercises: readonly Exercise[], source: Data
   const finishing = useRef(false);
   const requesting = useRef(false);
   const ownsFullscreen = useRef(false);
+  const settleUntil = useRef(0);
+  const settleCheck = useRef<number | undefined>(undefined);
 
   function publish(next: Active) {
     active.current = next;
@@ -113,6 +121,19 @@ export function useExam(exam: Exam, exercises: readonly Exercise[], source: Data
   function signal(segnale: ExitSignal) {
     const attempt = active.current?.view.attempt;
     if (!attempt || initializing.current) return;
+    const wait = settleUntil.current - Date.now();
+    if (wait > 0) {
+      // Durante l’assestamento conta solo lo stato alla fine dell’intervallo.
+      if (settleCheck.current === undefined) {
+        settleCheck.current = window.setTimeout(() => {
+          settleCheck.current = undefined;
+          if (!seb && !hasFullscreen()) signal('schermo-intero');
+          else if (document.hidden) signal('scheda');
+          else if (!document.hasFocus()) signal('fuoco');
+        }, wait + 50);
+      }
+      return;
+    }
     dispatch({ tipo: 'uscita', segnale, esercizio: attempt.esercizioCorrente ?? attempt.esercizi[0] });
   }
 
@@ -163,6 +184,7 @@ export function useExam(exam: Exam, exercises: readonly Exercise[], source: Data
       window.removeEventListener('storage', onStorage);
       window.clearInterval(timer);
       window.clearInterval(heartbeat);
+      window.clearTimeout(settleCheck.current);
       if (ownsFullscreen.current && hasFullscreen()) void document.exitFullscreen().catch(() => {});
     };
   }, []);
@@ -186,6 +208,7 @@ export function useExam(exam: Exam, exercises: readonly Exercise[], source: Data
       if (!seb && !hasFullscreen()) {
         await document.documentElement.requestFullscreen();
         ownsFullscreen.current = true;
+        settleUntil.current = Date.now() + SETTLE_MS;
       }
       if (!live.current || unavailable.current) {
         if (ownsFullscreen.current && hasFullscreen()) await document.exitFullscreen().catch(() => {});

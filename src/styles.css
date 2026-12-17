@@ -596,7 +596,9 @@ h1 .icon-box {
 }
 
 /* «Scuro» è il secondo pulsante, come in SCHEMES (src/themes/contract.ts). */
-.site-layout[data-scheme='scuro'] .scheme-switch::before {
+/* Fuori dalla barra comune (prova, istruzioni) il fondo segue il pulsante premuto. */
+.site-layout[data-scheme='scuro'] .scheme-switch::before,
+.scheme-switch:has(button:last-child[aria-pressed='true'])::before {
   transform: translateX(calc(100% + 2px));
 }
 
@@ -2580,47 +2582,6 @@ button.link-button {
   max-width: 46rem;
 }
 
-.docente-title {
-  flex: 1 1 18rem;
-}
-
-.docente-link {
-  box-sizing: border-box;
-  width: 100%;
-  min-height: 44px;
-  margin-bottom: 0.75rem;
-  padding: 0 0.6rem;
-  border: 1.5px solid var(--color-control-border);
-  border-radius: var(--radius);
-  background: var(--color-bg, var(--color-surface));
-  color: var(--color-text);
-  font: inherit;
-  font-family: var(--font-mono, monospace);
-  font-size: 14px;
-}
-
-.docente-size {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-}
-
-.docente-size select {
-  min-height: 44px;
-  padding: 0 0.5rem;
-  border: 1.5px solid var(--color-control-border);
-  border-radius: var(--radius);
-  background: var(--color-surface);
-  color: var(--color-text);
-  font: inherit;
-}
-
-.docente-prompt {
-  display: block;
-  color: var(--color-muted);
-  font-size: 14px;
-}
-
 /* Tutte le query */
 
 .catalog-filters {
@@ -3881,3 +3842,20 @@ button.link-button {
 .docente-tabs a:hover { color: var(--color-text); }
 .docente-tabs a[aria-current='page'] { color: var(--color-text); box-shadow: inset 0 -2px 0 var(--color-text); }
 .docente-tabs .docente-tabs-guide { margin-inline-start: auto; }
+
+/*
+ * Menu a tendina: freccia disegnata dal sito, con spazio dal bordo destro.
+ * La freccia nativa resta attaccata al bordo e cambia da browser a browser.
+ */
+select:not([multiple]) {
+  appearance: none;
+  padding-inline-end: 40px;
+  background-image:
+    linear-gradient(45deg, transparent 50%, currentColor 50%),
+    linear-gradient(135deg, currentColor 50%, transparent 50%);
+  background-position:
+    calc(100% - 22px) 50%,
+    calc(100% - 16px) 50%;
+  background-size: 6px 6px;
+  background-repeat: no-repeat;
+}

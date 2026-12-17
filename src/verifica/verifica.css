@@ -331,13 +331,28 @@ html:has(.v-sheet[open], .v-dialog[open]) { overflow: hidden; scrollbar-gutter: 
   display: grid;
   gap: 20px;
   min-width: 0;
+  /* Se il pannello non entra nello schermo scorre da sé, così resta tutto raggiungibile. */
+  max-height: calc(100dvh - var(--site-navigation-height, 0px) - 48px);
+  overflow-y: auto;
+  padding: 4px;
+  margin: -4px;
 }
 .verifica-exercise .display { width: 22px; flex: none; text-align: end; font-size: 22px; font-weight: 800; color: var(--color-muted); }
 .verifica-exercise-actions { display: flex; gap: 2px; margin-inline-start: 8px; }
 .verifica-catalog-panel { display: grid; gap: 0; margin-top: 12px; }
 .verifica-catalog-filters { display: grid; grid-template-columns: minmax(0, 1.4fr) repeat(3, minmax(0, 1fr)); gap: 10px; padding: 16px 20px; }
 .verifica-catalog-filters label { display: grid; gap: 4px; font-size: 14px; font-weight: 700; color: var(--color-muted); }
-.verifica-catalog-filters .v-field { min-height: 40px; padding-inline: 10px; font-weight: 400; color: var(--color-text); }
+.verifica-catalog-filters .v-field { min-height: 40px; padding-inline-start: 10px; font-weight: 400; color: var(--color-text); }
+.verifica-catalog-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  padding: 0 20px 12px;
+}
+.verifica-catalog-status .v-note { margin: 0; }
+.verifica-catalog-empty { padding: 16px 20px; }
 .verifica-catalog { max-height: 22rem; overflow: auto; border-top: 1px solid var(--color-rule); }
 .verifica-catalog label.v-row { cursor: pointer; }
 .vui input[type='checkbox'] { width: 20px; height: 20px; flex: none; margin: 0; accent-color: var(--color-accent); }
@@ -365,29 +380,26 @@ html:has(.v-sheet[open], .v-dialog[open]) { overflow: hidden; scrollbar-gutter: 
 .verifica-link-actions { display: grid; gap: 10px; margin-top: 12px; }
 .verifica-link-card p { margin: 12px 0 0; font-size: 14px; color: var(--color-muted); }
 .verifica-link-card p[role='status']:empty { display: none; }
-.verifica-seb-toggle {
-  width: 100%;
-  border: 0;
-  border-radius: 14px;
-  background: transparent;
-  color: var(--color-text);
-  text-align: start;
-  font-weight: 400;
-}
-.verifica-seb-toggle > .icon-box:first-child { font-size: 22px; color: var(--color-link); }
-.verifica-seb-toggle > .icon-box:last-child { font-size: 20px; color: var(--color-muted); transition: transform 0.15s ease; }
-.verifica-seb-toggle[aria-expanded='true'] > .icon-box:last-child { transform: rotate(180deg); }
-.verifica-seb-form { display: grid; gap: 14px; padding: 16px 20px 20px; border-top: 1px solid var(--color-rule); }
-.verifica-seb-form[hidden] { display: none; }
+.verifica-target .v-seg { display: flex; }
+.verifica-target .v-seg button { flex: 1; }
+.verifica-seb-form { display: grid; gap: 14px; margin-top: 18px; }
 .verifica-seb-form fieldset { display: grid; gap: 14px; margin: 0; padding: 0; border: 0; min-width: 0; }
 .verifica-seb-form label { display: grid; gap: 6px; font-weight: 700; }
-.verifica-seb-form p { margin: 0; font-size: 14px; color: var(--color-muted); }
-.verifica-seb-form label + p { margin-top: -8px; }
+.verifica-link-card .verifica-seb-form p { margin: 0; font-size: 14px; color: var(--color-muted); }
+.verifica-link-card .verifica-seb-form label + p, .verifica-link-card .verifica-seb-form input + p { margin-top: -6px; }
+.verifica-link-card .verifica-callout, .verifica-link-card > .v-callout { margin-top: 4px; }
+.verifica-try { width: 100%; margin-top: 10px; }
+.docente-intro { margin-bottom: -12px; }
+.docente-list-actions { display: flex; flex-wrap: wrap; gap: 4px; }
+.docente-list-actions .v-tertiary { min-height: 36px; font-size: 15px; }
+.docente-extract { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; color: var(--color-muted); }
+.docente-extract .v-field { width: auto; min-height: 40px; color: var(--color-text); font-weight: 400; }
+.docente-extract .v-secondary { min-height: 40px; }
 .verifica-references { padding: 16px 20px 20px; border-top: 1px solid var(--color-rule); }
 
 @media (max-width: 900px) {
   .verifica-builder { grid-template-columns: minmax(0, 1fr); }
-  .verifica-aside { position: static; }
+  .verifica-aside { position: static; max-height: none; overflow: visible; }
 }
 @media (max-width: 640px) {
   .v-row { flex-wrap: wrap; padding: 12px 16px; }
@@ -428,7 +440,7 @@ html:has(.v-sheet[open], .v-dialog[open]) { overflow: hidden; scrollbar-gutter: 
   background: var(--color-surface);
   border-bottom: 1px solid var(--color-rule);
 }
-.exam-header .site-brand { font: 800 24px/1 var(--font-display); }
+.exam-header .site-brand { display: inline-flex; align-items: center; font: 800 24px/1 var(--font-display); }
 .exam-header-context {
   border-inline-start: 1px solid var(--color-rule);
   padding-inline-start: 14px;

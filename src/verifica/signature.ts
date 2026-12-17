@@ -1,4 +1,4 @@
-/** Chiave dalla password di controllo, firma HMAC e verifica del file della prova (formato 2). */
+/** Chiave dalla password di firma, firma HMAC e verifica del file della prova (formato 2). */
 
 export const PASSWORD_MIN = 10;
 export const ITERATIONS = 600_000;

@@ -43,7 +43,7 @@ export function ExamDesktopNotice({ title, themeTitle, count, minutes, started }
         <Icon name="desktop-computer" />
         <h1>Questa prova si fa al computer</h1>
         <p>{started ? 'Hai cominciato questa verifica su un computer: puoi continuarla solo lì. Le risposte sono salvate in quel browser.'
-          : 'La verifica si svolge a schermo intero, e su un telefono o un tablet non si può.'}</p>
+          : 'La verifica si svolge a schermo intero, che su un telefono o un tablet non è disponibile.'}</p>
         {!started && <p>Apri lo stesso link da un computer con mouse o trackpad: quello della scuola o quello di casa.</p>}
         <section className="v-group">
           <h2>{title}</h2>
@@ -92,7 +92,7 @@ export function ExamInstructions({ title, themeTitle, config, exercises, seb, bu
           <div><dt>Esercizi</dt><dd>{count}<small>{config.mode === 'f' ? 'nello stesso ordine per tutti' : `per la tua prova${breakdown ? ` (${breakdown})` : ''}`}</small></dd></div>
           <div><dt>Tempo</dt><dd>{config.minutes ? `${config.minutes} min` : 'Libero'}<small>{config.minutes ? 'da quando cominci' : 'senza limite'}</small></dd></div>
           <div><dt>Suggerimenti</dt><dd>{HINT_SHORT[config.hints]}<small>{config.hints === 'n' ? 'durante la prova' : 'senza costo'}</small></dd></div>
-          <div><dt>Punti</dt><dd>{points}<small>{config.feedback === 's' ? 'esito dopo ogni verifica' : 'esito alla fine'}</small></dd></div>
+          <div><dt>Punti</dt><dd>{points}<small>{config.feedback === 's' ? 'esito dopo ogni esercizio' : 'esito alla fine'}</small></dd></div>
         </dl>
         {selection.missing > 0 && <p className="v-callout" data-tone="warning" role="status" style={{ marginBottom: 32 }}>
           <Icon name="triangle-exclamation" />

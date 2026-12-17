@@ -103,7 +103,7 @@ export function ExamWorkspace({ exercise, answer, index, ids, config, source, ta
                 <Icon name="lightbulb" /> Mostra il suggerimento{hintLimit > 1 ? ` ${answer.suggerimenti + 1} di ${hintLimit}` : ''}
               </button>
             )}
-            {hintLimit > 0 ? <p>Gli aiuti aperti compaiono nel riepilogo.</p> : <p>Questo esercizio non ha suggerimenti.</p>}
+            {hintLimit > 0 ? <p>Nel riepilogo viene mostrato quali suggerimenti hai aperto.</p> : <p>Questo esercizio non ha suggerimenti.</p>}
           </section>
         )}
       </article>

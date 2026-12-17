@@ -58,7 +58,7 @@ function Points({ score }: { score: ReturnType<typeof examScore> }) {
       </div>
       <div className="exam-score-scale"><span>0</span><span style={{ left: at(puntiDelSei) }}>6</span><span>{massimo}</span></div>
     </div>
-    <p>{finale === null ? 'Il voto lo decide il docente: il sito non dà voti.' : 'Il docente decide quale dei due punteggi conta: il sito non dà voti.'}</p>
+    {finale !== null && <p>Il docente decide quale dei due punteggi conta.</p>}
   </section>;
 }
 
@@ -101,7 +101,7 @@ function SummaryExercises({ attempt, exercises, showChecks }: {
         </li>;
       })}
     </ol>
-    <p className="v-note">Le query sono nel file della prova: il docente può rieseguirle.</p>
+    <p className="v-note">Le query sono salvate nel file della prova, così il docente può rieseguirle.</p>
   </section>;
 }
 
@@ -175,7 +175,7 @@ export function ExamSummary({ title, themeTitle, exam, exercises, attempt, contr
             {sblocco && chiusuraFinale && `, sbloccata alle ${CLOCK.format(sblocco.at)}, consegnata di nuovo alle ${CLOCK.format(chiusuraFinale.at)}`}</span>
         </p>
         <h1 ref={heading} tabIndex={-1}>{title}</h1>
-        <p>{attempt.studente} · cominciata alle {CLOCK.format(attempt.inizio)} · {exam.config.minutes ? `${exam.config.minutes} minuti` : 'senza limite di tempo'} · {exam.config.feedback === 's' ? 'esito dopo ogni verifica' : 'esito alla fine'}</p>
+        <p>{attempt.studente} · cominciata alle {CLOCK.format(attempt.inizio)} · {exam.config.minutes ? `${exam.config.minutes} minuti` : 'senza limite di tempo'} · {exam.config.feedback === 's' ? 'esito dopo ogni esercizio' : 'esito alla fine'}</p>
         {attempt.seb && <p>Safe Exam Browser rilevato. {SEB_NOTE}</p>}
       </header>
       <div className="exam-summary-grid">
@@ -192,7 +192,7 @@ export function ExamSummary({ title, themeTitle, exam, exercises, attempt, contr
               <Icon name="download" /> Scarica il file della prova
             </button>
             <p className="exam-file-name">{examFileName(exam, attempt)}</p>
-            {exam.config.signed && <p className="v-note-icon"><Icon name="file-contract" /><span>Il file è firmato: se lo modifichi, il docente se ne accorge.</span></p>}
+            {exam.config.signed && <p className="v-note-icon"><Icon name="file-contract" /><span>Il file è firmato: se viene modificato, il sito lo segnala al docente durante la correzione.</span></p>}
             {controller.seb ? <>
               <p>Prima di chiudere SEB, controlla che il download sia terminato. Alla riapertura potresti non ritrovare questa pagina.</p>
               {downloaded && <a className="button v-secondary" href={sebQuitUrl(window.location)}>Chiudi Safe Exam Browser</a>}

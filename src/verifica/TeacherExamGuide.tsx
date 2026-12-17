@@ -14,7 +14,7 @@ function Content({ section }: { section: Section }) {
       <li>Scegli il mondo e, se serve, scrivi un titolo.</li>
       <li>
         Con «Uguali per tutti» aggiungi gli esercizi dal catalogo e mettili nell’ordine in cui vuoi farli comparire.
-        Con «Estratti per ogni studente» indica quanti esercizi vuoi per ciascuna difficoltà e da quali capitoli o parole chiave estrarli.
+        Con «Casuali per ogni studente» indica quanti esercizi vuoi per ciascuna difficoltà e da quali capitoli o parole chiave estrarli.
         Il sito fa un’estrazione per ogni tentativo, quindi due prove possono avere esercizi in comune.
       </li>
       <li>
@@ -22,10 +22,13 @@ function Content({ section }: { section: Section }) {
         Il riepilogo indica i punti e la soglia. Il voto lo decidi tu.
       </li>
       <li>
-        Se vuoi che i file della classe escano firmati, scrivi una password di controllo: ti servirà per correggere.
+        Scegli come la classe svolgerà la prova. Con «Browser semplice» controlla le istruzioni con «Prova la verifica»,
+        poi copia il link e condividilo con la classe. Con «Safe Exam Browser» scarichi un file .seb: segui la parte «Safe Exam Browser» di questa guida.
+      </li>
+      <li>
+        Con Safe Exam Browser puoi scrivere una password di firma, perché i file della classe escano firmati: ti servirà per correggere.
         Usa la stessa per tutte le tue prove, lunga e diversa da quelle che usi altrove, e ricordala: il sito non la salva.
       </li>
-      <li>Controlla le istruzioni con «Prova la verifica», poi copia il link e condividilo con la classe.</li>
     </ol>
     <h3>Che cosa vede lo studente</h3>
     <p>
@@ -52,7 +55,7 @@ function Content({ section }: { section: Section }) {
     </p>
     <h3>Controlla le firme</h3>
     <p>
-      Se hai creato la prova con una password di controllo, scrivila in «Correggi le prove». Il sito ricava la chiave dalla password
+      Se hai creato la prova con una password di firma, scrivila in «Correggi le prove». Il sito ricava la chiave dalla password
       e dai dati della prova scritti nel file: bastano i file e la password, da qualunque computer. La colonna «Firma» dice se il file
       è intatto («Valida»), se è stato modificato dopo la consegna («File modificato») o se qualcuno ha tolto la firma («Mancante»).
       Se nessun file risulta valido, ricontrolla la password.
@@ -70,10 +73,10 @@ function Content({ section }: { section: Section }) {
       prova su una postazione della classe ad aprire il file .seb, salvare il file della prova e uscire dall’app.
     </p>
     <ol>
-      <li>Scegli una password di apertura e scarica il file .seb. Se vuoi l’uscita manuale, imposta anche una password di uscita diversa e tienila a portata di mano.</li>
+      <li>Scegli «Safe Exam Browser» accanto al riepilogo della prova. Scrivi la password di firma, se vuoi i file firmati, e una password di apertura, poi scarica il file .seb. Se vuoi l’uscita manuale, imposta anche una password di uscita diversa e tienila a portata di mano.</li>
       <li>
         Distribuisci il file .seb al posto del link. All’inizio della prova comunica la password di apertura alla classe.
-        Con la password di controllo, distribuisci il file .seb solo all’inizio della prova: chi lo apre fuori da SEB con la password
+        Con la password di firma, distribuisci il file .seb solo all’inizio della prova: chi lo apre fuori da SEB con la password
         di apertura può leggere il link e la chiave della firma.
       </li>
       <li>A fine prova gli studenti attendono che il file sia salvato, poi usano «Chiudi Safe Exam Browser» dal riepilogo. Dopo aver chiuso l’app potrebbero non ritrovare il riepilogo.</li>
@@ -93,11 +96,11 @@ function Content({ section }: { section: Section }) {
         L’estrazione riduce la probabilità che due studenti abbiano gli stessi esercizi.
       </li>
       <li>
-        Senza password di controllo il file della prova si può modificare prima della consegna. La ricorrezione ricalcola i punti
+        Senza password di firma il file della prova si può modificare prima della consegna. La ricorrezione ricalcola i punti
         dalle query; nome, orari e registro sono quelli scritti nel file.
       </li>
       <li>
-        La firma vale solo con SEB: fuori da SEB lo studente vede il link e può ricavarne la chiave. Anche con SEB, chi conosce la
+        La firma si imposta solo con SEB, perché fuori da SEB lo studente vede il link e può ricavarne la chiave. Anche con SEB, chi conosce la
         password di apertura può decifrare il file .seb e leggere la chiave prima o durante la prova. Dalla chiave si può tentare
         di indovinare la password per tentativi, fuori dal sito: per questo serve una password lunga.
       </li>

@@ -36,8 +36,9 @@ test('il docente prepara link fissi ed estratti e vede gli errori', async ({ bro
   await expect(popup.getByRole('heading', { name: 'Prova SQL' })).toBeVisible();
   await expect(popup.getByText('nello stesso ordine per tutti')).toBeVisible();
   await popup.close();
+  await page.getByRole('button', { name: 'Browser semplice' }).click();
 
-  await page.getByRole('button', { name: 'Estratti per ogni studente' }).click();
+  await page.getByRole('button', { name: 'Casuali per ogni studente' }).click();
   await page.getByRole('button', { name: 'Per parola chiave' }).click();
   await page.getByLabel('WHERE', { exact: true }).check();
   const facile = page.getByLabel(/Facili/);
