@@ -11,6 +11,8 @@ export interface Exam {
   titolo: string;
   impronta: string;
   config: Verifica;
+  /** Chiave della firma, solo dall’indirizzo aperto: non si salva e non entra nel file. */
+  chiave?: string;
 }
 
 /** Calcola l’impronta dal link canonico intero, anche se il tema ha perso esercizi. */

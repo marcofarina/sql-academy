@@ -21,6 +21,10 @@ function Content({ section }: { section: Section }) {
         Imposta l’eventuale tempo limite, i suggerimenti disponibili, quando mostrare l’esito e la percentuale di punti che vale 6.
         Il riepilogo indica i punti e la soglia. Il voto lo decidi tu.
       </li>
+      <li>
+        Se vuoi che i file della classe escano firmati, scrivi una password di controllo: ti servirà per correggere.
+        Usa la stessa per tutte le tue prove, lunga e diversa da quelle che usi altrove, e ricordala: il sito non la salva.
+      </li>
       <li>Controlla le istruzioni con «Prova la verifica», poi copia il link e condividilo con la classe.</li>
     </ol>
     <h3>Che cosa vede lo studente</h3>
@@ -46,6 +50,18 @@ function Content({ section }: { section: Section }) {
       ricalcolare esiti e punti. Scegli il nome di uno studente per vedere query e registro. Premi «Esporta CSV» per scaricare la
       tabella della classe da aprire in un foglio di calcolo.
     </p>
+    <h3>Controlla le firme</h3>
+    <p>
+      Se hai creato la prova con una password di controllo, scrivila in «Correggi le prove». Il sito ricava la chiave dalla password
+      e dai dati della prova scritti nel file: bastano i file e la password, da qualunque computer. La colonna «Firma» dice se il file
+      è intatto («Valida»), se è stato modificato dopo la consegna («File modificato») o se qualcuno ha tolto la firma («Mancante»).
+      Se nessun file risulta valido, ricontrolla la password.
+    </p>
+    <p>
+      Accanto allo studente possono comparire avvisi sugli orari: un inizio lontano da quello dei compagni, una durata oltre il tempo,
+      orari in ordine impossibile. Gli orari vengono dall’orologio del computer dello studente, quindi un avviso è un indizio e non una
+      prova: confrontalo con l’ora di consegna su Classroom.
+    </p>
   </>;
   if (section === 'seb') return <>
     <h3>Usa Safe Exam Browser</h3>
@@ -55,9 +71,14 @@ function Content({ section }: { section: Section }) {
     </p>
     <ol>
       <li>Scegli una password di apertura e scarica il file .seb. Se vuoi l’uscita manuale, imposta anche una password di uscita diversa e tienila a portata di mano.</li>
-      <li>Distribuisci il file .seb al posto del link. All’inizio della prova comunica la password di apertura alla classe.</li>
+      <li>
+        Distribuisci il file .seb al posto del link. All’inizio della prova comunica la password di apertura alla classe.
+        Con la password di controllo, distribuisci il file .seb solo all’inizio della prova: chi lo apre fuori da SEB con la password
+        di apertura può leggere il link e la chiave della firma.
+      </li>
       <li>A fine prova gli studenti attendono che il file sia salvato, poi usano «Chiudi Safe Exam Browser» dal riepilogo. Dopo aver chiuso l’app potrebbero non ritrovare il riepilogo.</li>
     </ol>
+    <p>Se raccogli i file su Classroom, imposta la scadenza della consegna pochi minuti dopo la fine dell’ora: l’ora di consegna registrata da Google è il limite che lo studente non può spostare.</p>
   </>;
   return <>
     <h3>Limiti della verifica</h3>
@@ -72,8 +93,17 @@ function Content({ section }: { section: Section }) {
         L’estrazione riduce la probabilità che due studenti abbiano gli stessi esercizi.
       </li>
       <li>
-        Il file della prova si può modificare prima della consegna. La ricorrezione ricalcola i punti dalle query;
-        nome, orari e registro sono quelli scritti nel file.
+        Senza password di controllo il file della prova si può modificare prima della consegna. La ricorrezione ricalcola i punti
+        dalle query; nome, orari e registro sono quelli scritti nel file.
+      </li>
+      <li>
+        La firma vale solo con SEB: fuori da SEB lo studente vede il link e può ricavarne la chiave. Anche con SEB, chi conosce la
+        password di apertura può decifrare il file .seb e leggere la chiave prima o durante la prova. Dalla chiave si può tentare
+        di indovinare la password per tentativi, fuori dal sito: per questo serve una password lunga.
+      </li>
+      <li>
+        La firma non certifica gli orari, che vengono dall’orologio dello studente. Lo studente può anche rifare la prova da capo
+        e consegnare il tentativo migliore, firmato come il primo: lo mostrano l’ora di inizio e il registro.
       </li>
       <li>Se lo studente cancella i dati del sito dal browser, può cominciare un nuovo tentativo con un altro orario di inizio.</li>
     </ul>

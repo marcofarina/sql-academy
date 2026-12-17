@@ -3,13 +3,19 @@ import { REWARD } from '../points/points.ts';
 import type { Exercise, Theme } from '../themes/contract.ts';
 import type { GradeQuery } from './grading.ts';
 import { identifyExam, isSeed, selectExamExercises, type Exam } from './selection.ts';
+import { deriveKey, SIGNATURE_ALGORITHM, verifyPayload } from './signature.ts';
 
 const MAX_BYTES = 2_000_000;
 type Answer = { query: string; esito: string };
 type Entry = { id: string; allaChiusura: Answer; finale: Answer | null; verifiche: number; suggerimenti: number };
 type Event = { tipo: string; at: string; durata?: number; esercizio?: string; segnali?: string[]; caratteri?: number; suggerimento?: number; esito?: string; seb?: boolean };
-export type ExamFileData = { studente: string; inizio: string; chiusura: { at: string; motivo: string }; sblocco: { at: string } | null; chiusuraFinale: { at: string; motivo: string } | null; esercizi: Entry[]; registro: Event[]; punteggio: { allaChiusura: number; finale: number | null; massimo: number; soglia: number; puntiDelSei: number }; estrazione: { seme: number } | null };
-export type LoadedExam = { file: ExamFileData; exam: Exam; theme: Theme; exercises: Exercise[]; reproducible: boolean };
+export type ExamFileData = { studente: string; inizio: string; scadenza: string | null; chiusura: { at: string; motivo: string }; sblocco: { at: string } | null; chiusuraFinale: { at: string; motivo: string } | null; esercizi: Entry[]; registro: Event[]; punteggio: { allaChiusura: number; finale: number | null; massimo: number; soglia: number; puntiDelSei: number }; estrazione: { seme: number } | null };
+/** Firma dichiarata dal file: `null` nei file di versione 1 e senza firma. */
+export type FileSignature = { algoritmo: string; valore: string } | null;
+export type LoadedExam = {
+  file: ExamFileData; exam: Exam; theme: Theme; exercises: Exercise[]; reproducible: boolean;
+  version: 1 | 2; signature: FileSignature; payload: Record<string, unknown>;
+};
 export type GradedExam = LoadedExam & { close: { query: string; verdict: string; points: number }[]; final: { query: string; verdict: string; points: number }[] | null; maximum: number; threshold: number; mismatch: boolean };
 const obj = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x);
 const str = (x: unknown, max = 10000): x is string => typeof x === 'string' && x.length <= max;
@@ -24,11 +30,13 @@ export async function readExamFile(file: File, themes: Theme[]): Promise<LoadedE
   let value: unknown;
   try { value = JSON.parse(await file.text()); } catch { throw new Error('Il file non contiene JSON valido.'); }
   if (!obj(value) || value.formato !== 'sql-academy-verifica') throw new Error('Non è un file di prova di SQL Academy.');
-  if (value.versione !== 1) throw new Error('La versione del formato non è conosciuta.');
+  if (value.versione !== 1 && value.versione !== 2) throw new Error('La versione del formato non è conosciuta.');
+  const { firma, ...payload } = value;
+  if (value.versione === 2 && !(firma === null || firma === undefined || (obj(firma) && str(firma.algoritmo, 30) && str(firma.valore, 100)))) throw new Error('Firma non valida.');
   const p = value.prova;
   if (!obj(p) || !str(p.tema, 100) || !str(p.codice, 600) || !str(p.titolo, 200) || !str(p.impronta, 12) || !str(p.indirizzo, 2000)) throw new Error('Identità della prova non valida.');
   const exam = await identifyExam(p.tema, p.codice, p.titolo, crypto.subtle);
-  if (!exam || exam.impronta !== p.impronta || exam.titolo !== p.titolo) throw new Error('Identità della prova non valida.');
+  if (!exam || exam.impronta !== p.impronta || exam.titolo !== p.titolo || (value.versione === 1 && exam.config.signed)) throw new Error('Identità della prova non valida.');
   const theme = themes.find(t => t.manifest.id === exam.tema);
   if (!theme) throw new Error('Il tema della prova non è disponibile.');
   if (!obj(value.ambiente) || typeof value.ambiente.seb !== 'boolean' || !str(value.ambiente.userAgent, 2000) || !(value.scadenza === null || date(value.scadenza))) throw new Error('Dati dell’ambiente o della scadenza non validi.');
@@ -47,7 +55,28 @@ export async function readExamFile(file: File, themes: Theme[]): Promise<LoadedE
   const selected = selectExamExercises(exam.config, catalog, data.estrazione?.seme ?? null);
   const reproducible = selected.exercises.map(e => e.id).join('\n') === ids.join('\n') && selected.missing === 0;
   if (exam.config.mode === 'f' && !reproducible) throw new Error('Gli esercizi non corrispondono alla prova.');
-  return { file: data, exam, theme, exercises: exercises as Exercise[], reproducible };
+  const signature = value.versione === 2 ? (firma ?? null) as FileSignature : null;
+  return { file: data, exam, theme, exercises: exercises as Exercise[], reproducible, version: value.versione, signature, payload };
+}
+
+/** Stato della firma di un file nella ricorrezione. */
+export type SignatureStatus = 'valida' | 'non-valida' | 'mancante' | 'assente' | 'non-controllata';
+
+/**
+ * Controlla le firme con la password del docente, ricavando la chiave una volta per prova.
+ * Senza password i file firmati risultano non controllati.
+ */
+export async function checkSignatures(
+  loaded: readonly LoadedExam[], password: string, subtle: Pick<SubtleCrypto, 'importKey' | 'deriveBits' | 'verify'>,
+): Promise<SignatureStatus[]> {
+  const keys = new Map<string, Promise<string>>();
+  return Promise.all(loaded.map(async ({ exam, signature, payload }) => {
+    if (!exam.config.signed) return 'assente';
+    if (!signature || signature.algoritmo !== SIGNATURE_ALGORITHM) return 'mancante';
+    if (!password) return 'non-controllata';
+    if (!keys.has(exam.impronta)) keys.set(exam.impronta, deriveKey(password, exam, subtle));
+    return await verifyPayload(payload, signature.valore, await keys.get(exam.impronta)!, subtle) ? 'valida' : 'non-valida';
+  }));
 }
 
 /** Riesegue ogni risposta in sequenza e calcola i premi dal catalogo corrente. */

@@ -8,7 +8,7 @@ import { ExamDesktopNotice, ExamHeader, ExamInstructions } from './ExamInstructi
 import { ExamRoom } from './ExamRoom.tsx';
 import { ExamSummary } from './ExamSummary.tsx';
 import { isOpen } from './attempt.ts';
-import { decodeVerifica } from './link.ts';
+import { splitVerificaLink } from './link.ts';
 import { identifyExam, type Exam } from './selection.ts';
 import { loadExam, type ExamArchive } from './storage.ts';
 import { useExam } from './useExam.ts';
@@ -78,10 +78,12 @@ export function VerificaPage({ theme, code, title }: { theme: Theme; code: strin
   const themeTitle = theme.manifest.title;
 
   useEffect(() => {
-    if (!decodeVerifica(code)) return;
+    const link = splitVerificaLink(code);
+    if (!link) return;
     let cancelled = false;
     Promise.all([
-      identifyExam(themeId, code, title, window.crypto.subtle),
+      identifyExam(themeId, link.codice, title, window.crypto.subtle)
+        .then((exam) => exam && (link.chiave ? { ...exam, chiave: link.chiave } : exam)),
       theme.loadExercises(),
       theme.loadDatabaseScript(),
       // Importa i riferimenti nella pagina prima dell’avvio, anche se non sono nel service worker.
@@ -99,7 +101,7 @@ export function VerificaPage({ theme, code, title }: { theme: Theme; code: strin
     return () => { cancelled = true; };
   }, [theme, themeId, code, title]);
 
-  if (!decodeVerifica(code)) {
+  if (!splitVerificaLink(code)) {
     return <ExamMessage title="Verifica" themeTitle={themeTitle} message="Il link della verifica non è valido. Chiedi al docente un nuovo link." error />;
   }
   if (!load || 'error' in load) {

@@ -188,10 +188,11 @@ export function ExamSummary({ title, themeTitle, exam, exercises, attempt, contr
           <section className="v-group v-group-strong v-card exam-deliver" aria-labelledby="exam-deliver-title">
             <h2 id="exam-deliver-title">Consegna il file</h2>
             <p>Scarica il file della prova e consegnalo come dice il docente. Contiene il tuo nome, le query, i punti e il registro.</p>
-            <button type="button" className="primary" disabled={controller.busy} onClick={() => controller.download(controller.activeIndex)}>
+            <button type="button" className="primary" disabled={controller.busy} onClick={() => void controller.download(controller.activeIndex)}>
               <Icon name="download" /> Scarica il file della prova
             </button>
             <p className="exam-file-name">{examFileName(exam, attempt)}</p>
+            {exam.config.signed && <p className="v-note-icon"><Icon name="file-contract" /><span>Il file è firmato: se lo modifichi, il docente se ne accorge.</span></p>}
             {controller.seb ? <>
               <p>Prima di chiudere SEB, controlla che il download sia terminato. Alla riapertura potresti non ritrovare questa pagina.</p>
               {downloaded && <a className="button v-secondary" href={sebQuitUrl(window.location)}>Chiudi Safe Exam Browser</a>}
@@ -221,7 +222,7 @@ export function ExamSummary({ title, themeTitle, exam, exercises, attempt, contr
               {previous.toReversed().map(({ attempt: item, index }) => <li className="v-row" key={index}>
                 <span className="v-row-main"><span className="v-row-title">{item.studente}</span><span className="v-row-meta">{closureLabel((item.chiusuraFinale ?? item.chiusura)!)}</span></span>
                 <button type="button" className="v-tertiary" disabled={controller.busy} aria-label={`Scarica la prova di ${item.studente}`}
-                  onClick={() => controller.download(index)}><Icon name="download" /> Scarica</button>
+                  onClick={() => void controller.download(index)}><Icon name="download" /> Scarica</button>
               </li>)}
             </ul>
           </section>}

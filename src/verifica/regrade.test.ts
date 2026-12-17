@@ -2,7 +2,8 @@
 import { webcrypto } from 'node:crypto';
 import { expect, test, vi } from 'vitest';
 import type { Exercise, Theme } from '../themes/contract.ts';
-import { csvRows, readExamFile, regradeExam } from './regrade.ts';
+import { checkSignatures, csvRows, readExamFile, regradeExam } from './regrade.ts';
+import { deriveKey, signPayload } from './signature.ts';
 import { identifyExam } from './selection.ts';
 
 const exercise = { id: 'ex-001', difficulty: 'facile', chapter: 'una-tabella', keywords: [], title: 'Uno', prompt: '', expectedQuery: 'SELECT 1', hints: [], tables: [] } as Exercise;
@@ -21,11 +22,43 @@ test('ricorregge la query e segnala i punti falsificati', async () => {
 });
 test('rifiuta versione sconosciuta, JSON malformato ed esercizi estranei', async () => {
   const data = await sample();
-  await expect(readExamFile(file({ ...data, versione: 2 }), [theme])).rejects.toThrow('versione');
+  await expect(readExamFile(file({ ...data, versione: 3 }), [theme])).rejects.toThrow('versione');
   await expect(readExamFile({ size: 2, text: async () => '{' } as File, [theme])).rejects.toThrow('JSON');
   data.esercizi[0].id = 'ex-002';
   await expect(readExamFile(file(data), [theme])).rejects.toThrow('esercizi');
 });
 test('protegge formule e conserva separatori e virgolette nel CSV', () => {
   expect(csvRows([['=1+1', ' Anna; "B"', ' @formula']])).toBe('\ufeff"\'=1+1";" Anna; ""B""";"\' @formula"');
+});
+
+const subtle = webcrypto.subtle as unknown as SubtleCrypto;
+
+async function signedSample(password: string) {
+  vi.stubGlobal('crypto', webcrypto);
+  const exam = (await identifyExam('star-wars', '2.f.0.n.f.60.1', 'Prova', webcrypto.subtle))!;
+  const payload = { ...(await sample()), versione: 2, prova: { tema: exam.tema, codice: exam.codice, titolo: exam.titolo, impronta: exam.impronta, indirizzo: 'https://example.test/' } };
+  const key = await deriveKey(password, exam, subtle);
+  return { ...payload, firma: { algoritmo: 'HMAC-SHA256', valore: await signPayload(payload, key, subtle) } };
+}
+
+test('controlla le firme: valida, file modificato, password sbagliata, mancante, assente', async () => {
+  const password = 'password di prova';
+  const signed = await signedSample(password);
+  const changed = structuredClone(signed);
+  changed.esercizi[0].allaChiusura.query = 'SELECT 2';
+  const unsigned = { ...signed, firma: null };
+  const stripped: Partial<typeof signed> = structuredClone(signed);
+  delete stripped.firma;
+  const v1 = await sample();
+  const loaded = await Promise.all([signed, changed, unsigned, stripped, v1].map(data => readExamFile(file(data), [theme])));
+  expect(await checkSignatures(loaded, password, subtle)).toEqual(['valida', 'non-valida', 'mancante', 'mancante', 'assente']);
+  expect(await checkSignatures(loaded, 'password sbagliata', subtle)).toEqual(['non-valida', 'non-valida', 'mancante', 'mancante', 'assente']);
+  expect(await checkSignatures(loaded, '', subtle)).toEqual(['non-controllata', 'non-controllata', 'mancante', 'mancante', 'assente']);
+});
+
+test('rifiuta un file di versione 1 con il codice di una prova firmata', async () => {
+  const signed = await signedSample('password di prova');
+  const rest: Partial<typeof signed> = { ...signed, versione: 1 };
+  delete rest.firma;
+  await expect(readExamFile(file(rest), [theme])).rejects.toThrow('Identità');
 });

@@ -36,7 +36,7 @@ async function downloadFile(page: Page, buttonName = 'Scarica il file della prov
   await page.getByRole('button', { name: buttonName, exact: true }).click();
   const download = await pending;
   const text = await readFile(await download.path(), 'utf8');
-  expect(text).toContain('\n  "versione": 1,\n');
+  expect(text).toContain('\n  "versione": 2,\n');
   return { file: JSON.parse(text), name: download.suggestedFilename() };
 }
 
@@ -161,7 +161,7 @@ test('chiude alla scadenza, riprende una volta, scarica il file e conserva i ten
   const { file, name } = await downloadFile(page);
   expect(name).toMatch(/^verifica-star-wars-prova-fissa-anna-bianchi-[a-f0-9]{12}\.json$/);
   expect(file).toMatchObject({
-    formato: 'sql-academy-verifica', versione: 1,
+    formato: 'sql-academy-verifica', versione: 2, firma: null,
     prova: { tema: 'star-wars', codice: '1.f.1.p.s.60.1.2', titolo: 'Prova fissa',
       impronta: expect.stringMatching(/^[a-f0-9]{12}$/), indirizzo: page.url() },
     studente: 'Anna Bianchi', ambiente: { seb: false, userAgent: expect.any(String) }, estrazione: null,

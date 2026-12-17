@@ -1,4 +1,4 @@
-/** Nome e contenuto del file della prova nel formato 1. */
+/** Nome e contenuto del file della prova nel formato 2, con la firma se la prova la chiede. */
 import { REWARD } from '../points/points.ts';
 import { formatRoute } from '../routing/route.ts';
 import type { Exercise } from '../themes/contract.ts';
@@ -6,6 +6,7 @@ import { answerOf, deadlineOf, isOpen, type Attempt, type Closure, type LogEvent
 import { examScore } from './grading.ts';
 import { SEB_NOTE } from './seb.ts';
 import type { Exam } from './selection.ts';
+import { signPayload, SIGNATURE_ALGORITHM } from './signature.ts';
 
 function slug(value: string) {
   return value.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
@@ -33,8 +34,8 @@ function fileEvent(event: LogEvent) {
     : { ...fields, at: iso(at) };
 }
 
-/** Prepara il JSON da un tentativo chiuso, con le risposte nell’ordine della prova. */
-export function examFile(
+/** Prepara il contenuto da firmare di un tentativo chiuso, con le risposte nell’ordine della prova. */
+export function examPayload(
   attempt: Attempt, exam: Exam, exercises: readonly Exercise[], location: Pick<Location, 'origin' | 'pathname'>, userAgent: string,
 ) {
   if (isOpen(attempt) || !attempt.chiusura) return;
@@ -43,9 +44,9 @@ export function examFile(
   const deadline = deadlineOf(attempt, config);
   const route = formatRoute({ page: 'verifica', themeId: tema, code: codice, title: titolo || undefined });
   const byId = new Map(exercises.map((exercise) => [exercise.id, exercise]));
-  return JSON.stringify({
+  return {
     formato: 'sql-academy-verifica',
-    versione: 1,
+    versione: 2,
     prova: { tema, codice, titolo, impronta, indirizzo: `${location.origin}${location.pathname}${route}` },
     studente: attempt.studente,
     ambiente: { seb: attempt.seb, userAgent: attempt.userAgent ?? userAgent, ...(attempt.seb ? { nota: SEB_NOTE } : {}) },
@@ -66,5 +67,21 @@ export function examFile(
     }),
     punteggio: examScore(attempt, { config, exercises }),
     registro: attempt.registro.map(fileEvent),
-  }, null, 2);
+  };
+}
+
+/**
+ * Prepara il JSON di un tentativo chiuso. Con la chiave nell’indirizzo aggiunge la firma;
+ * la chiave non entra nel file: `indirizzo` porta il codice senza chiave.
+ */
+export async function examFile(
+  attempt: Attempt, exam: Exam, exercises: readonly Exercise[], location: Pick<Location, 'origin' | 'pathname'>, userAgent: string,
+  subtle: Pick<SubtleCrypto, 'importKey' | 'sign'>,
+): Promise<string | undefined> {
+  const payload = examPayload(attempt, exam, exercises, location, userAgent);
+  if (!payload) return;
+  const firma = exam.config.signed && exam.chiave
+    ? { algoritmo: SIGNATURE_ALGORITHM, valore: await signPayload(payload, exam.chiave, subtle) }
+    : null;
+  return JSON.stringify({ ...payload, firma }, null, 2);
 }

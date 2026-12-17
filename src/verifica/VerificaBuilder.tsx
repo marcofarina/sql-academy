@@ -12,6 +12,7 @@ import { CHAPTERS, DIFFICULTIES, type Chapter, type Difficulty, type Exercise, t
 import { CHAPTER_INFO, DIFFICULTY_LABEL, filterCatalog, keywordsOf, type CatalogFilters } from '../training/exercises.ts';
 import { keywordGroups } from '../training/keywordGroups.ts';
 import { availability, decodeVerifica, encodeVerifica, enough, VERIFICA_MAX, type Scope, type Verifica } from './link.ts';
+import { deriveKey, normalizePassword, passwordLongEnough } from './signature.ts';
 import { Segments, Stepper, Ticks } from './ui.tsx';
 import './verifica.css';
 
@@ -71,6 +72,8 @@ export function VerificaBuilder({ themes }: { themes: Theme[] }) {
   const [filters, setFilters] = useState<CatalogFilters>({ text: '' });
   const [copied, setCopied] = useState('');
   const [sebOpen, setSebOpen] = useState(false);
+  const [password, setPassword] = useState('');
+  const [derived, setDerived] = useState<{ input: string; key: string }>();
 
   useEffect(() => {
     if (!theme) return;
@@ -85,7 +88,8 @@ export function VerificaBuilder({ themes }: { themes: Theme[] }) {
   const counts = Object.fromEntries(DIFFICULTIES.map(d => [d, numeric(countInputs[d])])) as Record<Difficulty, number>;
   const minutes = numeric(minutesInput);
   const threshold = numeric(thresholdInput);
-  const base = { minutes: timed ? minutes : 0, hints, feedback, threshold };
+  const signing = normalizePassword(password) !== '';
+  const base = { minutes: timed ? minutes : 0, hints, feedback, threshold, ...(signing ? { signed: true as const } : {}) };
   const config: Verifica = mode === 'f' ? { ...base, mode, ids } : { ...base, mode, counts, scope };
   const code = encodeVerifica(config);
   const randomConfig = config.mode === 'e' ? config : undefined;
@@ -100,9 +104,15 @@ export function VerificaBuilder({ themes }: { themes: Theme[] }) {
     : mode === 'e' && !countsValid ? 'Scegli da 1 a 30 esercizi in tutto.'
     : mode === 'e' && !scopeValid ? 'Scegli almeno un capitolo o una parola chiave.'
     : randomConfig && !enough(exercises, randomConfig) ? 'Non ci sono abbastanza esercizi per ogni difficoltà scelta.'
-    : !decodeVerifica(code) ? 'La configurazione non può essere scritta nel link.' : '';
+    : !decodeVerifica(code) ? 'La configurazione non può essere scritta nel link.'
+    : signing && !passwordLongEnough(password) ? 'La password di controllo deve avere almeno dieci caratteri.' : '';
   const clean = cleanTitle(title);
-  const link = !invalid ? `${window.location.origin}${window.location.pathname}${formatRoute({ page: 'verifica', themeId, code, ...(clean ? { title: clean } : {}) })}` : '';
+  // La chiave si ricava dalla password e dall’identità della prova: cambia con mondo, codice e titolo.
+  const keyInput = signing && !invalid ? [themeId, code, clean ?? '', normalizePassword(password)].join('\n') : '';
+  const key = keyInput && derived?.input === keyInput ? derived.key : '';
+  const pending = keyInput !== '' && !key;
+  const linkCode = signing ? `${code}~${key}` : code;
+  const link = !invalid && !pending ? `${window.location.origin}${window.location.pathname}${formatRoute({ page: 'verifica', themeId, code: linkCode, ...(clean ? { title: clean } : {}) })}` : '';
   const max = mode === 'f' ? ids.reduce((n, id) => n + (DIFFICULTIES.indexOf(exercises.find(e => e.id === id)?.difficulty ?? 'facile') + 1) * 10, 0)
     : DIFFICULTIES.reduce((n, d, i) => n + Math.max(0, Number.isFinite(counts[d]) ? counts[d] : 0) * (i + 1) * 10, 0);
   const target = threshold >= 1 && threshold <= 100 ? Math.ceil(max * threshold / 100) : undefined;
@@ -123,6 +133,18 @@ export function VerificaBuilder({ themes }: { themes: Theme[] }) {
   const breakdown = DIFFICULTIES.flatMap(d => counts[d] > 0 ? [`${counts[d]} ${DIFFICULTY_COUNT[d][counts[d] === 1 ? 0 : 1]}`] : []).join(', ');
   const exercisesSummary = mode === 'f' ? `${ids.length}, uguali per tutti` : `${Math.max(0, total)} per studente${breakdown ? `: ${breakdown}` : ''}`;
   const pointsSummary = `${max} in tutto${target === undefined ? '' : `, il 6 vale ${target}`}`;
+
+  useEffect(() => {
+    if (!keyInput || derived?.input === keyInput) return;
+    let cancelled = false;
+    const [tema, codice, titolo, secret] = keyInput.split('\n');
+    const timer = setTimeout(() => {
+      deriveKey(secret, { tema, codice, titolo }, window.crypto.subtle)
+        .then(result => { if (!cancelled) setDerived({ input: keyInput, key: result }); })
+        .catch(() => {});
+    }, 300);
+    return () => { cancelled = true; clearTimeout(timer); };
+  }, [keyInput, derived]);
 
   async function copy() {
     try {
@@ -310,6 +332,21 @@ export function VerificaBuilder({ themes }: { themes: Theme[] }) {
           </div>
           <p className="v-note">Durante la prova non c’è mai la soluzione. I suggerimenti non tolgono punti, ma il riepilogo li mostra. Il sito non dà voti: dice quanti punti valgono il 6.</p>
         </section>
+
+        <section className="v-section" aria-labelledby="verifica-firma">
+          <h2 className="v-label" id="verifica-firma">Firma dei file</h2>
+          <div className="v-group">
+            <div className="v-row v-row-wide">
+              <label htmlFor="verifica-password">Password di controllo</label>
+              <input id="verifica-password" className="v-field" type="password" autoComplete="new-password" value={password}
+                placeholder="Facoltativa, consigliata" aria-describedby="verifica-password-help" onChange={e => setPassword(e.target.value)} />
+            </div>
+          </div>
+          <div className="v-note" id="verifica-password-help">
+            <p className="v-note-icon"><Icon name="file-contract" /><span>Se svolgi la prova con Safe Exam Browser e imposti una password di firma, i file consegnati dagli studenti vengono firmati crittograficamente. In fase di correzione delle prove, inserendo la propria password, il sito verifica la firma digitale e avvisa se il file è stato modificato dopo il termine della prova.</span></p>
+            <p>Il sito non salva le password e non è in grado di recuperarle. Se la password viene dimenticata, la prova può essere corretta ugualmente, ma senza la verifica della firma digitale.</p>
+          </div>
+        </section>
       </div>
 
       <aside className="verifica-aside">
@@ -321,6 +358,7 @@ export function VerificaBuilder({ themes }: { themes: Theme[] }) {
             <dt>Suggerimenti</dt><dd>{HINT_SUMMARY[hints]}</dd>
             <dt>Esito</dt><dd>{feedback === 's' ? 'Dopo ogni verifica' : 'Solo alla fine'}</dd>
             <dt>Punti</dt><dd>{pointsSummary}</dd>
+            <dt>Firma</dt><dd>{signing ? 'Con la password di controllo' : 'Nessuna'}</dd>
           </dl>
           {link ? <>
             <label htmlFor="verifica-link" className="v-sr-only">Indirizzo della verifica</label>
@@ -332,7 +370,7 @@ export function VerificaBuilder({ themes }: { themes: Theme[] }) {
             <p role="status">{copied === 'errore' ? 'Il link è selezionato: copialo con la tastiera.' : ''}</p>
             <p>«Prova la verifica» la apre in una scheda nuova. Il tuo tentativo resta in questo browser e si cancella con «Azzera i progressi».</p>
           </> : <>
-            <p className="v-callout" role="status"><Icon name="circle-info" /><span>Il link compare quando la prova è completa. <strong>{invalid}</strong></span></p>
+            <p className="v-callout" role="status"><Icon name="circle-info" /><span>{pending ? 'Preparazione della firma…' : <>Il link compare quando la prova è completa. <strong>{invalid}</strong></>}</span></p>
             <div className="verifica-link-actions">
               <button type="button" className="primary" disabled><Icon name="copy" /> Copia il link</button>
             </div>

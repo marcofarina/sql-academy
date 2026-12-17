@@ -29,8 +29,8 @@ const student = { name: 'Anna Bianchi', seb: false, seed };
 test('il file di un’estrazione chiusa conserva il seme, i tempi e gli scaricamenti', async () => {
   const { storage, exam, started } = await setup();
   const location = { origin: 'https://sql.example', pathname: '/test/' };
-  const file = (attempt: typeof started.view.attempt) => examFile(attempt, exam, exercises, location, 'Browser di prova');
-  expect(file(started.view.attempt)).toBeUndefined();
+  const file = (attempt: typeof started.view.attempt) => examFile(attempt, exam, exercises, location, 'Browser di prova', webcrypto.subtle as unknown as SubtleCrypto);
+  expect(await file(started.view.attempt)).toBeUndefined();
   const id = started.view.attempt.esercizi[0];
   const left = saveExamAction(storage, exam, started.archive, started.index, started.view,
     { tipo: 'uscita', segnale: 'fuoco', esercizio: id }, start + 500, exercises)!;
@@ -41,8 +41,8 @@ test('il file di un’estrazione chiusa conserva il seme, i tempi e gli scaricam
   expect(loadExam(storage, exam, ids, start + 3001).attempts[0]).toEqual(downloaded.view.attempt);
   expect(downloaded.view.attempt.ultimoSegno).toBe(closed.view.attempt.ultimoSegno);
   expect(downloaded.view.attempt.chiusura).toEqual(closed.view.attempt.chiusura);
-  expect(JSON.parse(file(downloaded.view.attempt)!)).toMatchObject({
-    formato: 'sql-academy-verifica', versione: 1,
+  expect(JSON.parse((await file(downloaded.view.attempt))!)).toMatchObject({
+    formato: 'sql-academy-verifica', versione: 2, firma: null,
     prova: { indirizzo: `https://sql.example/test/#/star-wars/verifica/${exam.codice}/Prova` },
     ambiente: { seb: false, userAgent: 'Browser di prova' },
     estrazione: { seme: seed }, scadenza: new Date(start + 60_000).toISOString(),
@@ -92,7 +92,7 @@ test('usa le due impronte della specifica e rende equivalenti i link canonici', 
   expect(fixed?.impronta).toBe('99a6110ef2bc');
   expect(variant).toEqual(fixed);
   expect(random?.impronta).toBe('6e53a212b849');
-  expect(await identifyExam('lotr', '2.f.0.n.s.60.1', undefined, webcrypto.subtle)).toBeUndefined();
+  expect(await identifyExam('lotr', '3.f.0.n.s.60.1', undefined, webcrypto.subtle)).toBeUndefined();
 });
 
 test('il seme versione 1 produce i valori attesi e l’ordine dei file è ininfluente', async () => {

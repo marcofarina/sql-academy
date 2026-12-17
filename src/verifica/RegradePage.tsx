@@ -1,16 +1,25 @@
 /** Pagina docente per leggere e ricorreggere localmente i file della classe. */
-import { useRef, useState, type DragEvent } from 'react';
+import { useEffect, useRef, useState, type DragEvent } from 'react';
 import { Icon } from '../icons/Icon.tsx';
 import './verifica.css';
 import { engine } from '../sql/browser.ts';
 import type { Theme } from '../themes/contract.ts';
 import { LogRows } from './ExamSummary.tsx';
 import { sqlGrader } from './grading.ts';
-import { csvRows, readExamFile, regradeExam, type GradedExam } from './regrade.ts';
+import { checkSignatures, csvRows, readExamFile, regradeExam, type GradedExam, type SignatureStatus } from './regrade.ts';
+import { normalizePassword } from './signature.ts';
+import { TIME_WARNING_LABEL, timeWarnings, type TimeWarning } from './timeWarnings.ts';
 
 const CLOCK = new Intl.DateTimeFormat('it-IT', { hour: 'numeric', minute: '2-digit' });
 const VERDICT: Record<string, string> = {
   corretto: 'Corretta', sbagliato: 'Sbagliata', errore: 'Errore', tempo: 'Tempo', vuoto: 'Vuota',
+};
+const SIGNATURE: Record<SignatureStatus, { label: string; csv: string; text: string }> = {
+  valida: { label: 'Valida', csv: 'valida', text: 'La firma è valida: il file non è stato modificato dopo la consegna.' },
+  'non-valida': { label: 'File modificato', csv: 'non valida', text: 'La firma non corrisponde: il file è stato modificato dopo la consegna, oppure la password di controllo non è quella della prova.' },
+  mancante: { label: 'Mancante', csv: 'mancante', text: 'La prova era firmata, ma questo file non ha la firma: qualcuno l’ha tolta.' },
+  assente: { label: 'Senza firma', csv: 'assente', text: 'La prova è stata creata senza password di controllo: il file non ha firma.' },
+  'non-controllata': { label: 'Da controllare', csv: 'non controllata', text: 'Il file è firmato. Scrivi la password di controllo per verificare la firma.' },
 };
 const SIGNAL: Record<string, string> = { 'schermo-intero': 'schermo intero', fuoco: 'cambio di finestra', scheda: 'scheda nascosta' };
 type FileEvent = GradedExam['file']['registro'][number];
@@ -40,7 +49,12 @@ function eventDetail(event: FileEvent, ids: readonly string[]) {
   }
 }
 
-function Detail({ row, onClose }: { row: GradedExam; onClose(): void }) {
+const signatureWarning = (status: SignatureStatus | undefined, checked: boolean) =>
+  status === 'non-valida' || status === 'mancante' || (checked && status === 'assente');
+
+function Detail({ row, signature, warnings, checked, onClose }: {
+  row: GradedExam; signature?: SignatureStatus; warnings: TimeWarning[]; checked: boolean; onClose(): void;
+}) {
   const { file } = row;
   const ids = file.esercizi.map(e => e.id);
   const ended = file.chiusuraFinale ?? file.chiusura;
@@ -53,6 +67,10 @@ function Detail({ row, onClose }: { row: GradedExam; onClose(): void }) {
       <button type="button" className="v-secondary" onClick={onClose}>Chiudi</button>
     </header>
     <div className="v-sheet-body regrade-sheet">
+      {signature && <p className="v-callout" data-tone={signatureWarning(signature, checked) ? 'warning' : signature === 'valida' ? 'success' : undefined} style={{ marginBottom: 24 }}>
+        <Icon name="file-contract" /><span><strong>Firma: {SIGNATURE[signature].label.toLowerCase()}.</strong> {SIGNATURE[signature].text}</span></p>}
+      {warnings.length > 0 && <p className="v-callout" data-tone="warning" style={{ marginBottom: 24 }}><Icon name="clock" />
+        <span><strong>Orari da controllare: {warnings.map(w => TIME_WARNING_LABEL[w]).join(', ')}.</strong> Sono indizi di un orologio spostato, non prove: confronta con l’ora di consegna su Classroom.</span></p>}
       {row.mismatch && <p className="v-callout" data-tone="warning" style={{ marginBottom: 24 }}><Icon name="triangle-exclamation" />
         <span>Il file dichiarava {file.punteggio.allaChiusura} punti alla chiusura; ricalcolati: {total(row.close)}. Conta il ricalcolo.{row.final && ` Finale dichiarato: ${file.punteggio.finale}; ricalcolato: ${total(row.final)}.`}</span></p>}
       <section>
@@ -82,6 +100,9 @@ export function RegradePage({ themes }: { themes: Theme[] }) {
   const [progress, setProgress] = useState('');
   const [opened, setOpened] = useState<string>();
   const [over, setOver] = useState(false);
+  const [password, setPassword] = useState('');
+  const [signatures, setSignatures] = useState<{ rows: GradedExam[]; password: string; statuses: SignatureStatus[] }>();
+  const [now, setNow] = useState(() => Date.now());
   const busy = useRef(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const opener = useRef<HTMLButtonElement | null>(null);
@@ -107,13 +128,30 @@ export function RegradePage({ themes }: { themes: Theme[] }) {
       }
     }
     setProgress('');
+    setNow(Date.now());
     busy.current = false;
   };
+  const secret = normalizePassword(password);
+  useEffect(() => {
+    let cancelled = false;
+    const timer = setTimeout(() => {
+      checkSignatures(rows, secret, window.crypto.subtle)
+        .then(statuses => { if (!cancelled) setSignatures({ rows, password: secret, statuses }); })
+        .catch(() => {});
+    }, 300);
+    return () => { cancelled = true; clearTimeout(timer); };
+  }, [rows, secret]);
+  const current = signatures?.rows === rows && signatures.password === secret ? signatures.statuses : undefined;
+  const signatureOf = (r: GradedExam) => current?.[rows.indexOf(r)];
+  const warningList = timeWarnings(rows.map(r => ({ file: r.file, minutes: r.exam.config.minutes, impronta: r.exam.impronta })), now);
+  const warningsOf = (r: GradedExam) => warningList[rows.indexOf(r)] ?? [];
+  const checked = secret !== '';
+  const wrongPassword = checked && !!current && current.includes('non-valida') && !current.includes('valida');
   const rowKey = (r: GradedExam) => `${r.file.studente}\n${r.file.inizio}`;
   const sorted = [...rows].sort((a, b) => a.file.studente.localeCompare(b.file.studente, 'it'));
   const openedRow = sorted.find(r => rowKey(r) === opened);
   const download = () => {
-    const data = [['Studente', 'Alla chiusura', 'Finale', 'Massimo', 'Soglia', 'Uscite', 'Fuori (secondi)', 'Ricariche', 'Incolla', 'Aiuti', 'Inizio', 'Chiusura', 'Chiusura finale', 'Note'], ...sorted.map(r => [r.file.studente, total(r.close), r.final ? total(r.final) : '', r.maximum, r.threshold, count(r, 'uscita'), outside(r), count(r, 'ricarica'), count(r, 'incolla'), hintsOf(r), time(r.file.inizio), time(r.file.chiusura.at), r.file.chiusuraFinale ? time(r.file.chiusuraFinale.at) : '', notes(r)])];
+    const data = [['Studente', 'Alla chiusura', 'Finale', 'Massimo', 'Soglia', 'Uscite', 'Fuori (secondi)', 'Ricariche', 'Incolla', 'Aiuti', 'Inizio', 'Chiusura', 'Chiusura finale', 'Note', 'Firma', 'Avvisi'], ...sorted.map(r => [r.file.studente, total(r.close), r.final ? total(r.final) : '', r.maximum, r.threshold, count(r, 'uscita'), outside(r), count(r, 'ricarica'), count(r, 'incolla'), hintsOf(r), time(r.file.inizio), time(r.file.chiusura.at), r.file.chiusuraFinale ? time(r.file.chiusuraFinale.at) : '', notes(r), SIGNATURE[signatureOf(r) ?? 'non-controllata'].csv, warningsOf(r).map(w => TIME_WARNING_LABEL[w]).join('; ')])];
     const url = URL.createObjectURL(new Blob([csvRows(data)], { type: 'text/csv;charset=utf-8' }));
     const link = document.createElement('a');
     link.href = url;
@@ -160,6 +198,20 @@ export function RegradePage({ themes }: { themes: Theme[] }) {
       {fileInput('Scegli i file', true)}
     </section>}
 
+    <section className="regrade-password" aria-label="Firma dei file">
+      <div className="v-group">
+        <div className="v-row v-row-wide">
+          <label htmlFor="regrade-password"><Icon name="file-contract" /> Password di controllo</label>
+          <input id="regrade-password" className="v-field" type="password" autoComplete="off" value={password}
+            aria-describedby="regrade-password-help" onChange={e => setPassword(e.target.value)} />
+        </div>
+      </div>
+      <p className="v-note" id="regrade-password-help" style={{ marginTop: 8 }}>Se hai creato la prova con una password di controllo, scrivila qui: il sito controlla la firma di ogni file. Non la salva.</p>
+    </section>
+
+    {wrongPassword && <p className="v-callout" data-tone="warning" role="alert"><Icon name="triangle-exclamation" />
+      <span>Nessuna firma risulta valida: ricontrolla la password di controllo.</span></p>}
+
     <p className="v-note" role="status" style={{ margin: 0 }}>{progress}</p>
 
     {errors.length > 0 && <div className="v-callout regrade-errors" data-tone="warning" role="alert">
@@ -182,14 +234,16 @@ export function RegradePage({ themes }: { themes: Theme[] }) {
             <th scope="col">Studente</th><th scope="col" className="regrade-number">Punti</th><th scope="col">Esercizi</th>
             <th scope="col" className="regrade-number">Uscite</th><th scope="col" className="regrade-number">Fuori</th>
             <th scope="col" className="regrade-number">Ricariche</th><th scope="col" className="regrade-number">Incolla</th>
-            <th scope="col" className="regrade-number">Aiuti</th><th scope="col">Note</th>
+            <th scope="col" className="regrade-number">Aiuti</th><th scope="col">Firma</th><th scope="col">Note</th>
           </tr></thead>
           <tbody>{sorted.map(r => {
             const key = rowKey(r);
             const exits = count(r, 'uscita');
             const away = outside(r);
             const pastes = count(r, 'incolla');
-            const note = shortNotes(r);
+            const warnings = warningsOf(r);
+            const note = [shortNotes(r), ...warnings.map(w => TIME_WARNING_LABEL[w])].filter(Boolean).join(' · ');
+            const signature = signatureOf(r);
             return <tr key={key} aria-current={opened === key ? 'true' : undefined}>
               <td><button type="button" className="regrade-student" aria-haspopup="dialog" aria-expanded={opened === key} onClick={(event) => {
                 opener.current = event.currentTarget;
@@ -204,7 +258,8 @@ export function RegradePage({ themes }: { themes: Theme[] }) {
               <td className="regrade-number" data-warning={count(r, 'ricarica') > 0}>{count(r, 'ricarica')}</td>
               <td className="regrade-number" data-warning={pastes > 0}>{pastes}</td>
               <td className="regrade-number">{hintsOf(r)}</td>
-              <td className="regrade-notes" data-warning={r.mismatch || (r.exam.config.mode === 'e' && !r.reproducible)}>{note || '—'}</td>
+              <td className="regrade-signature" data-warning={signatureWarning(signature, checked)}>{signature ? SIGNATURE[signature].label : '…'}</td>
+              <td className="regrade-notes" data-warning={r.mismatch || (r.exam.config.mode === 'e' && !r.reproducible) || warnings.length > 0}>{note || '—'}</td>
             </tr>;
           })}</tbody>
         </table>
@@ -218,7 +273,7 @@ export function RegradePage({ themes }: { themes: Theme[] }) {
     <dialog ref={dialog} className="v-sheet vui" aria-labelledby="regrade-detail-title"
       onClose={() => { setOpened(undefined); opener.current?.focus(); }}
       onClick={(event) => { if (event.target === dialog.current) closeDetail(); }}>
-      {openedRow && <Detail row={openedRow} onClose={closeDetail} />}
+      {openedRow && <Detail row={openedRow} signature={signatureOf(openedRow)} warnings={warningsOf(openedRow)} checked={checked} onClose={closeDetail} />}
     </dialog>
   </main>;
 }

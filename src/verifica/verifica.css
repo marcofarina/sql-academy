@@ -823,6 +823,9 @@ html:has(.v-sheet[open], .v-dialog[open]) { overflow: hidden; scrollbar-gutter: 
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+.regrade-table td.regrade-signature { font-size: 14px; white-space: nowrap; }
+.regrade-table td.regrade-signature[data-warning='true'] { color: var(--color-warning); font-weight: 700; }
+.v-row.v-row-wide > label:first-child { display: flex; gap: 8px; align-items: center; width: auto; }
 .regrade-notes { font-size: 14px; color: var(--color-muted); }
 .regrade-notes[data-warning='true'] { color: var(--color-warning); font-weight: 700; }
 .regrade-marks { display: inline-flex; gap: 6px; }

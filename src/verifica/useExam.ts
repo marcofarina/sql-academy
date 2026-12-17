@@ -235,7 +235,7 @@ export function useExam(exam: Exam, exercises: readonly Exercise[], source: Data
     void finish(current, Date.now(), { tipo: 'consegna' });
   }
 
-  function download(index: number) {
+  async function download(index: number) {
     const current = active.current;
     const attempt = current?.archive.attempts[index];
     if (!current || !attempt || isOpen(attempt) || unavailable.current || requesting.current) return;
@@ -248,7 +248,7 @@ export function useExam(exam: Exam, exercises: readonly Exercise[], source: Data
         return;
       }
       publish({ archive: result.archive, index: current.index, view: index === current.index ? result.view : current.view });
-      const json = examFile(result.view.attempt, exam, exercises, window.location, navigator.userAgent)!;
+      const json = (await examFile(result.view.attempt, exam, exercises, window.location, navigator.userAgent, window.crypto.subtle))!;
       const url = URL.createObjectURL(new Blob([json], { type: 'application/json;charset=utf-8' }));
       const link = document.createElement('a');
       link.href = url;
