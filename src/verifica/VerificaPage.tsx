@@ -40,7 +40,7 @@ function LoadedVerifica({ theme, data }: { theme: Theme; data: LoadedExam }) {
   const { exam, exercises, source, storage, archive } = data;
   const controller = useExam(exam, exercises, source, storage, archive);
   const schema = useSandbox(theme);
-  const title = exam.titolo || `Verifica di ${theme.manifest.title}`;
+  const title = exam.titolo || theme.manifest.title;
   const themeTitle = theme.manifest.title;
   const attempt = controller.view?.attempt;
 

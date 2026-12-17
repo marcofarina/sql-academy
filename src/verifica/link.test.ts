@@ -39,3 +39,12 @@ describe('link verifica', () => {
     expect(availability([exercise], { type: 'parola-chiave', keywords: ['JOIN'] }).facile).toBe(0);
   });
 });
+
+it('la ripresa dopo la consegna è una r dopo la lettera dell’esito', () => {
+  const base: Verifica = { mode: 'f', ids: ['ex-001'], minutes: 0, hints: 'n', feedback: 'f', threshold: 60 };
+  expect(encodeVerifica(base)).toBe('1.f.0.n.f.60.1');
+  expect(encodeVerifica({ ...base, resume: true })).toBe('1.f.0.n.fr.60.1');
+  expect(decodeVerifica('1.f.0.n.sr.60.1')).toEqual({ ...base, feedback: 's', resume: true });
+  expect(decodeVerifica('1.f.0.n.f.60.1')?.resume).toBeUndefined();
+  expect(decodeVerifica('1.f.0.n.rr.60.1')).toBeUndefined();
+});

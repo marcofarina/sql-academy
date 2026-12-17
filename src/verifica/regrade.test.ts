@@ -62,3 +62,10 @@ test('rifiuta un file di versione 1 con il codice di una prova firmata', async (
   delete rest.firma;
   await expect(readExamFile(file(rest), [theme])).rejects.toThrow('Identità');
 });
+
+test('rifiuta una prova ripresa se il link non permette la ripresa', async () => {
+  const data = { ...(await sample()), sblocco: { at: '2026-01-01T10:20:00Z' }, chiusuraFinale: { at: '2026-01-01T10:30:00Z', motivo: 'consegna' } };
+  data.esercizi[0].finale = { query: 'SELECT 1', esito: 'corretto' } as never;
+  data.punteggio.finale = 10 as never;
+  await expect(readExamFile(file(data), [theme])).rejects.toThrow('ripresa');
+});

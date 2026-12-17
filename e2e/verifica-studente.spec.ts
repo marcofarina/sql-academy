@@ -4,7 +4,7 @@ import { expect, test, type Page } from '@playwright/test';
 
 const FIXED = '/#/star-wars/verifica/1.f.0.p.s.60.1.2/Prova%20fissa';
 const DRAW = '/#/star-wars/verifica/1.e.1.n.f.60.2-0-0.c6/Prova%20estratta';
-const TIMED = FIXED.replace('1.f.0.', '1.f.1.');
+const TIMED = FIXED.replace('1.f.0.p.s.', '1.f.1.p.sr.');
 const QUERY = 'SELECT * FROM pianeti;';
 
 test.use({ viewport: { width: 1280, height: 820 }, screen: { width: 1280, height: 820 } });
@@ -162,7 +162,7 @@ test('chiude alla scadenza, riprende una volta, scarica il file e conserva i ten
   expect(name).toMatch(/^verifica-star-wars-prova-fissa-anna-bianchi-[a-f0-9]{12}\.json$/);
   expect(file).toMatchObject({
     formato: 'sql-academy-verifica', versione: 2, firma: null,
-    prova: { tema: 'star-wars', codice: '1.f.1.p.s.60.1.2', titolo: 'Prova fissa',
+    prova: { tema: 'star-wars', codice: '1.f.1.p.sr.60.1.2', titolo: 'Prova fissa',
       impronta: expect.stringMatching(/^[a-f0-9]{12}$/), indirizzo: page.url() },
     studente: 'Anna Bianchi', ambiente: { seb: false, userAgent: expect.any(String) }, estrazione: null,
     chiusura: { motivo: 'scadenza', at: file.scadenza }, sblocco: { at: expect.any(String) },

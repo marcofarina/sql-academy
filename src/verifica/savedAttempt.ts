@@ -34,8 +34,8 @@ function validLogEvent(value: unknown, ids: string[], config: Verifica, seb: boo
     case 'verifica': return config.feedback === 's' && eventExercise(value.esercizio, ids) && verdict(value.esito);
     case 'consegna':
     case 'scadenza':
-    case 'scaricamento':
-    case 'sblocco': return true;
+    case 'scaricamento': return true;
+    case 'sblocco': return config.resume === true;
     default: return false;
   }
 }

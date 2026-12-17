@@ -4,8 +4,11 @@ import { isKey } from './signature.ts';
 
 export const VERIFICA_MAX = 30;
 export type Scope = { type: 'capitolo'; chapters: Chapter[] } | { type: 'parola-chiave'; keywords: string[] };
-/** `signed` vale per le prove firmate, con il codice di versione 2. */
-export type Verifica = { minutes: number; hints: 'n' | 'p' | 't'; feedback: 's' | 'f'; threshold: number; signed?: true } &
+/**
+ * `signed` vale per le prove firmate, con il codice di versione 2. `resume` permette allo studente di
+ * riprendere una volta la prova dopo la consegna; nel codice è una `r` dopo la lettera dell’esito.
+ */
+export type Verifica = { minutes: number; hints: 'n' | 'p' | 't'; feedback: 's' | 'f'; threshold: number; signed?: true; resume?: true } &
   ({ mode: 'f'; ids: string[] } | { mode: 'e'; counts: Record<Difficulty, number>; scope: Scope });
 
 export function eligible(exercises: readonly Exercise[], scope: Scope): Exercise[] {
@@ -22,7 +25,7 @@ export function enough(exercises: readonly Exercise[], config: Extract<Verifica,
 const number = (s: string, min: number, max: number) => /^(0|[1-9]\d*)$/.test(s) && Number(s) >= min && Number(s) <= max;
 const keywordToken = (k: string) => k.toLowerCase().replaceAll(' ', '_');
 export function encodeVerifica(config: Verifica): string {
-  const head = [config.signed ? '2' : '1', config.mode, config.minutes, config.hints, config.feedback, config.threshold];
+  const head = [config.signed ? '2' : '1', config.mode, config.minutes, config.hints, `${config.feedback}${config.resume ? 'r' : ''}`, config.threshold];
   if (config.mode === 'f') return [...head, ...encodeConsegna(config.ids).split('.').slice(1)].join('.');
   const scope = config.scope.type === 'capitolo'
     ? `c${config.scope.chapters.map(c => CHAPTERS.indexOf(c) + 6).join('')}`
@@ -33,10 +36,11 @@ export function decodeVerifica(code: string): Verifica | undefined {
   if (code.length > 600 || code.includes('~')) return;
   const parts = code.replace(/\.$/, '').split('.');
   const [version, mode, minutes, hints, feedback, threshold, ...content] = parts;
-  if ((version !== '1' && version !== '2') || !number(minutes ?? '', 0, 240) || !['n', 'p', 't'].includes(hints) || !['s', 'f'].includes(feedback) || !number(threshold ?? '', 1, 100)) return;
+  if ((version !== '1' && version !== '2') || !number(minutes ?? '', 0, 240) || !['n', 'p', 't'].includes(hints) || !/^[sf]r?$/.test(feedback ?? '') || !number(threshold ?? '', 1, 100)) return;
   const base = {
-    minutes: Number(minutes), hints: hints as 'n' | 'p' | 't', feedback: feedback as 's' | 'f', threshold: Number(threshold),
+    minutes: Number(minutes), hints: hints as 'n' | 'p' | 't', feedback: feedback[0] as 's' | 'f', threshold: Number(threshold),
     ...(version === '2' ? { signed: true as const } : {}),
+    ...(feedback.endsWith('r') ? { resume: true as const } : {}),
   };
   if (mode === 'f') {
     const ids = decodeConsegna(`1.${content.join('.')}`);

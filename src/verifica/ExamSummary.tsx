@@ -162,7 +162,7 @@ export function ExamSummary({ title, themeTitle, exam, exercises, attempt, contr
   const downloaded = attempt.registro.findLast((event) => ['scaricamento', 'scadenza', 'consegna'].includes(event.tipo))?.tipo === 'scaricamento';
   const previous = controller.archive.attempts.flatMap((item, index) =>
     index === controller.activeIndex ? [] : [{ attempt: item, index }]);
-  const canUnlock = controller.desktop && controller.seb === attempt.seb && attempt.stato === 'chiusa';
+  const canUnlock = !!exam.config.resume && controller.desktop && controller.seb === attempt.seb && attempt.stato === 'chiusa';
   const expired = (chiusuraFinale ?? chiusura)!.motivo === 'scadenza';
 
   return <div className="vui">

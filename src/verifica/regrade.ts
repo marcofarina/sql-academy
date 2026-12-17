@@ -47,6 +47,7 @@ export async function readExamFile(file: File, themes: Theme[]): Promise<LoadedE
   if (!Array.isArray(value.registro) || value.registro.length > 10000 || !value.registro.every(e => obj(e) && str(e.tipo, 30) && date(e.at) && (e.durata === undefined || integer(e.durata)) && (e.esercizio === undefined || str(e.esercizio, 100)) && (e.segnali === undefined || (Array.isArray(e.segnali) && e.segnali.length <= 3 && e.segnali.every((signal: unknown) => str(signal, 30)))) && (e.caratteri === undefined || integer(e.caratteri)) && (e.suggerimento === undefined || integer(e.suggerimento)) && (e.esito === undefined || str(e.esito, 30)) && (e.seb === undefined || typeof e.seb === 'boolean'))) throw new Error('Registro non valido.');
   const score = value.punteggio;
   if (!obj(score) || !integer(score.allaChiusura) || !(score.finale === null || integer(score.finale)) || (value.chiusuraFinale === null) !== (score.finale === null) || !integer(score.massimo) || !integer(score.soglia) || !integer(score.puntiDelSei)) throw new Error('Punteggio dichiarato non valido.');
+  if (value.sblocco !== null && !exam.config.resume) throw new Error('La prova è stata ripresa dopo la consegna, ma la verifica non lo permette.');
   if (exam.config.mode === 'f' ? value.estrazione !== null : !(obj(value.estrazione) && isSeed(value.estrazione.seme))) throw new Error('Dati di estrazione non validi.');
   const data = value as unknown as ExamFileData;
   const catalog = await theme.loadExercises();

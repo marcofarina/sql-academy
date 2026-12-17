@@ -14,7 +14,7 @@ const exercises: Exercise[] = (['facile', 'medio', 'difficile'] as const).map((d
   title: 'Esercizio', prompt: 'Leggi la tabella', expectedQuery: 'SELECT id FROM dati',
   hints: ['Leggi', 'Controlla'], tables: ['dati'],
 }));
-const context: AttemptContext = { config: decodeVerifica('1.f.1.p.s.61.1.2.3')!, exercises };
+const context: AttemptContext = { config: decodeVerifica('1.f.1.p.sr.61.1.2.3')!, exercises };
 const start = 1_000_000;
 const due = start + 60_000;
 const grade = async () => 'corretto' as const;
@@ -170,6 +170,14 @@ test.each(['scadenza', 'consegna'] as const)('sblocco una volta sola dopo %s, co
   expect(examScore(finished.attempt, context)).toMatchObject({ allaChiusura: 10, finale: 40 });
   expect(reduceAttempt(finished, { tipo: 'sblocco' }, due + 5, context)).toBe(finished);
   expect(await advanceAttempt(finished, { tipo: 'ricarica' }, due + 6, context, grade)).toBe(finished);
+});
+
+test('senza la ripresa nel link lo sblocco non riapre la prova', async () => {
+  const strict = { ...context, config: decodeVerifica('1.f.1.p.s.61.1.2.3')! };
+  expect(strict.config.resume).toBeUndefined();
+  const run = setup(strict);
+  const closed = await advanceAttempt(run.view, { tipo: 'consegna' }, 1, strict, grade);
+  expect(reduceAttempt(closed, { tipo: 'sblocco' }, 2, strict)).toBe(closed);
 });
 
 test('ricorregge in SQLite il contenuto finale, anche dopo una verifica iniziale corretta', async () => {

@@ -226,7 +226,7 @@ test('un errore di correzione è ritentabile e una chiusura tardiva rispetta la 
 });
 
 test('conserva 30 giorni dal segno di vita o dall’ultima chiusura e poi toglie le chiavi vuote', async () => {
-  const { storage, exam, started, key } = await setup('1.f.0.t.s.60.1');
+  const { storage, exam, started, key } = await setup('1.f.0.t.sr.60.1');
   const context = { config: exam.config, exercises };
   const closed = await advanceAttempt(started.view, { tipo: 'consegna' }, start + 10, context, grade);
   const unlocked = await advanceAttempt(closed, { tipo: 'sblocco' }, start + 20, context, grade);

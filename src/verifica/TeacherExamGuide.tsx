@@ -37,8 +37,9 @@ function Content({ section }: { section: Section }) {
       quando lo studente consegna o quando scade il tempo.
     </p>
     <p>
-      Dal riepilogo lo studente può riprendere una volta senza limite di tempo: chiedi di farlo solo su tua indicazione.
-      Nel riepilogo restano il punteggio alla chiusura e quello finale.
+      Se attivi «Ripresa dopo la consegna», lo studente può riaprire la prova dal riepilogo una volta, senza limite di tempo.
+      L’opzione serve per rivedere la prova insieme allo studente alla fine e integrare il voto con una parte orale. Lo studente
+      la riprende solo su tua indicazione. Nel riepilogo restano il punteggio alla chiusura e quello finale.
     </p>
   </>;
   if (section === 'correggere') return <>

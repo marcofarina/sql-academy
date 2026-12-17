@@ -114,12 +114,11 @@ export function ExamInstructions({ title, themeTitle, config, exercises, seb, bu
           }}>
             <h2 id="exam-start-title" className="v-sr-only">Chi sei</h2>
             <label htmlFor="exam-student">Nome e cognome</label>
-            <input id="exam-student" className="v-field" autoComplete="name" placeholder="Anna Bianchi" value={name}
+            <input id="exam-student" className="v-field" autoComplete="name" placeholder="Luke Skywalker" value={name}
               onChange={(event) => setName(event.target.value)} aria-describedby="exam-name-info" />
-            <p id="exam-name-info">Resta in questo browser e nel file della prova. Il sito non lo invia a nessuno.</p>
+            <p id="exam-name-info">Il nome resta solo in questo browser e nel file della prova, e {config.minutes ? 'il tempo parte' : 'la prova comincia'} quando premi il pulsante.</p>
             {seb && <p className="v-callout" data-tone="success"><Icon name="shield-check" /><span>Sei in Safe Exam Browser: la prova non chiede lo schermo intero.</span></p>}
             <button type="submit" className="primary" disabled={!valid || busy}><Icon name="expand" /> {seb ? 'Comincia la prova' : 'Comincia a schermo intero'}</button>
-            <p>{valid ? (config.minutes ? 'Il tempo parte quando premi il pulsante.' : 'La prova comincia quando premi il pulsante.') : 'Scrivi nome e cognome per cominciare.'}</p>
             {error && <p role="alert">{error}</p>}
           </form>
         )}

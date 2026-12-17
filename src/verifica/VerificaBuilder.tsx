@@ -67,6 +67,7 @@ export function VerificaBuilder({ themes: allThemes }: { themes: Theme[] }) {
   const [timed, setTimed] = useState(false);
   const [hints, setHints] = useState<'n' | 'p' | 't'>('n');
   const [feedback, setFeedback] = useState<'s' | 'f'>('f');
+  const [resume, setResume] = useState(false);
   const [thresholdInput, setThresholdInput] = useState('60');
   const [catalog, setCatalog] = useState(false);
   const [filters, setFilters] = useState<CatalogFilters>({ text: '' });
@@ -91,7 +92,7 @@ export function VerificaBuilder({ themes: allThemes }: { themes: Theme[] }) {
   const secret = normalizePassword(password);
   // La firma ha senso solo in SEB: nel browser semplice lo studente vede il link con la chiave.
   const signing = place === 'seb' && secret !== '';
-  const base = { minutes: timed ? minutes : 0, hints, feedback, threshold, ...(signing ? { signed: true as const } : {}) };
+  const base = { minutes: timed ? minutes : 0, hints, feedback, threshold, ...(signing ? { signed: true as const } : {}), ...(resume ? { resume: true as const } : {}) };
   const config: Verifica = mode === 'f' ? { ...base, mode, ids } : { ...base, mode, counts, scope };
   const code = encodeVerifica(config);
   const randomConfig = config.mode === 'e' ? config : undefined;
@@ -257,6 +258,12 @@ export function VerificaBuilder({ themes: allThemes }: { themes: Theme[] }) {
               <Segments label="Esito" value={feedback} options={FEEDBACK_OPTIONS} onChange={setFeedback} />
             </div>
             <div className="v-row">
+              <div className="v-row-main"><span className="v-row-title" id="verifica-ripresa">Ripresa dopo la consegna</span>
+                <span className="v-row-meta">Lo studente può riaprire la prova una volta, senza limite di tempo, quando glielo chiedi tu. Serve per rivedere la prova con lo studente alla fine e integrare il voto con una parte orale. Il riepilogo conserva il punteggio della consegna e quello finale.</span></div>
+              <button type="button" className="v-switch" role="switch" aria-checked={resume} aria-labelledby="verifica-ripresa"
+                onClick={() => setResume(!resume)} />
+            </div>
+            <div className="v-row">
               <div className="v-row-main">
                 <span className="v-row-title">Soglia del 6</span>
                 <span className="v-row-meta">{target === undefined ? 'Scegli una percentuale del massimo.' : <>Il 6 vale <strong style={{ color: 'var(--color-text)' }}>{target} punti su {max}</strong>.</>}</span>
@@ -279,6 +286,7 @@ export function VerificaBuilder({ themes: allThemes }: { themes: Theme[] }) {
             <dt>Tempo</dt><dd>{timed ? `${minutesInput || '—'} minuti` : 'Senza limite'}</dd>
             <dt>Suggerimenti</dt><dd>{HINT_SUMMARY[hints]}</dd>
             <dt>Esito</dt><dd>{feedback === 's' ? 'Dopo ogni esercizio' : 'Solo alla fine'}</dd>
+            <dt>Ripresa</dt><dd>{resume ? 'Una volta, con il docente' : 'No'}</dd>
             <dt>Punti</dt><dd>{pointsSummary}</dd>
             {place === 'seb' && <><dt>Firma</dt><dd>{signing ? 'Con la password di firma' : 'Nessuna'}</dd></>}
           </dl>

@@ -151,7 +151,7 @@ export function reduceAttempt(view: AttemptView, action: Action, at: number, con
   const save = (next: Attempt, copertaDaRicarica = view.copertaDaRicarica): AttemptView =>
     ({ attempt: { ...next, ultimoSegno: at }, copertaDaRicarica });
 
-  if (action.tipo === 'sblocco' && attempt.stato === 'chiusa') {
+  if (action.tipo === 'sblocco' && attempt.stato === 'chiusa' && config.resume) {
     return save(log({ ...attempt, stato: 'sbloccata', sblocco: { at } }, { tipo: 'sblocco', at }), false);
   }
   if (!isOpen(attempt)) {
