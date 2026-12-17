@@ -21,6 +21,17 @@ export function examVerdict(verdict: SqlVerdict): Verdict {
   }
 }
 
+/** Esito della ricorrezione con l’eventuale messaggio di SQLite, per il documento del docente. */
+export type GradeDetail = { verdict: Verdict; message?: string };
+
+/** Come `sqlGrader`, ma conserva il messaggio di SQLite quando la query dà errore. */
+export function sqlDetailedGrader(engine: SqlEngine, source: DatabaseSource): (exercise: Exercise, query: string) => Promise<GradeDetail> {
+  return async (exercise, query) => {
+    const { verdict } = await verifyAnswer(engine, source, exercise.expectedQuery, query);
+    return verdict.kind === 'error' ? { verdict: 'errore', message: verdict.message } : { verdict: examVerdict(verdict) };
+  };
+}
+
 /** Corregge ogni risposta sul database iniziale, con lo stesso confronto dell’addestramento. */
 export function sqlGrader(engine: SqlEngine, source: DatabaseSource): GradeQuery {
   return async (exercise, query) => examVerdict((await verifyAnswer(engine, source, exercise.expectedQuery, query)).verdict);

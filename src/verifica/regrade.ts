@@ -1,7 +1,7 @@
 /** Lettura prudente e ricorrezione dei file di verifica, senza usare i punti dichiarati. */
 import { REWARD } from '../points/points.ts';
 import type { Exercise, Theme } from '../themes/contract.ts';
-import type { GradeQuery } from './grading.ts';
+import type { GradeDetail, GradeQuery } from './grading.ts';
 import { identifyExam, isSeed, selectExamExercises, type Exam } from './selection.ts';
 import { deriveKey, SIGNATURE_ALGORITHM, verifyPayload } from './signature.ts';
 
@@ -16,7 +16,9 @@ export type LoadedExam = {
   file: ExamFileData; exam: Exam; theme: Theme; exercises: Exercise[]; reproducible: boolean;
   version: 1 | 2; signature: FileSignature; payload: Record<string, unknown>;
 };
-export type GradedExam = LoadedExam & { close: { query: string; verdict: string; points: number }[]; final: { query: string; verdict: string; points: number }[] | null; maximum: number; threshold: number; mismatch: boolean };
+/** Una risposta ricorretta; `message` è il messaggio di SQLite, se la query dà errore. */
+export type GradedAnswer = { query: string; verdict: string; points: number; message?: string };
+export type GradedExam = LoadedExam & { close: GradedAnswer[]; final: GradedAnswer[] | null; maximum: number; threshold: number; mismatch: boolean };
 const obj = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x);
 const str = (x: unknown, max = 10000): x is string => typeof x === 'string' && x.length <= max;
 const integer = (x: unknown): x is number => typeof x === 'number' && Number.isSafeInteger(x) && x >= 0;
@@ -85,14 +87,15 @@ export async function checkSignatures(
 }
 
 /** Riesegue ogni risposta in sequenza e calcola i premi dal catalogo corrente. */
-export async function regradeExam(loaded: LoadedExam, grade: GradeQuery): Promise<GradedExam> {
+export async function regradeExam(loaded: LoadedExam, grade: GradeQuery | ((exercise: Exercise, query: string) => Promise<GradeDetail>)): Promise<GradedExam> {
   const run = async (final: boolean) => {
-    const result = [];
+    const result: GradedAnswer[] = [];
     for (let i = 0; i < loaded.exercises.length; i++) {
       const entry = loaded.file.esercizi[i];
       const query = (final ? entry.finale! : entry.allaChiusura).query;
-      const verdict = query.trim() ? await grade(loaded.exercises[i], query) : 'vuoto';
-      result.push({ query, verdict, points: verdict === 'corretto' ? REWARD[loaded.exercises[i].difficulty] : 0 });
+      const graded = query.trim() ? await grade(loaded.exercises[i], query) : 'vuoto';
+      const { verdict, message } = typeof graded === 'string' ? { verdict: graded, message: undefined } : graded;
+      result.push({ query, verdict, points: verdict === 'corretto' ? REWARD[loaded.exercises[i].difficulty] : 0, ...(message ? { message } : {}) });
     }
     return result;
   };

@@ -53,6 +53,13 @@ function Content({ section }: { section: Section }) {
       ricalcolare esiti e punti. Se hai caricato più verifiche, scegli quella da visualizzare. Scegli il nome di uno studente per vedere
       query e registro. Premi «Esporta CSV» per scaricare la tabella della verifica che stai visualizzando.
     </p>
+    <p>
+      Per archiviare, stampare o restituire le prove, scarica i documenti Word. «Scarica .docx della classe» crea un solo documento
+      con la prova corretta di ogni studente, uno per pagina; l’icona accanto al nome scarica il documento di un solo studente.
+      Ogni documento riporta consegne, query, esiti, punti, voto indicativo e registro in sintesi, e lascia vuoti i campi «Voto» e
+      «Giudizio» da compilare in Word. Le soluzioni compaiono solo se attivi «Soluzioni nei documenti .docx». Il sito crea i documenti
+      nel tuo browser e non li invia.
+    </p>
     <h3>Controlla le firme</h3>
     <p>
       Se hai creato la prova con una password di firma, scrivila in «Correggi le prove». Il sito ricava la chiave dalla password

@@ -5,23 +5,15 @@ import './verifica.css';
 import { engine } from '../sql/browser.ts';
 import type { Theme } from '../themes/contract.ts';
 import { LogRows } from './ExamSummary.tsx';
-import { sqlGrader } from './grading.ts';
+import { sqlDetailedGrader } from './grading.ts';
 import { checkSignatures, csvRows, readExamFile, regradeExam, type GradedExam, type SignatureStatus } from './regrade.ts';
 import { formatGrade, LOWEST_GRADE, percentage, suggestedGrade } from './grade.ts';
+import { regradeNotes, SIGNATURE, VERDICT } from './regradeLabels.ts';
+import { buildStudentReport, reportFileName } from './report.ts';
 import { normalizePassword } from './signature.ts';
 import { TIME_WARNING_LABEL, timeWarnings, type TimeWarning } from './timeWarnings.ts';
 
 const CLOCK = new Intl.DateTimeFormat('it-IT', { hour: 'numeric', minute: '2-digit' });
-const VERDICT: Record<string, string> = {
-  corretto: 'Corretta', sbagliato: 'Sbagliata', errore: 'Errore', tempo: 'Tempo', vuoto: 'Vuota',
-};
-const SIGNATURE: Record<SignatureStatus, { label: string; csv: string; text: string }> = {
-  valida: { label: 'Valida', csv: 'valida', text: 'La firma è valida: il file non è stato modificato dopo la consegna.' },
-  'non-valida': { label: 'File modificato', csv: 'non valida', text: 'La firma non corrisponde: il file è stato modificato dopo la consegna, oppure la password di firma non è quella della prova.' },
-  mancante: { label: 'Mancante', csv: 'mancante', text: 'La prova era firmata, ma questo file non ha la firma: qualcuno l’ha tolta.' },
-  assente: { label: 'Senza firma', csv: 'assente', text: 'La prova è stata creata senza password di firma: il file non ha firma.' },
-  'non-controllata': { label: 'Da controllare', csv: 'non controllata', text: 'Il file è firmato. Scrivi la password di firma per controllarla.' },
-};
 const SIGNAL: Record<string, string> = { 'schermo-intero': 'schermo intero', fuoco: 'cambio di finestra', scheda: 'scheda nascosta' };
 type FileEvent = GradedExam['file']['registro'][number];
 
@@ -33,8 +25,16 @@ const clock = (s: string) => CLOCK.format(new Date(s));
 const count = (row: GradedExam, tipo: string) => row.file.registro.filter(e => e.tipo === tipo).length;
 const outside = (row: GradedExam) => row.file.registro.filter(e => e.tipo === 'uscita').reduce((n, e) => n + (e.durata ?? 0), 0);
 const hintsOf = (row: GradedExam) => row.file.esercizi.reduce((n, e) => n + e.suggerimenti, 0);
-const notes = (r: GradedExam) => [r.file.sblocco && `sbloccata ${time(r.file.sblocco.at)}`, r.file.chiusura.motivo === 'scadenza' && 'tempo scaduto', r.mismatch && 'punti del file diversi dal ricalcolo', r.exam.config.mode === 'e' && (r.reproducible ? 'estrazione confermata' : 'estrazione non riproducibile')].filter(Boolean).join(' · ');
 const shortNotes = (r: GradedExam) => [r.file.sblocco && `sbloccata alle ${clock(r.file.sblocco.at)}`, r.file.chiusura.motivo === 'scadenza' && 'tempo scaduto', r.mismatch && 'punti del file diversi dal ricalcolo', r.exam.config.mode === 'e' && (r.reproducible ? 'estrazione confermata' : 'estrazione non riproducibile')].filter(Boolean).join(' · ');
+/** Scarica un file creato nel browser, senza inviarlo in rete. */
+function save(blob: Blob, name: string) {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = name;
+  link.click();
+  URL.revokeObjectURL(url);
+}
 const seconds = (s: number) => s < 60 ? `${s} s` : `${Math.floor(s / 60)} min ${s % 60} s`;
 
 function eventDetail(event: FileEvent, ids: readonly string[]) {
@@ -55,8 +55,8 @@ function eventDetail(event: FileEvent, ids: readonly string[]) {
 const signatureWarning = (status: SignatureStatus | undefined, checked: boolean) =>
   status === 'non-valida' || status === 'mancante' || (checked && status === 'assente');
 
-function Detail({ row, signature, warnings, checked, onClose }: {
-  row: GradedExam; signature?: SignatureStatus; warnings: TimeWarning[]; checked: boolean; onClose(): void;
+function Detail({ row, signature, warnings, checked, docxDisabled, onDocx, onClose }: {
+  row: GradedExam; signature?: SignatureStatus; warnings: TimeWarning[]; checked: boolean; docxDisabled: boolean; onDocx(): void; onClose(): void;
 }) {
   const { file } = row;
   const ids = file.esercizi.map(e => e.id);
@@ -67,6 +67,7 @@ function Detail({ row, signature, warnings, checked, onClose }: {
         <h2 id="regrade-detail-title">{file.studente}</h2>
         <p>Cominciata alle {clock(file.inizio)} · {file.chiusura.motivo === 'scadenza' ? 'tempo scaduto' : 'consegnata'} alle {clock(ended.at)} · <strong style={{ color: 'var(--color-text)' }}>{total(row.final ?? row.close)} su {row.maximum}</strong></p>
       </div>
+      <button type="button" className="v-secondary" disabled={docxDisabled} onClick={onDocx}><Icon name="download" /> Scarica .docx</button>
       <button type="button" className="v-secondary" onClick={onClose}>Chiudi</button>
     </header>
     <div className="v-sheet-body regrade-sheet">
@@ -107,6 +108,9 @@ export function RegradePage({ themes }: { themes: Theme[] }) {
   const [password, setPassword] = useState('');
   const [signatures, setSignatures] = useState<{ rows: GradedExam[]; password: string; statuses?: SignatureStatus[] }>();
   const [now, setNow] = useState(() => Date.now());
+  const [solutions, setSolutions] = useState(false);
+  const [docxBusy, setDocxBusy] = useState(false);
+  const [docxError, setDocxError] = useState('');
   const busy = useRef(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const opener = useRef<HTMLButtonElement | null>(null);
@@ -123,7 +127,7 @@ export function RegradePage({ themes }: { themes: Theme[] }) {
         const loaded = await readExamFile(file, themes);
         if (next.some(r => r.exam.impronta === loaded.exam.impronta && r.file.studente.trim().toLocaleLowerCase('it-IT') === loaded.file.studente.trim().toLocaleLowerCase('it-IT') && r.file.inizio === loaded.file.inizio)) throw new Error('È già presente una prova con questo nome e la stessa ora di inizio.');
         const script = await loaded.theme.loadDatabaseScript();
-        next.push(await regradeExam(loaded, sqlGrader(engine, { key: loaded.exam.tema, script })));
+        next.push(await regradeExam(loaded, sqlDetailedGrader(engine, { key: loaded.exam.tema, script })));
       } catch (error) {
         rejected.push({ name: file.name, reason: error instanceof Error ? error.message : 'Impossibile leggere o correggere il file.' });
         setErrors([...rejected]);
@@ -162,14 +166,25 @@ export function RegradePage({ themes }: { themes: Theme[] }) {
   const rowKey = (r: GradedExam) => `${r.file.studente}\n${r.file.inizio}`;
   const openedRow = sorted.find(r => rowKey(r) === opened);
   const download = () => {
-    const data = [['Studente', 'Alla chiusura', 'Finale', 'Massimo', 'Soglia', 'Percentuale alla chiusura', 'Voto indicativo alla chiusura', 'Percentuale finale', 'Voto indicativo finale', 'Uscite', 'Fuori (secondi)', 'Ricariche', 'Incolla', 'Aiuti', 'Inizio', 'Chiusura', 'Chiusura finale', 'Note', 'Firma', 'Avvisi'], ...sorted.map(r => [r.file.studente, total(r.close), r.final ? total(r.final) : '', r.maximum, r.threshold, percentOf(r, r.close), gradeOf(r, r.close), r.final ? percentOf(r, r.final) : '', r.final ? gradeOf(r, r.final) : '', count(r, 'uscita'), outside(r), count(r, 'ricarica'), count(r, 'incolla'), hintsOf(r), time(r.file.inizio), time(r.file.chiusura.at), r.file.chiusuraFinale ? time(r.file.chiusuraFinale.at) : '', notes(r), SIGNATURE[signatureOf(r) ?? 'non-controllata'].csv, warningsOf(r).map(w => TIME_WARNING_LABEL[w]).join('; ')])];
-    const url = URL.createObjectURL(new Blob([csvRows(data)], { type: 'text/csv;charset=utf-8' }));
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = exams.size > 1 ? `prove-classe-${activeExam}.csv` : 'prove-classe.csv';
-    link.click();
-    URL.revokeObjectURL(url);
+    const data = [['Studente', 'Alla chiusura', 'Finale', 'Massimo', 'Soglia', 'Percentuale alla chiusura', 'Voto indicativo alla chiusura', 'Percentuale finale', 'Voto indicativo finale', 'Uscite', 'Fuori (secondi)', 'Ricariche', 'Incolla', 'Aiuti', 'Inizio', 'Chiusura', 'Chiusura finale', 'Note', 'Firma', 'Avvisi'], ...sorted.map(r => [r.file.studente, total(r.close), r.final ? total(r.final) : '', r.maximum, r.threshold, percentOf(r, r.close), gradeOf(r, r.close), r.final ? percentOf(r, r.final) : '', r.final ? gradeOf(r, r.final) : '', count(r, 'uscita'), outside(r), count(r, 'ricarica'), count(r, 'incolla'), hintsOf(r), time(r.file.inizio), time(r.file.chiusura.at), r.file.chiusuraFinale ? time(r.file.chiusuraFinale.at) : '', regradeNotes(r), SIGNATURE[signatureOf(r) ?? 'non-controllata'].csv, warningsOf(r).map(w => TIME_WARNING_LABEL[w]).join('; ')])];
+    save(new Blob([csvRows(data)], { type: 'text/csv;charset=utf-8' }), exams.size > 1 ? `prove-classe-${activeExam}.csv` : 'prove-classe.csv');
   };
+  // La libreria del .docx si scarica solo alla prima richiesta.
+  const downloadDocx = async (list: GradedExam[], name: string) => {
+    if (docxBusy || list.length === 0) return;
+    setDocxBusy(true);
+    setDocxError('');
+    try {
+      const { reportBlob } = await import('./reportDocx.ts');
+      const blocks = list.map(r => buildStudentReport(r, { solutions, signature: signatureOf(r), warnings: warningsOf(r) }));
+      save(await reportBlob(blocks, list[0].exam.titolo || 'Verifica'), reportFileName(list[0].exam.titolo, name));
+    } catch {
+      setDocxError('Il sito non è riuscito a creare il documento .docx. Riprova; se l’errore si ripete, ricarica la pagina e carica di nuovo i file delle prove.');
+    } finally {
+      setDocxBusy(false);
+    }
+  };
+  const docxDisabled = checking || !!progress || docxBusy;
   const drop = (event: DragEvent) => {
     event.preventDefault();
     setOver(false);
@@ -198,6 +213,7 @@ export function RegradePage({ themes }: { themes: Theme[] }) {
       </div>
       <div className="regrade-actions">
         {fileInput('Aggiungi file', false)}
+        <button type="button" className="v-secondary" disabled={docxDisabled} onClick={() => void downloadDocx(sorted, 'classe')}><Icon name="download" /> Scarica .docx della classe</button>
         <button type="button" className="primary" disabled={checking || !!progress} onClick={download}><Icon name="download" /> Esporta CSV</button>
       </div>
     </div>}
@@ -230,13 +246,24 @@ export function RegradePage({ themes }: { themes: Theme[] }) {
       <p className="v-note" id="regrade-password-help" style={{ marginTop: 8 }}>Se hai creato la prova con una password di firma, scrivila qui per controllare la firma di ogni file. Il sito non salva la password.</p>
     </section>
 
+    {rows.length > 0 && <div className="v-group">
+      <div className="v-row">
+        <div className="v-row-main"><span className="v-row-title" id="regrade-solutions">Soluzioni nei documenti .docx</span>
+          <span className="v-row-meta">Se attivi questa opzione, sotto ogni risposta non corretta il documento mostra una query che risolve l’esercizio. Se restituisci i documenti agli studenti, lascia l’opzione disattivata.</span></div>
+        <button type="button" className="v-switch" role="switch" aria-checked={solutions} aria-labelledby="regrade-solutions"
+          onClick={() => setSolutions(!solutions)} />
+      </div>
+    </div>}
+
+    {docxError && <p className="v-callout" data-tone="warning" role="alert"><Icon name="triangle-exclamation" /><span>{docxError}</span></p>}
+
     {wrongPassword && <p className="v-callout" data-tone="warning" role="alert"><Icon name="triangle-exclamation" />
       <span>Nessuna firma risulta valida: ricontrolla la password di firma.</span></p>}
 
     {result && !current && <p className="v-callout" data-tone="warning" role="alert">
       <Icon name="triangle-exclamation" /><span>Il browser non ha completato il controllo delle firme. Puoi esportare i risultati con le firme da controllare.</span></p>}
 
-    <p className="v-note" role="status" style={{ margin: 0 }}>{progress || (checking ? 'Controllo delle firme…' : '')}</p>
+    <p className="v-note" role="status" style={{ margin: 0 }}>{progress || (checking ? 'Controllo delle firme…' : docxBusy ? 'Preparazione del documento .docx…' : '')}</p>
 
     {errors.length > 0 && <div className="v-callout regrade-errors" data-tone="warning" role="alert">
       <Icon name="triangle-exclamation" />
@@ -274,7 +301,9 @@ export function RegradePage({ themes }: { themes: Theme[] }) {
                 opener.current = event.currentTarget;
                 setOpened(key);
                 dialog.current?.showModal();
-              }}>{r.file.studente}</button></td>
+              }}>{r.file.studente}</button>
+                <button type="button" className="regrade-docx" disabled={docxDisabled} aria-label={`Scarica il .docx di ${r.file.studente}`}
+                  title="Scarica .docx" onClick={() => void downloadDocx([r], r.file.studente)}><Icon name="download" /></button></td>
               <td className="regrade-points">{total(r.close)}{r.final && ` → ${total(r.final)}`}<small> / {r.maximum}</small></td>
               <td className="regrade-number">{percentOf(r, r.close)} %{r.final && ` → ${percentOf(r, r.final)} %`}</td>
               <td className="regrade-grade">{gradeOf(r, r.close)}{r.final && ` → ${gradeOf(r, r.final)}`}</td>
@@ -300,7 +329,8 @@ export function RegradePage({ themes }: { themes: Theme[] }) {
     <dialog ref={dialog} className="v-sheet vui" aria-labelledby="regrade-detail-title"
       onClose={() => { setOpened(undefined); opener.current?.focus(); }}
       onClick={(event) => { if (event.target === dialog.current) closeDetail(); }}>
-      {openedRow && <Detail row={openedRow} signature={signatureOf(openedRow)} warnings={warningsOf(openedRow)} checked={checked} onClose={closeDetail} />}
+      {openedRow && <Detail row={openedRow} signature={signatureOf(openedRow)} warnings={warningsOf(openedRow)} checked={checked}
+        docxDisabled={docxDisabled} onDocx={() => void downloadDocx([openedRow], openedRow.file.studente)} onClose={closeDetail} />}
     </dialog>
   </main>;
 }

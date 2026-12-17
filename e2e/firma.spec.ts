@@ -119,7 +119,7 @@ test('segnala gli orari incoerenti senza impedire ricorrezione ed esportazione',
   const before = copy('Elena Prima');
   before.chiusura.at = shift(before.inizio, 60_000);
   await regrade(page, [file, copy('Bruno Rossi'), day, long, before], '');
-  await page.getByRole('button', { name: 'Carla Giorno' }).click();
+  await page.getByRole('button', { name: 'Carla Giorno', exact: true }).click();
   await expect(page.getByText(/Orari da controllare: inizio lontano dagli altri/)).toBeVisible();
   await page.getByRole('dialog', { name: 'Carla Giorno' }).getByRole('button', { name: 'Chiudi' }).click();
   await expect(page.getByRole('row', { name: /Dario Durata/ })).toContainText('durata oltre il tempo');

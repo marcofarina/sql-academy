@@ -50,7 +50,8 @@ export function InformativaPage() {
         <p>
           Alla fine puoi scaricare un file JSON con questi dati. Il file contiene anche lo <i lang="en">user agent</i>, una stringa
           fornita dal browser che può indicare il programma e il sistema operativo usati. SQL Academy non invia il file o i dati della
-          verifica a un server. Il docente riceve il file quando glielo consegni tu e può ricorreggerlo nel proprio browser.
+          verifica a un server. Il docente riceve il file quando glielo consegni tu e può ricorreggerlo nel proprio browser. Dal file il docente
+          può creare, sempre nel proprio browser, un documento Word con la prova corretta e il tuo nome, da archiviare o da restituirti.
         </p>
         <p>
           Quando riapri il sito, SQL Academy rimuove i tentativi chiusi da più di 30 giorni e quelli ancora aperti e inattivi da più di 30 giorni.

@@ -47,6 +47,22 @@ export function reservedBundleFiles(bundle: Rolldown.OutputBundle, reserved: str
   return exclusive;
 }
 
+// Librerie che servono solo al docente: si scaricano alla prima richiesta, mai con la cache iniziale.
+const TEACHER_ONLY = /\/node_modules\/docx\//;
+
+/** Trova i pezzi delle librerie del docente e verifica che si carichino solo a richiesta. */
+export function teacherOnlyFiles(bundle: Rolldown.OutputBundle): Set<string> {
+  const chunks = Object.values(bundle).filter((output) => output.type === 'chunk');
+  const files = new Set(chunks.filter((chunk) => chunk.moduleIds.some((id) => TEACHER_ONLY.test(id))).map((chunk) => chunk.fileName));
+  for (const chunk of chunks) {
+    if (files.has(chunk.fileName) && chunk.isEntry) throw new Error(`Libreria del docente nel bundle principale: ${chunk.fileName}`);
+    if (!files.has(chunk.fileName) && chunk.imports.some((file) => files.has(file))) {
+      throw new Error(`Import statico di una libreria del docente da ${chunk.fileName}`);
+    }
+  }
+  return files;
+}
+
 /** Inserisce nel worker le impronte dei file, compresi quelli copiati da `public/`. */
 export function offlinePlugin(themesDir: string): Plugin {
   return {
@@ -57,7 +73,7 @@ export function offlinePlugin(themesDir: string): Plugin {
       async handler({ dir }, bundle) {
         if (!dir || this.environment.name !== 'client') return;
         const { reserved } = await splitThemeFolders(themesDir);
-        const excluded = reservedBundleFiles(bundle, reserved);
+        const excluded = new Set([...reservedBundleFiles(bundle, reserved), ...teacherOnlyFiles(bundle)]);
         const source = readFileSync(new URL('../src/offline/service-worker.ts', import.meta.url), 'utf8');
         const script = ts.transpileModule(source, {
           compilerOptions: { module: ts.ModuleKind.None, target: ts.ScriptTarget.ES2022 },
