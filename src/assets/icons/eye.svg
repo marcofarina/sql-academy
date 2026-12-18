@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512">
+  <!-- RB Icons · eye -->
+  <path class="rb-secondary" fill="currentColor" opacity=".4" d="M18.5 243.7A292 292 0 0 1 557.5 243.7A32 32 0 0 1 557.5 268.3A292 292 0 0 1 18.5 268.3A32 32 0 0 1 18.5 243.7ZM160 256A128 128 0 0 0 416 256A128 128 0 0 0 160 256Z"/>
+  <path class="rb-primary" fill="currentColor" d="M160 256A128 128 0 0 1 416 256A128 128 0 0 1 160 256Z"/>
+</svg>

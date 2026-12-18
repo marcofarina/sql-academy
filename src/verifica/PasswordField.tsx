@@ -26,8 +26,7 @@ export function PasswordField({ id, label, help, icon, ...input }: Props) {
       <input {...input} id={id} className="v-field" type={visible ? 'text' : 'password'} spellCheck={false} autoCapitalize="off" />
       <button type="button" className="v-icon-button" aria-controls={id} disabled={input.disabled}
         aria-label={`${visible ? 'Nascondi' : 'Mostra'} ${label.toLowerCase()}`} onClick={() => setVisible(!visible)}>
-        {/* Segnaposto finché l’occhio aperto non entra nella libreria RB. */}
-        {visible ? <Icon name="eye-slash" /> : <span aria-hidden="true">◉</span>}
+        {visible ? <Icon name="eye-slash" /> : <Icon name="eye" />}
       </button>
     </div>
     <dialog ref={dialog} className="v-dialog v-password-help" aria-labelledby={titleId}>
