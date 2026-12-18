@@ -8,6 +8,7 @@ import { DIFFICULTY_LABEL } from '../training/exercises.ts';
 import { ExamConfirmation } from './ExamConfirmation.tsx';
 import { ExamHeader } from './ExamInstructions.tsx';
 import { answerOf, type Attempt, type Closure, type FinalVerdict, type LogEvent } from './attempt.ts';
+import { FEEDBACK_TIMING } from './examLabels.ts';
 import { examFileName } from './examFile.ts';
 import { examScore } from './grading.ts';
 import type { Exam } from './selection.ts';
@@ -175,13 +176,13 @@ export function ExamSummary({ title, themeTitle, exam, exercises, attempt, contr
             {sblocco && chiusuraFinale && `, sbloccata alle ${CLOCK.format(sblocco.at)}, consegnata di nuovo alle ${CLOCK.format(chiusuraFinale.at)}`}</span>
         </p>
         <h1 ref={heading} tabIndex={-1}>{title}</h1>
-        <p>{attempt.studente} · cominciata alle {CLOCK.format(attempt.inizio)} · {exam.config.minutes ? `${exam.config.minutes} minuti` : 'senza limite di tempo'} · {exam.config.feedback === 's' ? 'esito dopo ogni esercizio' : 'esito alla fine'}</p>
+        <p>{attempt.studente} · cominciata alle {CLOCK.format(attempt.inizio)} · {exam.config.minutes ? `${exam.config.minutes} minuti` : 'senza limite di tempo'} · {FEEDBACK_TIMING[exam.config.feedback]}</p>
         {attempt.seb && <p>Safe Exam Browser rilevato. {SEB_NOTE}</p>}
       </header>
       <div className="exam-summary-grid">
         <div className="exam-summary-main">
           <Points score={score} />
-          <SummaryExercises attempt={attempt} exercises={exercises} showChecks={exam.config.feedback === 's'} />
+          <SummaryExercises attempt={attempt} exercises={exercises} showChecks={exam.config.feedback !== 'f'} />
           <SummaryLog attempt={attempt} />
         </div>
         <aside className="exam-summary-side">

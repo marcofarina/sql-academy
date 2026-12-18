@@ -1,5 +1,5 @@
 /** Consegna, aiuti ed editor SQL della verifica. */
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { verifyAnswer } from '../exercises/verify.ts';
 import { Icon } from '../icons/Icon.tsx';
 import { REWARD } from '../points/points.ts';
@@ -44,12 +44,18 @@ async function runQuery(source: DatabaseSource, query: string): Promise<ResultSe
   }
 }
 
+function preview(result: ResultSet): ResultSet {
+  return { ...result, rows: result.rows.slice(0, LIMIT), truncated: result.truncated || result.rows.length > LIMIT };
+}
+
 /** Il controllo degli aiuti e degli esiti appartiene solo al tentativo della prova. */
-export function ExamWorkspace({ exercise, answer, index, ids, config, source, tables, databaseReady, dispatch }: {
+export function ExamWorkspace({ exercise, answer, index, ids, config, source, tables, databaseReady, showExpected, dispatch }: {
   exercise: Exercise; answer: Readonly<Answer>; index: number; ids: string[]; config: Verifica;
-  source: DatabaseSource; tables: TableInfo[] | undefined; databaseReady: boolean; dispatch: ReturnType<typeof useExam>['dispatch'];
+  source: DatabaseSource; tables: TableInfo[] | undefined; databaseReady: boolean; showExpected: boolean;
+  dispatch: ReturnType<typeof useExam>['dispatch'];
 }) {
   const [output, setOutput] = useState<Output>();
+  const [expectedResult, setExpectedResult] = useState<ResultSet | null>();
   const [busy, setBusy] = useState(false);
   const working = useRef(false);
   const draft = useRef(answer.query);
@@ -58,6 +64,16 @@ export function ExamWorkspace({ exercise, answer, index, ids, config, source, ta
   const hints = exercise.hints.slice(0, answer.suggerimenti);
   const canRun = databaseReady && !busy && answer.query.trim() !== '';
 
+  useEffect(() => {
+    if (!databaseReady || !showExpected || expectedResult !== undefined) return;
+    let active = true;
+    void runQuery(source, exercise.expectedQuery).then(
+      (result) => { if (active) setExpectedResult(result); },
+      () => { if (active) setExpectedResult(null); },
+    );
+    return () => { active = false; };
+  }, [databaseReady, exercise.expectedQuery, expectedResult, showExpected, source]);
+
   async function perform(verify: boolean) {
     if (!databaseReady || working.current || !draft.current.trim()) return;
     working.current = true;
@@ -65,11 +81,10 @@ export function ExamWorkspace({ exercise, answer, index, ids, config, source, ta
     const query = draft.current;
     try {
       if (verify) {
-        const { verdict, student } = await verifyAnswer(engine, source, exercise.expectedQuery, query);
+        const { verdict, student, expected } = await verifyAnswer(engine, source, exercise.expectedQuery, query);
+        if (config.feedback === 't' && (showExpected || verdict.kind !== 'correct')) setExpectedResult(preview(expected));
         dispatch({ tipo: 'verifica', esercizio: exercise.id, query, esito: examVerdict(verdict) });
-        setOutput(verdict.kind === 'error' ? { sqlError: verdict.message } : { result: student && {
-          ...student, rows: student.rows.slice(0, LIMIT), truncated: student.truncated || student.rows.length > LIMIT,
-        } });
+        setOutput(verdict.kind === 'error' ? { sqlError: verdict.message } : { result: student && preview(student) });
       } else {
         setOutput({ result: await runQuery(source, query) });
       }
@@ -122,7 +137,7 @@ export function ExamWorkspace({ exercise, answer, index, ids, config, source, ta
           onRun={() => void perform(false)} />
         <div className="exam-editor-actions">
           <button type="button" className="primary" onClick={() => void perform(false)} disabled={!canRun}><Icon name="circle-play" /> Esegui</button>
-          {config.feedback === 's' && (
+          {config.feedback !== 'f' && (
             <button type="button" className="v-secondary" onClick={() => void perform(true)} disabled={!canRun}><Icon name="circle-check" /> Verifica</button>
           )}
           {answer.query && <span className="exam-saved">Salvata in questo browser</span>}
@@ -139,6 +154,10 @@ export function ExamWorkspace({ exercise, answer, index, ids, config, source, ta
               <p className="exam-result-head">{config.feedback === 'f' ? 'L’esito comparirà alla fine.' : 'Premi «Verifica» per controllare la risposta.'}</p>
               <ResultTable resultSet={output.result} caption="Il tuo risultato" />
             </> : <p>La query non ha restituito un risultato.</p>}
+          {showExpected && <div className="exam-expected-result">
+            {expectedResult ? <ResultTable resultSet={expectedResult} caption="Il risultato atteso" /> :
+              <p>{expectedResult === null ? 'Il risultato atteso non è disponibile. Premi «Verifica» per riprovare.' : 'Caricamento del risultato atteso…'}</p>}
+          </div>}
         </div>
       </section>
     </div>

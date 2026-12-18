@@ -71,6 +71,14 @@ export function undeclaredKeywords(keywords: string[], sql: string): string[] {
 /** Confronti di una colonna `…id` con numeri: `fazione_id = 1`, `p.id <> 4`, `popolo_id IN (1, 2)`. */
 const FIXED_ID = /\b\w*id\s*(?:=|<>|!=)\s*(\d+)\b|\b\w*id\s+(?:NOT\s+)?IN\s*\(\s*(\d+(?:\s*,\s*\d+)*)\s*\)/gi;
 
+/** Confronti con ID fissi nel codice SQL, con le posizioni dei frammenti. */
+export function fixedIdComparisons(sql: string) {
+  return Array.from(maskSql(sql).matchAll(FIXED_ID), (match) => ({
+    fragment: sql.slice(match.index, match.index + match[0].length),
+    ids: (match[1] ?? match[2]).split(/\s*,\s*/),
+  }));
+}
+
 /**
  * Id fissi della query attesa che la consegna non scrive. Lo studente vede
  * solo la consegna e le tabelle del pannello: un id che non sta nella
@@ -97,7 +105,7 @@ export function asksForMany(prompt: string): boolean {
 }
 
 /** Copre commenti, stringhe e nomi fra virgolette con spazi, senza cambiare le posizioni. */
-function maskSql(sql: string): string {
+export function maskSql(sql: string): string {
   return sql.replace(
     /--[^\n]*|\/\*[\s\S]*?(?:\*\/|$)|'(?:[^']|'')*'|"(?:[^"]|"")*"|`(?:[^`]|``)*`|\[[^\]]*\]/g,
     (match) => ' '.repeat(match.length),

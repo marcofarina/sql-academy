@@ -13,6 +13,7 @@ import { CHAPTER_INFO, type CatalogFilters } from '../training/exercises.ts';
 import { keywordGroups } from '../training/keywordGroups.ts';
 import { availability, decodeVerifica, encodeVerifica, enough, VERIFICA_MAX, type Scope, type Verifica } from './link.ts';
 import { deriveKey, normalizePassword, passwordLongEnough } from './signature.ts';
+import { FEEDBACK_LABEL } from './examLabels.ts';
 import { ExerciseCatalog, SelectedExercises } from './ExerciseCatalog.tsx';
 import { Segments, Stepper, Ticks } from './ui.tsx';
 import './verifica.css';
@@ -23,7 +24,7 @@ const DIFFICULTY_COUNT: Record<Difficulty, [string, string]> = {
 };
 const HINT_OPTIONS = [['n', 'Nessuno'], ['p', 'Il primo'], ['t', 'Tutti']] as const;
 const HINT_SUMMARY = { n: 'Nessuno', p: 'Solo il primo', t: 'Tutti' } as const;
-const FEEDBACK_OPTIONS = [['s', 'Dopo ogni esercizio'], ['f', 'Solo alla fine']] as const;
+const FEEDBACK_OPTIONS = [['f', FEEDBACK_LABEL.f], ['s', FEEDBACK_LABEL.s], ['t', FEEDBACK_LABEL.t]] as const;
 const TARGET_OPTIONS = [['browser', 'Browser semplice'], ['seb', 'Safe Exam Browser']] as const;
 const REFERENCE_OPTIONS = [['', 'Chiusa'], ['trace', 'Traccia'], ['er', 'Schema ER'], ['logical', 'Modello logico']] as const;
 type ReferenceKey = typeof REFERENCE_OPTIONS[number][0];
@@ -66,7 +67,7 @@ export function VerificaBuilder({ themes: allThemes }: { themes: Theme[] }) {
   const [minutesInput, setMinutesInput] = useState('50');
   const [timed, setTimed] = useState(false);
   const [hints, setHints] = useState<'n' | 'p' | 't'>('n');
-  const [feedback, setFeedback] = useState<'s' | 'f'>('f');
+  const [feedback, setFeedback] = useState<Verifica['feedback']>('f');
   const [resume, setResume] = useState(false);
   const [thresholdInput, setThresholdInput] = useState('60');
   const [catalog, setCatalog] = useState(false);
@@ -254,7 +255,10 @@ export function VerificaBuilder({ themes: allThemes }: { themes: Theme[] }) {
               <Segments label="Suggerimenti" value={hints} options={HINT_OPTIONS} onChange={setHints} />
             </div>
             <div className="v-row">
-              <div className="v-row-main v-row-title">Esito</div>
+              <div className="v-row-main">
+                <span className="v-row-title">Esito</span>
+                {feedback === 't' && <span className="v-row-meta">La tabella attesa compare alla prima verifica senza esito corretto. In correzione vedi quante volte lo studente ha premuto «Verifica» per ogni esercizio.</span>}
+              </div>
               <Segments label="Esito" value={feedback} options={FEEDBACK_OPTIONS} onChange={setFeedback} />
             </div>
             <div className="v-row">
@@ -271,7 +275,7 @@ export function VerificaBuilder({ themes: allThemes }: { themes: Theme[] }) {
               <Stepper label="Soglia del 6" value={thresholdInput} min={1} max={100} step={5} unit="%" onChange={setThresholdInput} />
             </div>
           </div>
-          <p className="v-note">Durante la prova la soluzione non è mai visualizzata. I suggerimenti non tolgono punti, ma nel riepilogo viene mostrato se sono stati usati. Il sito non assegna voti: calcola solo i punti totali ottenuti e la soglia della sufficienza.</p>
+          <p className="v-note">Durante la prova la query che risolve l’esercizio non viene mostrata. I suggerimenti non tolgono punti, ma nel riepilogo viene mostrato se sono stati usati. Il sito non assegna voti: calcola solo i punti totali ottenuti e la soglia della sufficienza.</p>
         </section>
       </div>
 
@@ -285,7 +289,7 @@ export function VerificaBuilder({ themes: allThemes }: { themes: Theme[] }) {
             <dt>Esercizi</dt><dd>{exercisesSummary}</dd>
             <dt>Tempo</dt><dd>{timed ? `${minutesInput || '—'} minuti` : 'Senza limite'}</dd>
             <dt>Suggerimenti</dt><dd>{HINT_SUMMARY[hints]}</dd>
-            <dt>Esito</dt><dd>{feedback === 's' ? 'Dopo ogni esercizio' : 'Solo alla fine'}</dd>
+            <dt>Esito</dt><dd>{FEEDBACK_LABEL[feedback]}</dd>
             <dt>Ripresa</dt><dd>{resume ? 'Una volta, con il docente' : 'No'}</dd>
             <dt>Punti</dt><dd>{pointsSummary}</dd>
             {place === 'seb' && <><dt>Firma</dt><dd>{signing ? 'Con la password di firma' : 'Nessuna'}</dd></>}

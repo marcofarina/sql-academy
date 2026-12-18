@@ -31,7 +31,7 @@ function validLogEvent(value: unknown, ids: string[], config: Verifica, seb: boo
     case 'incolla': return eventExercise(value.esercizio, ids) && count(value.caratteri) && value.caratteri > 0;
     case 'aiuto': return eventExercise(value.esercizio, ids) && count(value.suggerimento) &&
       value.suggerimento > 0 && config.hints !== 'n' && (config.hints === 't' || value.suggerimento === 1);
-    case 'verifica': return config.feedback === 's' && eventExercise(value.esercizio, ids) && verdict(value.esito);
+    case 'verifica': return config.feedback !== 'f' && eventExercise(value.esercizio, ids) && verdict(value.esito);
     case 'consegna':
     case 'scadenza':
     case 'scaricamento': return true;
@@ -44,7 +44,7 @@ function validAnswer(value: unknown, config: Verifica): boolean {
   if (!object(value) || typeof value.query !== 'string' || !count(value.verifiche) || !count(value.suggerimenti)) return false;
   if ((config.hints === 'n' && value.suggerimenti > 0) || (config.hints === 'p' && value.suggerimenti > 1)) return false;
   if (value.verifiche === 0) return value.verificata === null;
-  return config.feedback === 's' && object(value.verificata) &&
+  return config.feedback !== 'f' && object(value.verificata) &&
     typeof value.verificata.query === 'string' && verdict(value.verificata.esito);
 }
 

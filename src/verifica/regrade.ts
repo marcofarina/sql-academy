@@ -2,6 +2,7 @@
 import { partialPoints, type PartialScore } from '../exercises/partial.ts';
 import { REWARD } from '../points/points.ts';
 import type { Exercise, Theme } from '../themes/contract.ts';
+import { copiedValues } from './copiedValues.ts';
 import type { GradeDetail, GradeQuery } from './grading.ts';
 import { identifyExam, isSeed, selectExamExercises, type Exam } from './selection.ts';
 import { deriveKey, SIGNATURE_ALGORITHM, verifyPayload } from './signature.ts';
@@ -23,7 +24,10 @@ export type LoadedExam = {
  * sono le misure dei punti parziali di una risposta sbagliata; `message` è il
  * messaggio di SQLite, se la query dà errore.
  */
-export type GradedAnswer = { query: string; verdict: string; points: number; auto: number; partial?: PartialScore; message?: string };
+export type GradedAnswer = {
+  query: string; verdict: string; points: number; auto: number; partial?: PartialScore; message?: string;
+  copiedValues?: string[];
+};
 export type GradedExam = LoadedExam & { close: GradedAnswer[]; final: GradedAnswer[] | null; maximum: number; threshold: number; mismatch: boolean };
 const obj = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x);
 const str = (x: unknown, max = 10000): x is string => typeof x === 'string' && x.length <= max;
@@ -104,7 +108,9 @@ export async function regradeExam(loaded: LoadedExam, grade: GradeQuery | ((exer
       const { verdict, message, partial } = typeof graded === 'string' ? { verdict: graded, message: undefined, partial: undefined } : graded;
       const reward = REWARD[loaded.exercises[i].difficulty];
       const auto = verdict === 'corretto' ? reward : verdict === 'sbagliato' && partial ? partialPoints(partial.fraction, reward) : 0;
-      result.push({ query, verdict, points: auto, auto, ...(partial ? { partial } : {}), ...(message ? { message } : {}) });
+      const fragments = verdict === 'corretto' || verdict === 'sbagliato' ? copiedValues(loaded.exercises[i], query) : [];
+      result.push({ query, verdict, points: auto, auto, ...(partial ? { partial } : {}), ...(message ? { message } : {}),
+        ...(fragments.length ? { copiedValues: fragments } : {}) });
     }
     return result;
   };

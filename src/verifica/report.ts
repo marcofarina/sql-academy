@@ -5,6 +5,7 @@
  * leggono come testo.
  */
 import { REWARD } from '../points/points.ts';
+import { feedbackActivity } from './feedback.ts';
 import { formatGrade, LOWEST_GRADE, percentage, suggestedGrade } from './grade.ts';
 import type { GradedAnswer, GradedExam, SignatureStatus } from './regrade.ts';
 import { overrideNote, pointsReason, regradeNotes, SIGNATURE } from './regradeLabels.ts';
@@ -120,6 +121,9 @@ export function buildStudentReport(row: GradedExam, options: ReportOptions): Blo
       ...answerBlocks(final ? 'Risposta alla chiusura' : 'Risposta', close, reward),
     ];
     if (final) group.push(...answerBlocks('Risposta finale, dopo lo sblocco', final, reward));
+    const activity = feedbackActivity(row, i);
+    if (activity) group.push(pair(final ? 'Verifiche in tutto' : 'Verifiche', String(activity.checks)),
+      pair('Tabella attesa vista', activity.seen ? 'sì' : 'no'));
     const wrong = close.verdict !== 'corretto' || (final && final.verdict !== 'corretto');
     if (options.solutions && wrong) {
       group.push(text({ text: 'Una soluzione', bold: true, tone: 'ko' }), { kind: 'code', text: dedent(exercise.expectedQuery), tone: 'ko' });

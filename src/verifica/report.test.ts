@@ -21,7 +21,7 @@ function row(overrides: { close?: GradedAnswer[]; final?: GradedAnswer[] | null;
   const close = overrides.close ?? [answer('SELECT * FROM brani', 'corretto', 10), answer('SELECT nome FROM artisti', 'corretto', 20), answer('SELECT COUNT(*) FROM playlist', 'corretto', 30)];
   const final = overrides.final ?? null;
   return {
-    exam: { titolo: 'Verifica sui join', tema: 'musica', impronta: 'abc', config: { mode: 'f', threshold: 60 } },
+    exam: { titolo: 'Verifica sui join', tema: 'musica', impronta: 'abc', config: { mode: 'f', feedback: 'f', threshold: 60 } },
     theme: { manifest: { title: 'Musica in streaming' } },
     exercises,
     reproducible: true,
@@ -37,7 +37,7 @@ function row(overrides: { close?: GradedAnswer[]; final?: GradedAnswer[] | null;
       chiusura: { at: '2026-12-17T09:50:00Z', motivo: overrides.scadenza ? 'scadenza' : 'consegna' },
       sblocco: final ? { at: '2026-12-17T10:00:00Z' } : null,
       chiusuraFinale: final ? { at: '2026-12-17T10:20:00Z', motivo: 'consegna' } : null,
-      esercizi: exercises.map(e => ({ id: e.id, suggerimenti: 1 })),
+      esercizi: exercises.map(e => ({ id: e.id, suggerimenti: 1, verifiche: 0 })),
       registro: overrides.registro ?? [],
     },
   } as unknown as GradedExam;

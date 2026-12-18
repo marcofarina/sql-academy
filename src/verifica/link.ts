@@ -8,7 +8,7 @@ export type Scope = { type: 'capitolo'; chapters: Chapter[] } | { type: 'parola-
  * `signed` vale per le prove firmate, con il codice di versione 2. `resume` permette allo studente di
  * riprendere una volta la prova dopo la consegna; nel codice è una `r` dopo la lettera dell’esito.
  */
-export type Verifica = { minutes: number; hints: 'n' | 'p' | 't'; feedback: 's' | 'f'; threshold: number; signed?: true; resume?: true } &
+export type Verifica = { minutes: number; hints: 'n' | 'p' | 't'; feedback: 's' | 'f' | 't'; threshold: number; signed?: true; resume?: true } &
   ({ mode: 'f'; ids: string[] } | { mode: 'e'; counts: Record<Difficulty, number>; scope: Scope });
 
 export function eligible(exercises: readonly Exercise[], scope: Scope): Exercise[] {
@@ -36,9 +36,9 @@ export function decodeVerifica(code: string): Verifica | undefined {
   if (code.length > 600 || code.includes('~')) return;
   const parts = code.replace(/\.$/, '').split('.');
   const [version, mode, minutes, hints, feedback, threshold, ...content] = parts;
-  if ((version !== '1' && version !== '2') || !number(minutes ?? '', 0, 240) || !['n', 'p', 't'].includes(hints) || !/^[sf]r?$/.test(feedback ?? '') || !number(threshold ?? '', 1, 100)) return;
+  if ((version !== '1' && version !== '2') || !number(minutes ?? '', 0, 240) || !['n', 'p', 't'].includes(hints) || !/^[sft]r?$/.test(feedback ?? '') || !number(threshold ?? '', 1, 100)) return;
   const base = {
-    minutes: Number(minutes), hints: hints as 'n' | 'p' | 't', feedback: feedback[0] as 's' | 'f', threshold: Number(threshold),
+    minutes: Number(minutes), hints: hints as 'n' | 'p' | 't', feedback: feedback[0] as Verifica['feedback'], threshold: Number(threshold),
     ...(version === '2' ? { signed: true as const } : {}),
     ...(feedback.endsWith('r') ? { resume: true as const } : {}),
   };

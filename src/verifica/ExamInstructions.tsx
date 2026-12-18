@@ -8,7 +8,7 @@ import type { Exercise } from '../themes/contract.ts';
 import type { Verifica } from './link.ts';
 import { selectExamExercises } from './selection.ts';
 
-import { HINT_SHORT } from './examLabels.ts';
+import { FEEDBACK_TIMING, HINT_SHORT } from './examLabels.ts';
 
 /** Barra ridotta delle istruzioni e degli stati senza prova in corso. */
 export function ExamHeader({ themeTitle }: { themeTitle?: string }) {
@@ -79,6 +79,9 @@ export function ExamInstructions({ title, themeTitle, config, exercises, seb, bu
     ] as const),
     ['entity-relationship', <>Puoi consultare la traccia, lo schema ER e il modello logico. Il resto del sito resta chiuso fino alla fine.</>],
     ['terminal-window', <>Le query si salvano in questo browser mentre scrivi.{!seb && ' Se la pagina si chiude, riapri lo stesso link qui e riprendi da dove eri.'} Se cade la rete, non ricaricare la pagina: continua nella stessa scheda.</>],
+    ...(config.feedback === 'f' ? [] : [
+      ['circle-check', <><strong>Verifica</strong> controlla se il risultato è corretto.{config.feedback === 't' && ' Se la verifica non dà un esito corretto, compare anche il risultato atteso, che resta visibile per quell’esercizio.'} Il docente vede quante volte hai premuto «Verifica» per ogni esercizio.</>],
+    ] as const),
     ['download', <>Alla fine scarichi il <strong>file della prova</strong> e lo consegni come dice il docente.{seb && ' Controlla che il file sia salvato prima di chiudere Safe Exam Browser.'}</>],
   ] as const;
 
@@ -92,7 +95,7 @@ export function ExamInstructions({ title, themeTitle, config, exercises, seb, bu
           <div><dt>Esercizi</dt><dd>{count}<small>{config.mode === 'f' ? 'nello stesso ordine per tutti' : `per la tua prova${breakdown ? ` (${breakdown})` : ''}`}</small></dd></div>
           <div><dt>Tempo</dt><dd>{config.minutes ? `${config.minutes} min` : 'Libero'}<small>{config.minutes ? 'da quando cominci' : 'senza limite'}</small></dd></div>
           <div><dt>Suggerimenti</dt><dd>{HINT_SHORT[config.hints]}<small>{config.hints === 'n' ? 'durante la prova' : 'senza costo'}</small></dd></div>
-          <div><dt>Punti</dt><dd>{points}<small>{config.feedback === 's' ? 'esito dopo ogni esercizio' : 'esito alla fine'}</small></dd></div>
+          <div><dt>Punti</dt><dd>{points}<small>{FEEDBACK_TIMING[config.feedback]}</small></dd></div>
         </dl>
         {selection.missing > 0 && <p className="v-callout" data-tone="warning" role="status" style={{ marginBottom: 32 }}>
           <Icon name="triangle-exclamation" />

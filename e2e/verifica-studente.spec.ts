@@ -56,6 +56,7 @@ test('prova fissa: risponde, verifica, consulta e riprende dopo un’uscita', as
   await expect(page.getByRole('table')).toBeVisible();
   await page.getByRole('button', { name: 'Verifica', exact: true }).click();
   await expect(page.getByText('Verificata. Risposta corretta.')).toBeVisible();
+  await expect(page.getByText(/^Il risultato atteso/)).toHaveCount(0);
   await editor.fill('SELECT 1;');
   await expect(page.getByText('Hai modificato la risposta dopo la verifica.', { exact: false })).toBeVisible();
   const closeButton = page.getByRole('button', { name: 'Consegna', exact: true });
@@ -203,6 +204,44 @@ test.describe('schermo piccolo', () => {
     await expect(page.getByRole('button', { name: 'Comincia a schermo intero' })).toHaveCount(0);
     await expect(page.getByRole('textbox', { name: 'Link della verifica' })).toHaveValue(/Prova%20fissa$/);
     expect(await savedAttempt(page)).toBeNull();
+  });
+});
+
+test.describe('finestra stretta su uno schermo desktop', () => {
+  test.use({ viewport: { width: 375, height: 760 }, screen: { width: 1280, height: 820 }, userAgent: 'Mozilla/5.0 SEB/3.7.2' });
+
+  test('impagina le due tabelle in verticale e mostra quella attesa anche dopo un errore SQL', async ({ page }) => {
+    await page.goto('/#/docente/verifica');
+    await page.getByRole('combobox', { name: 'Mondo', exact: true }).selectOption('star-wars');
+    const choice = page.getByRole('button', { name: 'Con la tabella attesa' });
+    await choice.click();
+    const options = await page.getByRole('group', { name: 'Esito' }).boundingBox();
+    expect(options!.x + options!.width).toBeLessThanOrEqual(375);
+    await page.getByRole('button', { name: 'Aggiungi dal catalogo' }).click();
+    await page.getByLabel('Cerca', { exact: true }).fill('ex-001');
+    await page.locator('.verifica-catalog input').first().check();
+    const link = page.getByRole('link', { name: 'Prova la verifica' });
+    await expect(link).toHaveAttribute('href', /\.t\.60\.1/);
+    await page.goto((await link.getAttribute('href'))!);
+    await page.getByRole('textbox', { name: 'Nome e cognome' }).fill('Anna Bianchi');
+    await page.getByRole('button', { name: 'Comincia la prova' }).click();
+
+    const editor = page.getByRole('textbox', { name: 'La tua risposta' });
+    await editor.fill('SELECT * FROM tabella_inesistente;');
+    await page.getByRole('button', { name: 'Verifica', exact: true }).click();
+    await expect(page.getByText('La verifica ha rilevato un errore SQL.', { exact: false })).toBeVisible();
+    const result = page.locator('.exam-result');
+    const expected = result.getByText(/^Il risultato atteso: \d+ righe?/);
+    await expect(expected).toBeVisible();
+    await editor.fill('SELECT * FROM pianeti LIMIT 1;');
+    await page.getByRole('button', { name: 'Esegui', exact: true }).click();
+    const actual = result.getByText('Il tuo risultato: 1 riga');
+    await expect(actual).toBeVisible();
+    const actualBox = (await actual.boundingBox())!;
+    const expectedBox = (await expected.boundingBox())!;
+    expect(expectedBox.y).toBeGreaterThan(actualBox.y + actualBox.height);
+    expect(expectedBox.x).toBe(actualBox.x);
+    expect(expectedBox.width).toBeGreaterThan(200);
   });
 });
 

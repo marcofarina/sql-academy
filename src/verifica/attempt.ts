@@ -207,7 +207,7 @@ export function reduceAttempt(view: AttemptView, action: Action, at: number, con
         ? save(log(attempt, { ...action, at }))
         : view;
     case 'verifica': {
-      if (config.feedback !== 's' || !action.query.trim()) return view;
+      if (config.feedback === 'f' || !action.query.trim()) return view;
       const { esito, query } = action;
       const next = updateAnswer(attempt, id, { ...answer, verifiche: answer.verifiche + 1, verificata: { query, esito } });
       return save(log(next, { tipo: 'verifica', at, esercizio: id, esito }));

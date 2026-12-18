@@ -37,6 +37,11 @@ function Content({ section }: { section: Section }) {
       quando lo studente consegna o quando scade il tempo.
     </p>
     <p>
+      Con «Solo alla fine» lo studente legge l’esito nel riepilogo. Con «Corretta o no» può premere «Verifica» mentre lavora
+      e sapere se il risultato è corretto. Se scegli «Con la tabella attesa», al primo esito diverso da «Corretta» lo studente vede
+      anche il risultato atteso. La tabella resta visibile per quell’esercizio anche se lo studente cambia esercizio o riapre la pagina.
+    </p>
+    <p>
       Se attivi «Ripresa dopo la consegna», lo studente può riaprire la prova dal riepilogo una volta, senza limite di tempo.
       L’opzione serve per rivedere la prova insieme allo studente alla fine e integrare il voto con una parte orale. Lo studente
       la riprende solo su tua indicazione. Nel riepilogo restano il punteggio alla chiusura e quello finale.
@@ -53,6 +58,16 @@ function Content({ section }: { section: Section }) {
       In «Correggi le prove» puoi caricare insieme file di più verifiche. Il sito li legge nel tuo browser e riesegue le query per
       ricalcolare esiti e punti. Se hai caricato più verifiche, scegli quella da visualizzare. Scegli il nome di uno studente per vedere
       query e registro. Premi «Esporta CSV» per scaricare la tabella della verifica che stai visualizzando.
+    </p>
+    <p>
+      Se durante la prova era disponibile «Verifica», la tabella della classe, il dettaglio dello studente, il CSV e i documenti
+      Word riportano quante volte lo studente ha verificato ogni esercizio e se ha visto la tabella attesa.
+      Se la prova è stata ripresa dopo la consegna, il conteggio comprende anche le verifiche dopo la ripresa.
+    </p>
+    <p>
+      Uno studente può riprodurre il risultato atteso inserendo nella query i valori che vede nella tabella. Se il sito riconosce
+      valori fissi da controllare, nel dettaglio della ricorrezione mostra il frammento di query che ha fatto scattare l’avviso.
+      Controlla se la query ricava il risultato dai dati. Il sito lascia i punti calcolati e puoi modificarli dopo il controllo.
     </p>
     <p>
       Per archiviare, stampare o restituire le prove, scarica i documenti Word. «Scarica .docx della classe» crea un solo documento

@@ -11,6 +11,7 @@ import { TraceText } from '../trace/TraceSection.tsx';
 import { DIFFICULTY_LABEL } from '../training/exercises.ts';
 import { ExamConfirmation } from './ExamConfirmation.tsx';
 import { ExamWorkspace } from './ExamWorkspace.tsx';
+import { expectedTableSeen } from './feedback.ts';
 import { answerLabel, answerStatus } from './examLabels.ts';
 import { answerOf, changedAfterVerification, exitCount, remainingTime, type AttemptView, type ExitSignal } from './attempt.ts';
 import type { Exam } from './selection.ts';
@@ -127,7 +128,7 @@ export function ExamRoom({ theme, title, exam, exercises, source, schema, contro
   }
 
   return (
-    <main className="exam-room vui" data-covered={showCover} onKeyDown={(event) => {
+    <main className="exam-room vui" data-covered={showCover} data-feedback={exam.config.feedback} onKeyDown={(event) => {
       // Esc nella vista grande chiude solo quella (lo fa il dialogo da sé).
       if (!referenceVisible || event.key !== 'Escape' || (event.target as Element).closest('dialog')) return;
       event.preventDefault();
@@ -190,6 +191,7 @@ export function ExamRoom({ theme, title, exam, exercises, source, schema, contro
       <div className="exam-room-content" hidden={showCover} inert={showCover}>
         {schema.state.status === 'failed' && <p className="notice notice-error" role="alert">Il database non si è aperto. Ricarica la pagina per riprovare.</p>}
         <ExamWorkspace key={id} exercise={exercise} answer={answerOf(attempt, id)} index={index} ids={ids} config={exam.config}
+          showExpected={expectedTableSeen(exam.config.feedback, attempt.registro, id)}
           source={source} tables={tables} databaseReady={schema.state.status === 'ready'} dispatch={dispatch} />
         {referenceVisible && (
           <aside className="exam-reference" role="dialog" aria-modal="false" aria-labelledby="exam-reference-title">

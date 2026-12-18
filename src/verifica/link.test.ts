@@ -48,3 +48,18 @@ it('la ripresa dopo la consegna è una r dopo la lettera dell’esito', () => {
   expect(decodeVerifica('1.f.0.n.f.60.1')?.resume).toBeUndefined();
   expect(decodeVerifica('1.f.0.n.rr.60.1')).toBeUndefined();
 });
+
+it.each(['s', 'f', 't', 'sr', 'fr', 'tr'])('legge e riscrive il codice con esito %s', (feedback) => {
+  for (const version of [1, 2]) {
+    const code = `${version}.f.0.n.${feedback}.60.1`;
+    const config = decodeVerifica(code);
+    expect(config).toMatchObject({ feedback: feedback[0] });
+    expect(config?.resume).toBe(feedback.endsWith('r') ? true : undefined);
+    expect(config?.signed).toBe(version === 2 ? true : undefined);
+    expect(encodeVerifica(config!)).toBe(code);
+  }
+});
+
+it.each(['T', 'tt', 'trr', 'rt', 'st', 'x', ''])('rifiuta il campo esito %s', (feedback) => {
+  expect(decodeVerifica(`1.f.0.n.${feedback}.60.1`)).toBeUndefined();
+});

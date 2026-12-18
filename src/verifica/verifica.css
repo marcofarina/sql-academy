@@ -622,6 +622,8 @@ html:has(.v-sheet[open], .v-dialog[open]) { overflow: hidden; scrollbar-gutter: 
 .exam-result { flex: 1; min-height: 0; overflow: auto; padding: 16px 20px; }
 .exam-result > p:first-child { margin-top: 0; }
 .exam-result-head { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 0 0 12px; font-size: 15px; color: var(--color-muted); }
+.exam-expected-result { border-top: 1px solid var(--color-control-border); margin-top: 16px; padding-top: 16px; }
+.exam-expected-result > :last-child { margin-bottom: 0; }
 .exam-reference {
   position: absolute;
   inset: 0 0 0 auto;
@@ -723,6 +725,16 @@ html:has(.v-sheet[open], .v-dialog[open]) { overflow: hidden; scrollbar-gutter: 
 }
 @media (max-width: 1360px) {
   .exam-room-bar:has(.exam-steps[data-wrap='true']) .exam-reference-buttons button span:not(.icon-box) { display: none; }
+}
+@media (max-width: 640px) {
+  .exam-room[data-feedback='t'] .exam-room-bar { flex-wrap: wrap; padding: 10px 12px; }
+  .exam-room[data-feedback='t'] .exam-room-content { overflow: auto; }
+  .exam-room[data-feedback='t'] .exam-workspace {
+    grid-template-columns: minmax(0, 1fr);
+    height: auto;
+    gap: 16px;
+    padding: 12px;
+  }
 }
 
 /* 6. Schermata finale. */
@@ -882,6 +894,9 @@ html:has(.v-sheet[open], .v-dialog[open]) { overflow: hidden; scrollbar-gutter: 
 .regrade-notes { font-size: 14px; color: var(--color-muted); }
 .regrade-notes[data-warning='true'] { color: var(--color-warning); font-weight: 700; }
 .regrade-marks { display: inline-flex; gap: 6px; }
+.regrade-exercise-activity { display: grid; gap: 4px; padding: 0; margin: 0; list-style: none; }
+.regrade-copied code { white-space: pre-wrap; overflow-wrap: anywhere; }
+.regrade-copied p { margin: 0; }
 .regrade-mark { display: inline-block; width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid var(--color-control-border); }
 .regrade-mark-corretto { background: var(--color-success); border-color: var(--color-success); }
 .regrade-mark-sbagliato, .regrade-mark-errore, .regrade-mark-tempo { background: var(--color-error); border-color: var(--color-error); }

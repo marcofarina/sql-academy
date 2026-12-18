@@ -7,6 +7,7 @@ import './verifica.css';
 import { engine } from '../sql/browser.ts';
 import type { Theme } from '../themes/contract.ts';
 import { LogRows } from './ExamSummary.tsx';
+import { checksLabel, feedbackActivity } from './feedback.ts';
 import { sqlDetailedGrader } from './grading.ts';
 import { checkSignatures, csvRows, readExamFile, regradeExam, withOverrides, type GradedAnswer, type GradedExam, type SignatureStatus } from './regrade.ts';
 import { formatGrade, LOWEST_GRADE, percentage, suggestedGrade } from './grade.ts';
@@ -95,6 +96,13 @@ function AnswerView({ answer, reward, title, label, onPoints }: { answer: Graded
   return <>
     <header>{title}<span data-verdict={answer.verdict}>{VERDICT[answer.verdict] ?? answer.verdict}</span></header>
     {answer.query.trim() ? <pre className="regrade-query">{answer.query}</pre> : <p>Nessuna query.</p>}
+    {answer.copiedValues && <div className="v-callout regrade-copied" data-tone="warning">
+      <Icon name="triangle-exclamation" />
+      <div>
+        <p>Possibili valori copiati. Controlla se la query ricava il risultato dai dati.</p>
+        <ul>{answer.copiedValues.map(fragment => <li key={fragment}><code>{fragment}</code></li>)}</ul>
+      </div>
+    </div>}
     {reason && <p className="regrade-reason">{reason}</p>}
     <PointsEditor answer={answer} reward={reward} label={label} onChange={onPoints} />
   </>;
@@ -128,6 +136,7 @@ function Detail({ row, signature, warnings, checked, docxDisabled, onDocx, onClo
         {row.close.map((answer, i) => {
           const reward = REWARD[row.exercises[i].difficulty];
           const title = `${i + 1} · ${row.exercises[i].title}`;
+          const activity = feedbackActivity(row, i);
           return <div className="regrade-answer" key={i}>
             <AnswerView answer={answer} reward={reward} title={row.final ? `${title} · alla chiusura` : title}
               label={`Punti dell’esercizio ${i + 1}${row.final ? ' alla chiusura' : ''}`} onPoints={points => onPoints('close', i, points)} />
@@ -135,6 +144,7 @@ function Detail({ row, signature, warnings, checked, docxDisabled, onDocx, onClo
               <AnswerView answer={row.final[i]} reward={reward} title="Finale" label={`Punti finali dell’esercizio ${i + 1}`}
                 onPoints={points => onPoints('final', i, points)} />
             </div>}
+            {activity && <p>{checksLabel(activity.checks)}{row.final && ' in tutto'} · Tabella attesa vista: {activity.seen ? 'sì' : 'no'}</p>}
           </div>;
         })}
       </section>
@@ -245,14 +255,18 @@ export function RegradePage({ themes }: { themes: Theme[] }) {
   const download = () => {
     const width = Math.max(...sorted.map(r => r.close.length));
     const anyFinal = sorted.some(r => r.final);
+    const showActivity = sorted[0]?.exam.config.feedback !== 'f';
     const exerciseHeads = Array.from({ length: width }, (_, i) => {
       const label = `Es. ${i + 1}`;
-      return anyFinal ? [label, `Motivo ${label}`, `${label} finale`, `Motivo ${label} finale`] : [label, `Motivo ${label}`];
+      return [label, `Motivo ${label}`, ...(anyFinal ? [`${label} finale`, `Motivo ${label} finale`] : []),
+        ...(showActivity ? [`Verifiche ${label}`, `Tabella attesa vista ${label}`] : [])];
     }).flat();
     const answerCells = (answer: GradedAnswer | undefined) => [answer?.points ?? '', answer ? pointsReason(answer) ?? '' : ''];
     const exerciseCells = (r: GradedExam) => [...Array(width).keys()].flatMap(i => {
       const close = answerCells(r.close[i]);
-      return anyFinal ? [...close, ...answerCells(r.final?.[i])] : close;
+      const activity = feedbackActivity(r, i);
+      return [...close, ...(anyFinal ? answerCells(r.final?.[i]) : []),
+        ...(showActivity ? [activity?.checks ?? '', activity ? (activity.seen ? 'Sì' : 'No') : ''] : [])];
     });
     const data = [['Studente', 'Alla chiusura', 'Finale', 'Massimo', 'Soglia', 'Percentuale alla chiusura', 'Voto indicativo alla chiusura', 'Percentuale finale', 'Voto indicativo finale', ...exerciseHeads, 'Punti cambiati dal docente', 'Uscite', 'Fuori (secondi)', 'Ricariche', 'Incolla', 'Aiuti', 'Inizio', 'Chiusura', 'Chiusura finale', 'Note', 'Firma', 'Avvisi', 'Identificativo LLM'], ...sorted.map(original => {
       const r = effective(original);
@@ -405,6 +419,7 @@ export function RegradePage({ themes }: { themes: Theme[] }) {
           <thead><tr>
             <th scope="col">Studente</th><th scope="col" className="regrade-number">Punti</th><th scope="col" className="regrade-number">Percentuale</th>
             <th scope="col" className="regrade-number">Voto indicativo</th><th scope="col">Esercizi</th>
+            {config?.feedback !== 'f' && <th scope="col">Verifiche per esercizio</th>}
             <th scope="col" className="regrade-number">Uscite</th><th scope="col" className="regrade-number">Fuori</th>
             <th scope="col" className="regrade-number">Ricariche</th><th scope="col" className="regrade-number">Incolla</th>
             <th scope="col" className="regrade-number">Aiuti</th><th scope="col">Firma</th><th scope="col">Note</th>
@@ -415,7 +430,8 @@ export function RegradePage({ themes }: { themes: Theme[] }) {
             const away = outside(r);
             const pastes = count(r, 'incolla');
             const warnings = warningsOf(r);
-            const note = [shortNotes(r), ...warnings.map(w => TIME_WARNING_LABEL[w])].filter(Boolean).join(' · ');
+            const fixedValues = [...r.close, ...(r.final ?? [])].some(answer => answer.copiedValues?.length);
+            const note = [shortNotes(r), ...warnings.map(w => TIME_WARNING_LABEL[w]), fixedValues && 'Valori fissi da controllare'].filter(Boolean).join(' · ');
             const signature = signatureOf(r);
             const e = effective(r);
             const edited = changesOf(e) !== '';
@@ -434,13 +450,19 @@ export function RegradePage({ themes }: { themes: Theme[] }) {
               <td className="regrade-grade">{gradeOf(e, e.close)}{e.final && ` → ${gradeOf(e, e.final)}`}</td>
               <td><span className="regrade-marks" role="img" aria-label={(r.final ?? r.close).map((a, i) => `${i + 1} ${(VERDICT[a.verdict] ?? a.verdict).toLowerCase()}`).join(', ')}>
                 {(r.final ?? r.close).map((a, i) => <span key={i} className={`regrade-mark regrade-mark-${a.verdict}`} />)}</span></td>
+              {config?.feedback !== 'f' && <td><ul className="regrade-exercise-activity">
+                {r.file.esercizi.map((entry, i) => {
+                  const activity = feedbackActivity(r, i);
+                  return activity && <li key={entry.id}>Es. {i + 1} · {checksLabel(activity.checks)}{activity.seen && ' · tabella attesa vista'}</li>;
+                })}
+              </ul></td>}
               <td className="regrade-number" data-warning={exits > 0}>{exits}</td>
               <td className="regrade-number">{away ? seconds(away) : '—'}</td>
               <td className="regrade-number" data-warning={count(r, 'ricarica') > 0}>{count(r, 'ricarica')}</td>
               <td className="regrade-number" data-warning={pastes > 0}>{pastes}</td>
               <td className="regrade-number">{hintsOf(r)}</td>
               <td className="regrade-signature" data-warning={signatureWarning(signature, checked)}>{checking ? '…' : SIGNATURE[signature ?? 'non-controllata'].label}</td>
-              <td className="regrade-notes" data-warning={r.mismatch || (r.exam.config.mode === 'e' && !r.reproducible) || warnings.length > 0}>{note || '—'}</td>
+              <td className="regrade-notes" data-warning={r.mismatch || (r.exam.config.mode === 'e' && !r.reproducible) || warnings.length > 0 || fixedValues}>{note || '—'}</td>
             </tr>;
           })}</tbody>
         </table>
