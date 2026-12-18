@@ -22,7 +22,8 @@ test('ricorregge tre file e protegge il CSV', async ({ page }) => {
   altered.esercizi[0].allaChiusura.query = 'SELECT * FROM pianeti LIMIT 5;';
   const formula = structuredClone(original); formula.studente = '=1+1';
   formula.esercizi[0].allaChiusura.query = 'WITH RECURSIVE n(x) AS (VALUES(1) UNION ALL SELECT x+1 FROM n) SELECT sum(x) FROM n;';
-  await page.goto('/#/docente/correggi');
+  await page.goto('/#/docente');
+  await page.getByRole('link', { name: 'Correggi le prove', exact: true }).click();
   await page.locator('input[type=file]').setInputFiles([original, altered, formula].map((data, i) => ({ name: `${i}.json`, mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(data)) })));
   await expect(page.getByText('3 prove ricorrette')).toBeVisible({ timeout: 30000 });
   await expect(page.getByText('punti del file diversi dal ricalcolo').first()).toBeVisible();
@@ -56,6 +57,8 @@ test('ricorregge tre file e protegge il CSV', async ({ page }) => {
   expect(csv).toContain("\"'=1+1\"");
   expect(csv).toContain('"Punti cambiati dal docente"');
   expect(csv).toContain(`"1 (${auto} → ${auto - 1})"`);
+  expect(csv).toContain('"Motivo Es. 1"');
+  expect(csv).toMatch(/"Bruno Rossi"[^\r\n]*"Colonne giuste \d+ su \d+/);
   const docxPending = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Scarica il .docx di Anna Bianchi' }).click();
   const single = await docxPending;
@@ -79,4 +82,19 @@ test('ricorregge tre file e protegge il CSV', async ({ page }) => {
   await page.getByLabel('Verifica da visualizzare').selectOption(other.prova.impronta);
   await expect(page.getByRole('heading', { name: /Altra prova/ })).toBeVisible();
   await expect(page.getByText('1 prova ricorretta')).toBeVisible();
+
+  await page.getByLabel('Verifica da visualizzare').selectOption(original.prova.impronta);
+  const firstBack = page.waitForEvent('dialog');
+  await page.evaluate(() => { history.back(); });
+  const cancelled = await firstBack;
+  expect(cancelled.type()).toBe('confirm');
+  await cancelled.dismiss();
+  await expect(page).toHaveURL(/#\/docente\/correggi$/);
+  await expect(page.getByRole('row', { name: /Bruno Rossi/ }).getByText('cambiati')).toBeVisible();
+
+  page.once('dialog', dialog => dialog.accept());
+  await page.evaluate(() => { history.back(); });
+  await expect(page).toHaveURL(/#\/docente$/);
+  await page.getByRole('link', { name: 'Correggi le prove', exact: true }).click();
+  await expect(page.getByText('Trascina qui i file della classe')).toBeVisible();
 });

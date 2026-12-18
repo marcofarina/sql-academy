@@ -34,7 +34,7 @@
  */
 
 import type { ResultSet } from '../sql/engine.ts';
-import { cellKey, compareResults, MAX_SEARCH_STEPS } from './compare.ts';
+import { cellKey, compareResults, MAX_SEARCH_STEPS, type Mismatch } from './compare.ts';
 
 /** Pesi delle parti della regola, in frazioni del totale. */
 export const PARTIAL_WEIGHTS = { execution: 0.1, columns: 0.2, rows: 0.6, order: 0.1 } as const;
@@ -55,18 +55,38 @@ function f1(common: number, expected: number, actual: number): number {
   return expected + actual === 0 ? 1 : (2 * common) / (expected + actual);
 }
 
-/** Righe in comune fra due elenchi di chiavi, con le ripetizioni. */
-function commonCount(expectedKeys: readonly string[], studentKeys: readonly string[]): number {
-  const remaining = new Map<string, number>();
-  for (const key of expectedKeys) remaining.set(key, (remaining.get(key) ?? 0) + 1);
-  let common = 0;
-  for (const key of studentKeys) {
-    const left = remaining.get(key) ?? 0;
-    if (left > 0) {
-      remaining.set(key, left - 1);
-      common++;
+/** Raggruppa le righe identiche, conservando molteplicità e ordine originale. */
+function groupRows(cells: string[][]) {
+  const groups = new Map<string, number>();
+  const unique: string[][] = [];
+  const counts: number[] = [];
+  const indexes = cells.map(row => {
+    const key = row.reduce(extend, '');
+    let index = groups.get(key);
+    if (index === undefined) {
+      index = unique.length;
+      groups.set(key, index);
+      unique.push(row);
+      counts.push(0);
     }
-  }
+    counts[index]++;
+    return index;
+  });
+  return { unique, counts, indexes };
+}
+
+/** Righe in comune fra due elenchi di chiavi, con le ripetizioni. */
+function commonCount(expectedKeys: string[], studentKeys: string[], expectedCounts: number[], studentCounts: number[]): number {
+  const remaining = new Map<string, number>();
+  expectedKeys.forEach((key, index) => remaining.set(key, (remaining.get(key) ?? 0) + expectedCounts[index]));
+  let common = 0;
+  studentKeys.forEach((key, index) => {
+    const left = remaining.get(key);
+    if (!left) return;
+    const matched = Math.min(left, studentCounts[index]);
+    remaining.set(key, left - matched);
+    common += matched;
+  });
   return common;
 }
 
@@ -77,14 +97,15 @@ function commonCount(expectedKeys: readonly string[], studentKeys: readonly stri
  */
 function inOrderCount(expectedKeys: readonly string[], studentKeys: readonly string[]): number {
   const positions = new Map<string, number[]>();
-  expectedKeys.forEach((key, index) => {
+  for (let index = expectedKeys.length - 1; index >= 0; index--) {
+    const key = expectedKeys[index];
     const list = positions.get(key);
     if (list) list.push(index);
     else positions.set(key, [index]);
-  });
+  }
   const sequence: number[] = [];
   for (const key of studentKeys) {
-    const next = positions.get(key)?.shift();
+    const next = positions.get(key)?.pop();
     if (next !== undefined) sequence.push(next);
   }
   // tails[l]: la posizione finale più piccola di una sequenza crescente lunga l + 1.
@@ -122,13 +143,13 @@ function fractionOf(score: Omit<PartialScore, 'fraction'>): number {
  * Punti parziali del risultato dello studente rispetto a quello atteso.
  * `ordered` dice se l’ordine delle righe conta (`hasOuterOrderBy`).
  */
-export function partialScore(student: ResultSet, expected: ResultSet, ordered: boolean): PartialScore {
+export function partialScore(student: ResultSet, expected: ResultSet, ordered: boolean, mismatch?: Mismatch): PartialScore {
   const expectedWidth = expected.columns.length;
   const studentWidth = student.columns.length;
   const expectedHeight = expected.rows.length;
   const studentHeight = student.truncated ? student.rows.length : student.totalRows;
 
-  if (!student.truncated && compareResults(student, expected, ordered) === null) {
+  if (!student.truncated && !mismatch && compareResults(student, expected, ordered) === null) {
     return {
       fraction: 1,
       columns: { matched: expectedWidth, expected: expectedWidth, actual: studentWidth },
@@ -141,21 +162,34 @@ export function partialScore(student: ResultSet, expected: ResultSet, ordered: b
   const studentCells = student.rows.map((row) => row.map(cellKey));
   const anyEmpty = expectedCells.length === 0 || studentCells.length === 0;
 
-  // allowed[k][j]: la colonna j dello studente può corrispondere alla colonna attesa k.
-  const allowed = [...Array(expectedWidth).keys()].map((k) => {
-    const values = new Set(expectedCells.map((row) => row[k]));
-    return [...Array(studentWidth).keys()].map((j) => anyEmpty || studentCells.some((row) => values.has(row[j])));
-  });
+  // Le righe in comune su più colonne non possono superare quelle in comune
+  // su ciascuna singola colonna. Calcola questi limiti una volta sola.
+  const columnCounts = (cells: string[][], width: number) => {
+    const counts = Array.from({ length: width }, () => new Map<string, number>());
+    for (const row of cells) row.forEach((cell, j) => counts[j].set(cell, (counts[j].get(cell) ?? 0) + 1));
+    return counts;
+  };
+  const expectedCounts = columnCounts(expectedCells, expectedWidth);
+  const studentCounts = columnCounts(studentCells, studentWidth);
+  const overlaps = expectedCounts.map(values => studentCounts.map(given => {
+    let common = 0;
+    for (const [cell, count] of values) common += Math.min(count, given.get(cell) ?? 0);
+    return common;
+  }));
+  const allExpectedBound = Math.min(...overlaps.map(row => Math.max(0, ...row)));
+  const allStudentBound = Math.min(...studentCounts.map((_, j) => Math.max(0, ...overlaps.map(row => row[j]))));
 
   const expectedNames = expected.columns.map((name) => name.toLowerCase());
   const studentNames = student.columns.map((name) => name.toLowerCase());
   /** Candidate per la colonna attesa k: stesso nome, poi stessa posizione, poi le altre. */
-  const candidates = (k: number, used: boolean[]) => {
-    const rank = (j: number) => (studentNames[j] === expectedNames[k] ? 0 : j === k ? 1 : 2);
+  const candidates = expectedNames.map((name, k) => {
+    const rank = (j: number) => (studentNames[j] === name ? 0 : j === k ? 1 : 2);
     return [...Array(studentWidth).keys()]
-      .filter((j) => !used[j] && allowed[k][j])
+      .filter((j) => anyEmpty || overlaps[k][j] > 0)
       .sort((a, b) => rank(a) - rank(b) || a - b);
-  };
+  });
+  const expectedGroups = groupRows(expectedCells);
+  const studentGroups = groupRows(studentCells);
 
   const { columns: columnWeight, rows: rowWeight, order: orderWeight } = PARTIAL_WEIGHTS;
   const fullRowWeight = rowWeight + (ordered ? 0 : orderWeight);
@@ -174,8 +208,10 @@ export function partialScore(student: ResultSet, expected: ResultSet, ordered: b
    * perdere righe, non supererebbe la migliore corrispondenza trovata.
    */
   function search(k: number, used: boolean[], matched: number, expectedKeys: string[], studentKeys: string[]) {
-    if (++steps > MAX_SEARCH_STEPS) return;
-    const common = matched === 0 ? 0 : commonCount(expectedKeys, studentKeys);
+    if (steps === MAX_SEARCH_STEPS) return;
+    steps++;
+    const common = matched === 0 || student.truncated
+      ? 0 : commonCount(expectedKeys, studentKeys, expectedGroups.counts, studentGroups.counts);
     if (k === expectedWidth) {
       const current = value(matched, common);
       if (current > best.value) best = { value: current, matched, common, expectedKeys, studentKeys };
@@ -184,29 +220,39 @@ export function partialScore(student: ResultSet, expected: ResultSet, ordered: b
     const free = used.filter((u) => !u).length;
     const reachable = matched + Math.min(expectedWidth - k, free);
     const rowBound = matched === 0 ? Math.min(expectedHeight, studentHeight) : common;
-    if (value(reachable, rowBound) <= best.value) return;
-    for (const j of candidates(k, used)) {
+    let fullBound = rowBound;
+    if (reachable === expectedWidth) fullBound = Math.min(fullBound, allExpectedBound);
+    if (reachable === studentWidth) fullBound = Math.min(fullBound, allStudentBound);
+    if (value(reachable, fullBound) <= best.value && value(reachable - 1, rowBound) <= best.value) return;
+    for (const j of candidates[k]) {
+      if (steps === MAX_SEARCH_STEPS) return;
+      if (used[j]) continue;
       used[j] = true;
       search(
         k + 1,
         used,
         matched + 1,
-        expectedKeys.map((key, r) => extend(key, expectedCells[r][k])),
-        studentKeys.map((key, r) => extend(key, studentCells[r][j])),
+        expectedKeys.map((key, r) => extend(key, expectedGroups.unique[r][k])),
+        studentKeys.map((key, r) => extend(key, studentGroups.unique[r][j])),
       );
       used[j] = false;
     }
     search(k + 1, used, matched, expectedKeys, studentKeys);
   }
 
-  search(0, Array<boolean>(studentWidth).fill(false), 0, Array<string>(expectedHeight).fill(''), Array<string>(studentCells.length).fill(''));
+  search(0, Array<boolean>(studentWidth).fill(false), 0,
+    student.truncated ? [] : Array<string>(expectedGroups.unique.length).fill(''),
+    student.truncated ? [] : Array<string>(studentGroups.unique.length).fill(''));
 
   const common = student.truncated ? 0 : best.common;
   const measures: Omit<PartialScore, 'fraction'> = {
     columns: { matched: best.matched, expected: expectedWidth, actual: studentWidth },
     rows: { common, expected: expectedHeight, actual: studentHeight, truncated: student.truncated },
     order: ordered
-      ? { inOrder: common > 0 ? inOrderCount(best.expectedKeys, best.studentKeys) : 0, common }
+      ? { inOrder: common > 0 ? inOrderCount(
+        expectedGroups.indexes.map(index => best.expectedKeys[index]),
+        studentGroups.indexes.map(index => best.studentKeys[index]),
+      ) : 0, common }
       : null,
   };
   return { fraction: fractionOf(measures), ...measures };

@@ -1,6 +1,7 @@
 /** Pagina docente per leggere e ricorreggere localmente i file della classe. */
 import { useEffect, useRef, useState, type DragEvent } from 'react';
 import { REWARD } from '../points/points.ts';
+import { guardHashRoute } from '../routing/useHashRoute.ts';
 import { Icon } from '../icons/Icon.tsx';
 import './verifica.css';
 import { engine } from '../sql/browser.ts';
@@ -24,7 +25,7 @@ const total = (answers: GradedExam['close']) => answers.reduce((n, a) => n + a.p
 const fullTotal = (answers: GradedExam['close']) => answers.reduce((n, a) => n + (a.verdict === 'corretto' ? a.auto : 0), 0);
 type Phase = 'close' | 'final';
 const LEAVE_QUESTION = 'Hai cambiato i punti di alcune risposte. Le modifiche sono salvate solo in questa pagina e vanno perse se la lasci. Vuoi lasciare la pagina?';
-const rowKey = (r: GradedExam) => `${r.file.studente}\n${r.file.inizio}`;
+const rowKey = (r: GradedExam) => JSON.stringify([r.file.studente, r.file.inizio]);
 /** Chiave di una risposta nelle modifiche del docente: prova, studente, momento ed esercizio. */
 const overrideKey = (r: GradedExam, phase: Phase, index: number) => `${r.exam.impronta}\n${rowKey(r)}\n${phase}\n${index}`;
 /** Esercizi con i punti cambiati dal docente, per il CSV: «2 (6 → 8); 3 finale (0 → 5)». */
@@ -186,26 +187,19 @@ export function RegradePage({ themes }: { themes: Theme[] }) {
     setNow(Date.now());
     busy.current = false;
   };
-  // Le modifiche del docente restano solo in questa pagina: prima di lasciarla il browser chiede conferma.
+  const hasOverrides = overrides.size > 0;
+  // Intercetta i cambi di hash prima che il router smonti la ricorrezione.
   useEffect(() => {
-    if (overrides.size === 0) return;
+    if (!hasOverrides) return;
     const warn = (event: BeforeUnloadEvent) => event.preventDefault();
-    // I link del sito cambiano solo l’hash e non passano da `beforeunload`.
-    const leave = (event: MouseEvent) => {
-      const link = event.target instanceof Element ? event.target.closest('a[href]') : null;
-      if (!link || link.closest('dialog') || link.getAttribute('target') === '_blank') return;
-      if (!window.confirm(LEAVE_QUESTION)) {
-        event.preventDefault();
-        event.stopPropagation();
-      }
-    };
+    const release = guardHashRoute(next =>
+      (next.page === 'docente' && next.tab === 'correggi') || window.confirm(LEAVE_QUESTION));
     window.addEventListener('beforeunload', warn);
-    document.addEventListener('click', leave, true);
     return () => {
       window.removeEventListener('beforeunload', warn);
-      document.removeEventListener('click', leave, true);
+      release();
     };
-  }, [overrides]);
+  }, [hasOverrides]);
   const effective = (r: GradedExam) => withOverrides(r, (phase, i) => overrides.get(overrideKey(r, phase, i)));
   const setPoints = (r: GradedExam, phase: Phase, index: number, points: number | undefined) => setOverrides(current => {
     const next = new Map(current);
@@ -242,10 +236,14 @@ export function RegradePage({ themes }: { themes: Theme[] }) {
   const download = () => {
     const width = Math.max(...sorted.map(r => r.close.length));
     const anyFinal = sorted.some(r => r.final);
-    const exerciseHeads = [...Array(width).keys()].flatMap(i => anyFinal ? [`Es. ${i + 1}`, `Es. ${i + 1} finale`] : [`Es. ${i + 1}`]);
+    const exerciseHeads = Array.from({ length: width }, (_, i) => {
+      const label = `Es. ${i + 1}`;
+      return anyFinal ? [label, `Motivo ${label}`, `${label} finale`, `Motivo ${label} finale`] : [label, `Motivo ${label}`];
+    }).flat();
+    const answerCells = (answer: GradedAnswer | undefined) => [answer?.points ?? '', answer ? pointsReason(answer) ?? '' : ''];
     const exerciseCells = (r: GradedExam) => [...Array(width).keys()].flatMap(i => {
-      const close = r.close[i]?.points ?? '';
-      return anyFinal ? [close, r.final?.[i]?.points ?? ''] : [close];
+      const close = answerCells(r.close[i]);
+      return anyFinal ? [...close, ...answerCells(r.final?.[i])] : close;
     });
     const data = [['Studente', 'Alla chiusura', 'Finale', 'Massimo', 'Soglia', 'Percentuale alla chiusura', 'Voto indicativo alla chiusura', 'Percentuale finale', 'Voto indicativo finale', ...exerciseHeads, 'Punti cambiati dal docente', 'Uscite', 'Fuori (secondi)', 'Ricariche', 'Incolla', 'Aiuti', 'Inizio', 'Chiusura', 'Chiusura finale', 'Note', 'Firma', 'Avvisi'], ...sorted.map(original => {
       const r = effective(original);

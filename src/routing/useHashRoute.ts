@@ -2,9 +2,24 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { canonicalHash, parseRoute, type Route } from './route.ts';
 
+let allowNavigation: ((next: Route) => boolean) | undefined;
+
+/** Chiede conferma prima che un cambio di hash smonti la pagina corrente. */
+export function guardHashRoute(allow: (next: Route) => boolean): () => void {
+  allowNavigation = allow;
+  return () => { allowNavigation = undefined; };
+}
+
 function subscribe(onChange: () => void): () => void {
-  window.addEventListener('hashchange', onChange);
-  return () => window.removeEventListener('hashchange', onChange);
+  const update = (event: HashChangeEvent) => {
+    if (event.oldURL && allowNavigation && !allowNavigation(parseRoute(getHash()))) {
+      // Conserva la destinazione nell’elenco, così Indietro si può riprovare.
+      history.pushState(null, '', event.oldURL);
+    }
+    onChange();
+  };
+  window.addEventListener('hashchange', update);
+  return () => window.removeEventListener('hashchange', update);
 }
 
 const getHash = () => window.location.hash;

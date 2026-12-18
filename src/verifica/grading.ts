@@ -35,9 +35,8 @@ export function sqlDetailedGrader(engine: SqlEngine, source: DatabaseSource): (e
   return async (exercise, query) => {
     const { verdict, student, expected } = await verifyAnswer(engine, source, exercise.expectedQuery, query);
     if (verdict.kind === 'error') return { verdict: 'errore', message: verdict.message };
-    const result = examVerdict(verdict);
-    if (result !== 'sbagliato' || !student) return { verdict: result };
-    return { verdict: result, partial: partialScore(student, expected, hasOuterOrderBy(exercise.expectedQuery)) };
+    if (verdict.kind === 'correct' || verdict.kind === 'timeout' || !student) return { verdict: examVerdict(verdict) };
+    return { verdict: 'sbagliato', partial: partialScore(student, expected, hasOuterOrderBy(exercise.expectedQuery), verdict) };
   };
 }
 
