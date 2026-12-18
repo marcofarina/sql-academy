@@ -35,16 +35,19 @@ function fenced(data: string, language: 'sql' | 'text'): string {
   return `${fence}${language}\n${data}\n${fence}`;
 }
 
-/** Prepara un controllo dei nomi completi, anche con spaziature e maiuscole diverse. */
+/**
+ * Prepara un controllo dei nomi completi, anche con spaziature, maiuscole e
+ * apostrofi diversi (dritto, tipografico, raddoppiato nelle stringhe SQL).
+ * Il nome conta solo come parola intera: «Ian» non si cerca dentro `pianeti`.
+ */
 function redactNames(rows: readonly GradedExam[]): (data: string) => string {
   const names = new Set(rows.flatMap(row => {
     const name = row.file.studente.trim().replace(/\s+/gu, ' ');
-    const forms = [name, name.replaceAll("'", "''")];
-    return forms.flatMap(form => [form.normalize('NFC'), form.normalize('NFD')]);
+    return [name.normalize('NFC'), name.normalize('NFD')];
   }));
   const patterns = [...names].sort((a, b) => b.length - a.length).map(name =>
-    name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replaceAll(' ', '\\s+'));
-  const pattern = new RegExp(patterns.join('|'), 'giu');
+    name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replaceAll(' ', '\\s+').replace(/['’ʼ]/gu, "(?:''|['’ʼ])"));
+  const pattern = new RegExp(`(?<![\\p{L}\\p{M}\\p{N}_])(?:${patterns.join('|')})(?![\\p{L}\\p{M}\\p{N}_])`, 'giu');
   return data => data.replace(pattern, '[nome omesso]');
 }
 
