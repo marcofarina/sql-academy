@@ -1,4 +1,6 @@
 /** Correzione delle query congelate e calcolo dei punteggi della verifica. */
+import { hasOuterOrderBy } from '../exercises/compare.ts';
+import { partialScore, type PartialScore } from '../exercises/partial.ts';
 import { verifyAnswer, type Verdict as SqlVerdict } from '../exercises/verify.ts';
 import { REWARD } from '../points/points.ts';
 import type { DatabaseSource, SqlEngine } from '../sql/engine.ts';
@@ -21,14 +23,21 @@ export function examVerdict(verdict: SqlVerdict): Verdict {
   }
 }
 
-/** Esito della ricorrezione con l’eventuale messaggio di SQLite, per il documento del docente. */
-export type GradeDetail = { verdict: Verdict; message?: string };
+/**
+ * Esito della ricorrezione con l’eventuale messaggio di SQLite, per il
+ * documento del docente, e le misure dei punti parziali delle risposte
+ * sbagliate che hanno dato un risultato.
+ */
+export type GradeDetail = { verdict: Verdict; message?: string; partial?: PartialScore };
 
-/** Come `sqlGrader`, ma conserva il messaggio di SQLite quando la query dà errore. */
+/** Come `sqlGrader`, ma conserva il messaggio di SQLite e calcola i punti parziali. */
 export function sqlDetailedGrader(engine: SqlEngine, source: DatabaseSource): (exercise: Exercise, query: string) => Promise<GradeDetail> {
   return async (exercise, query) => {
-    const { verdict } = await verifyAnswer(engine, source, exercise.expectedQuery, query);
-    return verdict.kind === 'error' ? { verdict: 'errore', message: verdict.message } : { verdict: examVerdict(verdict) };
+    const { verdict, student, expected } = await verifyAnswer(engine, source, exercise.expectedQuery, query);
+    if (verdict.kind === 'error') return { verdict: 'errore', message: verdict.message };
+    const result = examVerdict(verdict);
+    if (result !== 'sbagliato' || !student) return { verdict: result };
+    return { verdict: result, partial: partialScore(student, expected, hasOuterOrderBy(exercise.expectedQuery)) };
   };
 }
 

@@ -1,4 +1,5 @@
 /** Lettura prudente e ricorrezione dei file di verifica, senza usare i punti dichiarati. */
+import { partialPoints, type PartialScore } from '../exercises/partial.ts';
 import { REWARD } from '../points/points.ts';
 import type { Exercise, Theme } from '../themes/contract.ts';
 import type { GradeDetail, GradeQuery } from './grading.ts';
@@ -16,8 +17,13 @@ export type LoadedExam = {
   file: ExamFileData; exam: Exam; theme: Theme; exercises: Exercise[]; reproducible: boolean;
   version: 1 | 2; signature: FileSignature; payload: Record<string, unknown>;
 };
-/** Una risposta ricorretta; `message` è il messaggio di SQLite, se la query dà errore. */
-export type GradedAnswer = { query: string; verdict: string; points: number; message?: string };
+/**
+ * Una risposta ricorretta. `points` sono i punti che contano, `auto` quelli
+ * calcolati dal sito: diversi solo se il docente li ha cambiati. `partial`
+ * sono le misure dei punti parziali di una risposta sbagliata; `message` è il
+ * messaggio di SQLite, se la query dà errore.
+ */
+export type GradedAnswer = { query: string; verdict: string; points: number; auto: number; partial?: PartialScore; message?: string };
 export type GradedExam = LoadedExam & { close: GradedAnswer[]; final: GradedAnswer[] | null; maximum: number; threshold: number; mismatch: boolean };
 const obj = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x);
 const str = (x: unknown, max = 10000): x is string => typeof x === 'string' && x.length <= max;
@@ -95,8 +101,10 @@ export async function regradeExam(loaded: LoadedExam, grade: GradeQuery | ((exer
       const entry = loaded.file.esercizi[i];
       const query = (final ? entry.finale! : entry.allaChiusura).query;
       const graded = query.trim() ? await grade(loaded.exercises[i], query) : 'vuoto';
-      const { verdict, message } = typeof graded === 'string' ? { verdict: graded, message: undefined } : graded;
-      result.push({ query, verdict, points: verdict === 'corretto' ? REWARD[loaded.exercises[i].difficulty] : 0, ...(message ? { message } : {}) });
+      const { verdict, message, partial } = typeof graded === 'string' ? { verdict: graded, message: undefined, partial: undefined } : graded;
+      const reward = REWARD[loaded.exercises[i].difficulty];
+      const auto = verdict === 'corretto' ? reward : verdict === 'sbagliato' && partial ? partialPoints(partial.fraction, reward) : 0;
+      result.push({ query, verdict, points: auto, auto, ...(partial ? { partial } : {}), ...(message ? { message } : {}) });
     }
     return result;
   };
@@ -104,10 +112,21 @@ export async function regradeExam(loaded: LoadedExam, grade: GradeQuery | ((exer
   const final = loaded.file.chiusuraFinale ? await run(true) : null;
   const maximum = loaded.exercises.reduce((sum, e) => sum + REWARD[e.difficulty], 0);
   const threshold = Math.ceil(maximum * loaded.exam.config.threshold / 100);
-  const sum = (items: typeof close) => items.reduce((n, item) => n + item.points, 0);
+  // Il file dichiara il punteggio pieno, senza punti parziali: il controllo usa quello.
+  const sum = (items: typeof close) => items.reduce((n, item) => n + (item.verdict === 'corretto' ? item.auto : 0), 0);
   const declared = loaded.file.punteggio;
   const mismatch = declared.allaChiusura !== sum(close) || declared.finale !== (final ? sum(final) : null) || declared.massimo !== maximum || declared.soglia !== loaded.exam.config.threshold || declared.puntiDelSei !== threshold;
   return { ...loaded, close, final, maximum, threshold, mismatch };
+}
+
+/** Punti cambiati dal docente: `undefined` dove valgono quelli automatici. */
+export type PointsOverride = (phase: 'close' | 'final', index: number) => number | undefined;
+
+/** La prova con i punti cambiati dal docente al posto di quelli automatici. */
+export function withOverrides(row: GradedExam, override: PointsOverride): GradedExam {
+  const apply = (phase: 'close' | 'final', answers: GradedAnswer[]) =>
+    answers.map((answer, i) => ({ ...answer, points: override(phase, i) ?? answer.auto }));
+  return { ...row, close: apply('close', row.close), final: row.final && apply('final', row.final) };
 }
 
 /** Prepara un CSV UTF-8 con BOM, separatore italiano e celle protette dalle formule. */

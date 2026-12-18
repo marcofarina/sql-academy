@@ -911,3 +911,13 @@ html:has(.v-sheet[open], .v-dialog[open]) { overflow: hidden; scrollbar-gutter: 
 .regrade-docx:hover:not(:disabled) { background: var(--v-track); color: var(--color-text); }
 .regrade-docx:disabled { opacity: 0.4; }
 .regrade-table td:first-child { white-space: nowrap; }
+/* Punti parziali (F19): motivo sotto la query, punti modificabili dal docente. */
+.regrade-answer p.regrade-reason { color: var(--color-text); }
+.regrade-points-edit { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 10px; }
+.regrade-changed { font-size: 13px; font-weight: 700; color: var(--color-warning); }
+.regrade-points .regrade-changed { display: block; }
+.regrade-final { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--color-border); }
+.teacher-guide-table { width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.45; }
+.teacher-guide-table th { text-align: start; color: var(--color-muted); font-size: 13px; }
+.teacher-guide-table :is(th, td) { padding: 8px 10px 8px 0; border-bottom: 1px solid var(--color-border); vertical-align: top; }
+.teacher-guide-table td:nth-child(2) { white-space: nowrap; font-weight: 700; }

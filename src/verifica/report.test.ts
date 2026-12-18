@@ -15,7 +15,7 @@ const exercises = [
   { id: 'ex-003', difficulty: 'difficile', title: 'Le playlist', prompt: 'Conta le playlist.', expectedQuery: 'SELECT COUNT(*) FROM playlist' },
 ] as Exercise[];
 
-const answer = (query: string, verdict: string, points = 0, message?: string): GradedAnswer => ({ query, verdict, points, ...(message ? { message } : {}) });
+const answer = (query: string, verdict: string, points = 0, message?: string): GradedAnswer => ({ query, verdict, points, auto: points, ...(message ? { message } : {}) });
 
 function row(overrides: { close?: GradedAnswer[]; final?: GradedAnswer[] | null; scadenza?: boolean; registro?: GradedExam['file']['registro'] } = {}): GradedExam {
   const close = overrides.close ?? [answer('SELECT * FROM brani', 'corretto', 10), answer('SELECT nome FROM artisti', 'corretto', 20), answer('SELECT COUNT(*) FROM playlist', 'corretto', 30)];
@@ -132,4 +132,24 @@ test('il file .docx è un archivio con il documento e il nome dello studente', a
 test('le soluzioni perdono il rientro del codice dei temi', () => {
   expect(dedent('\n    SELECT nome\n      FROM pianeti\n     WHERE id = 1\n  ')).toBe('SELECT nome\n FROM pianeti\nWHERE id = 1');
   expect(dedent('SELECT 1')).toBe('SELECT 1');
+});
+
+test('punti parziali: motivo sotto la risposta e nota quando il docente li cambia', () => {
+  const partial = {
+    fraction: 0.8090909090909091,
+    columns: { matched: 1, expected: 1, actual: 1 },
+    rows: { common: 8, expected: 10, actual: 12, truncated: false },
+    order: null,
+  };
+  const close = [
+    answer('SELECT * FROM brani', 'corretto', 10),
+    { query: 'SELECT nome FROM artisti WHERE 1', verdict: 'sbagliato', points: 16, auto: 16, partial },
+    { query: 'SELECT COUNT(*) FROM playlist WHERE 0', verdict: 'sbagliato', points: 25, auto: 20, partial: { ...partial, order: { inOrder: 6, common: 8 } } },
+  ];
+  const text = report(row({ close }));
+  expect(text).toContain('Esito: sbagliata, il risultato non è quello richiesto · 16 punti su 20');
+  expect(text).toContain('Punti parziali: colonne giuste 1 su 1, righe giuste 8 su 10 e 4 righe in più.');
+  expect(text).toContain('Punti parziali: colonne giuste 1 su 1, righe giuste 8 su 10 e 4 righe in più, 6 righe giuste su 8 nell’ordine richiesto.');
+  expect(text).toContain('Punti cambiati dal docente; il sito ne aveva calcolati 20.');
+  expect(text).toContain('Punti: 51 su 60 · 85 % · voto indicativo');
 });

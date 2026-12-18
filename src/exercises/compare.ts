@@ -76,7 +76,7 @@ export function hasOuterOrderBy(sql: string): boolean {
 }
 
 /** Chiave di confronto di una cella: due celle sono uguali se hanno la stessa chiave. */
-function cellKey(value: SqlValue): string {
+export function cellKey(value: SqlValue): string {
   if (value === null) return 'N';
   if (typeof value === 'number') return `D${Number(value.toPrecision(12))}`;
   if (typeof value === 'string') return `S${value}`;
@@ -104,7 +104,7 @@ function namesNotIn(names: string[], others: string[]): string[] {
 }
 
 /** Oltre questo numero di tentativi la ricerca della corrispondenza fra colonne si ferma. */
-const MAX_SEARCH_STEPS = 20_000;
+export const MAX_SEARCH_STEPS = 20_000;
 
 /**
  * Confronta due risultati completi (non troncati). Restituisce `null` se

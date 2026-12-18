@@ -2,7 +2,7 @@
 import { webcrypto } from 'node:crypto';
 import { expect, test, vi } from 'vitest';
 import type { Exercise, Theme } from '../themes/contract.ts';
-import { checkSignatures, csvRows, readExamFile, regradeExam } from './regrade.ts';
+import { checkSignatures, csvRows, readExamFile, regradeExam, withOverrides } from './regrade.ts';
 import { deriveKey, signPayload } from './signature.ts';
 import { identifyExam } from './selection.ts';
 
@@ -19,6 +19,28 @@ test('ricorregge la query e segnala i punti falsificati', async () => {
   const result = await regradeExam(loaded, async () => 'corretto');
   expect(result.close[0].points).toBe(10);
   expect(result.mismatch).toBe(true);
+});
+test('punti parziali a una risposta sbagliata; il controllo dei punti dichiarati usa il punteggio pieno', async () => {
+  const data = await sample();
+  data.esercizi[0].allaChiusura.esito = 'sbagliato';
+  data.punteggio.allaChiusura = 0;
+  const loaded = await readExamFile(file(data), [theme]);
+  const partial = { fraction: 0.8090909090909091, columns: { matched: 1, expected: 1, actual: 1 }, rows: { common: 8, expected: 10, actual: 12, truncated: false }, order: null };
+  const result = await regradeExam(loaded, async () => ({ verdict: 'sbagliato', partial }));
+  expect(result.close[0]).toMatchObject({ verdict: 'sbagliato', points: 8, auto: 8, partial });
+  expect(result.mismatch).toBe(false);
+  const changed = withOverrides(result, (phase, i) => phase === 'close' && i === 0 ? 10 : undefined);
+  expect(changed.close[0]).toMatchObject({ points: 10, auto: 8 });
+  expect(withOverrides(changed, () => undefined).close[0].points).toBe(8);
+  expect(result.close[0].points).toBe(8);
+});
+test('errore, tempo e risposta vuota valgono zero', async () => {
+  const loaded = await readExamFile(file(await sample()), [theme]);
+  for (const verdict of ['errore', 'tempo'] as const) {
+    expect((await regradeExam(loaded, async () => verdict)).close[0].points).toBe(0);
+  }
+  loaded.file.esercizi[0].allaChiusura.query = '  ';
+  expect((await regradeExam(loaded, async () => 'corretto')).close[0]).toMatchObject({ verdict: 'vuoto', points: 0 });
 });
 test('rifiuta versione sconosciuta, JSON malformato ed esercizi estranei', async () => {
   const data = await sample();

@@ -7,7 +7,7 @@
 import { REWARD } from '../points/points.ts';
 import { formatGrade, LOWEST_GRADE, percentage, suggestedGrade } from './grade.ts';
 import type { GradedAnswer, GradedExam, SignatureStatus } from './regrade.ts';
-import { regradeNotes, SIGNATURE } from './regradeLabels.ts';
+import { overrideNote, pointsReason, regradeNotes, SIGNATURE } from './regradeLabels.ts';
 import { TIME_WARNING_LABEL, type TimeWarning } from './timeWarnings.ts';
 
 /** Colore di un pezzo di testo: verde per le risposte corrette, rosso per gli errori e le correzioni. */
@@ -83,6 +83,11 @@ function answerBlocks(label: string, answer: GradedAnswer, reward: number): Bloc
     { text: OUTCOME[answer.verdict] ?? answer.verdict, bold: true, tone },
     { text: ` · ${answer.points} punti su ${reward}`, tone },
   ));
+  const reason = pointsReason(answer);
+  // Dopo i due punti il motivo prosegue la frase, con la minuscola.
+  if (reason) blocks.push(text({ text: 'Punti parziali: ', tone: 'ko' }, { text: reason[0].toLowerCase() + reason.slice(1), tone: 'ko' }));
+  const note = overrideNote(answer);
+  if (note) blocks.push(text({ text: note, tone: 'muted' }));
   if (answer.message) blocks.push(text({ text: 'Messaggio di SQLite: ', tone: 'ko' }, { text: answer.message, mono: true, tone: 'ko' }));
   return blocks;
 }

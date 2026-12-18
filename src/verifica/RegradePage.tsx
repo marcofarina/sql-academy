@@ -1,23 +1,35 @@
 /** Pagina docente per leggere e ricorreggere localmente i file della classe. */
 import { useEffect, useRef, useState, type DragEvent } from 'react';
+import { REWARD } from '../points/points.ts';
 import { Icon } from '../icons/Icon.tsx';
 import './verifica.css';
 import { engine } from '../sql/browser.ts';
 import type { Theme } from '../themes/contract.ts';
 import { LogRows } from './ExamSummary.tsx';
 import { sqlDetailedGrader } from './grading.ts';
-import { checkSignatures, csvRows, readExamFile, regradeExam, type GradedExam, type SignatureStatus } from './regrade.ts';
+import { checkSignatures, csvRows, readExamFile, regradeExam, withOverrides, type GradedAnswer, type GradedExam, type SignatureStatus } from './regrade.ts';
 import { formatGrade, LOWEST_GRADE, percentage, suggestedGrade } from './grade.ts';
-import { regradeNotes, SIGNATURE, VERDICT } from './regradeLabels.ts';
+import { pointsReason, regradeNotes, SIGNATURE, VERDICT } from './regradeLabels.ts';
 import { buildStudentReport, reportFileName } from './report.ts';
 import { normalizePassword } from './signature.ts';
 import { TIME_WARNING_LABEL, timeWarnings, type TimeWarning } from './timeWarnings.ts';
+import { Stepper } from './ui.tsx';
 
 const CLOCK = new Intl.DateTimeFormat('it-IT', { hour: 'numeric', minute: '2-digit' });
 const SIGNAL: Record<string, string> = { 'schermo-intero': 'schermo intero', fuoco: 'cambio di finestra', scheda: 'scheda nascosta' };
 type FileEvent = GradedExam['file']['registro'][number];
 
 const total = (answers: GradedExam['close']) => answers.reduce((n, a) => n + a.points, 0);
+/** Punteggio pieno, senza punti parziali: è quello che il file dichiara. */
+const fullTotal = (answers: GradedExam['close']) => answers.reduce((n, a) => n + (a.verdict === 'corretto' ? a.auto : 0), 0);
+type Phase = 'close' | 'final';
+const LEAVE_QUESTION = 'Hai cambiato i punti di alcune risposte. Le modifiche sono salvate solo in questa pagina e vanno perse se la lasci. Vuoi lasciare la pagina?';
+const rowKey = (r: GradedExam) => `${r.file.studente}\n${r.file.inizio}`;
+/** Chiave di una risposta nelle modifiche del docente: prova, studente, momento ed esercizio. */
+const overrideKey = (r: GradedExam, phase: Phase, index: number) => `${r.exam.impronta}\n${rowKey(r)}\n${phase}\n${index}`;
+/** Esercizi con i punti cambiati dal docente, per il CSV: «2 (6 → 8); 3 finale (0 → 5)». */
+const changesOf = (r: GradedExam) => (['close', 'final'] as const).flatMap(phase => (phase === 'close' ? r.close : r.final ?? [])
+  .map((a, i) => a.points === a.auto ? '' : `${i + 1}${phase === 'final' ? ' finale' : ''} (${a.auto} → ${a.points})`)).filter(Boolean).join('; ');
 const percentOf = (r: GradedExam, answers: GradedExam['close']) => percentage(total(answers), r.maximum);
 const gradeOf = (r: GradedExam, answers: GradedExam['close']) => formatGrade(suggestedGrade(total(answers), r.maximum, r.threshold));
 const time = (s: string) => new Date(s).toLocaleString('it-IT');
@@ -55,8 +67,40 @@ function eventDetail(event: FileEvent, ids: readonly string[]) {
 const signatureWarning = (status: SignatureStatus | undefined, checked: boolean) =>
   status === 'non-valida' || status === 'mancante' || (checked && status === 'assente');
 
-function Detail({ row, signature, warnings, checked, docxDisabled, onDocx, onClose }: {
+/** Punti di una risposta, modificabili dal docente da 0 al premio dell’esercizio, con il ripristino di quelli calcolati. */
+function PointsEditor({ answer, reward, label, onChange }: { answer: GradedAnswer; reward: number; label: string; onChange(points: number | undefined): void }) {
+  const [draft, setDraft] = useState<string | null>(null);
+  const changed = answer.points !== answer.auto;
+  const commit = (value: string) => {
+    setDraft(value);
+    const n = Number(value);
+    if (value.trim() === '' || !Number.isInteger(n) || n < 0 || n > reward) return;
+    onChange(n === answer.auto ? undefined : n);
+    setDraft(null);
+  };
+  return <div className="regrade-points-edit" onBlur={() => setDraft(null)}>
+    <Stepper label={label} value={draft ?? String(answer.points)} min={0} max={reward} unit={`su ${reward}`} onChange={commit} />
+    {changed && <>
+      <span className="regrade-changed">Punti cambiati</span>
+      <button type="button" className="v-secondary" onClick={() => { setDraft(null); onChange(undefined); }}>Ripristina {answer.auto}</button>
+    </>}
+  </div>;
+}
+
+/** Una risposta nel dettaglio: esito, punti modificabili, query e motivo dei punti. */
+function AnswerView({ answer, reward, title, label, onPoints }: { answer: GradedAnswer; reward: number; title: string; label: string; onPoints(points: number | undefined): void }) {
+  const reason = pointsReason(answer);
+  return <>
+    <header>{title}<span data-verdict={answer.verdict}>{VERDICT[answer.verdict] ?? answer.verdict}</span></header>
+    {answer.query.trim() ? <pre className="regrade-query">{answer.query}</pre> : <p>Nessuna query.</p>}
+    {reason && <p className="regrade-reason">{reason}</p>}
+    <PointsEditor answer={answer} reward={reward} label={label} onChange={onPoints} />
+  </>;
+}
+
+function Detail({ row, signature, warnings, checked, docxDisabled, onDocx, onClose, onPoints }: {
   row: GradedExam; signature?: SignatureStatus; warnings: TimeWarning[]; checked: boolean; docxDisabled: boolean; onDocx(): void; onClose(): void;
+  onPoints(phase: Phase, index: number, points: number | undefined): void;
 }) {
   const { file } = row;
   const ids = file.esercizi.map(e => e.id);
@@ -76,18 +120,21 @@ function Detail({ row, signature, warnings, checked, docxDisabled, onDocx, onClo
       {warnings.length > 0 && <p className="v-callout" data-tone="warning" style={{ marginBottom: 24 }}><Icon name="clock" />
         <span><strong>Orari da controllare: {warnings.map(w => TIME_WARNING_LABEL[w]).join(', ')}.</strong> Sono indizi di un orologio spostato, non prove: confronta con l’ora di consegna su Classroom.</span></p>}
       {row.mismatch && <p className="v-callout" data-tone="warning" style={{ marginBottom: 24 }}><Icon name="triangle-exclamation" />
-        <span>Il file dichiarava {file.punteggio.allaChiusura} punti alla chiusura; ricalcolati: {total(row.close)}. Conta il ricalcolo.{row.final && ` Finale dichiarato: ${file.punteggio.finale}; ricalcolato: ${total(row.final)}.`}</span></p>}
+        <span>Il file dichiarava {file.punteggio.allaChiusura} punti alla chiusura; ricalcolati: {fullTotal(row.close)}. Conta il ricalcolo.{row.final && ` Finale dichiarato: ${file.punteggio.finale}; ricalcolato: ${fullTotal(row.final)}.`} I punti del file e quelli ricalcolati non comprendono i punti parziali.</span></p>}
       <section>
         <h3>Le query, rieseguite</h3>
-        {row.close.map((answer, i) => <div className="regrade-answer" key={i}>
-          <header>{i + 1} · {row.exercises[i].title}
-            <span data-verdict={answer.verdict}>{VERDICT[answer.verdict] ?? answer.verdict} · {answer.points} punti alla chiusura</span></header>
-          {answer.query.trim() ? <pre className="regrade-query">{answer.query}</pre> : <p>Nessuna query.</p>}
-          {row.final && <>
-            <header style={{ marginTop: 12 }}>Finale<span data-verdict={row.final[i].verdict}>{VERDICT[row.final[i].verdict] ?? row.final[i].verdict} · {row.final[i].points} punti</span></header>
-            {row.final[i].query.trim() ? <pre className="regrade-query">{row.final[i].query}</pre> : <p>Nessuna query.</p>}
-          </>}
-        </div>)}
+        {row.close.map((answer, i) => {
+          const reward = REWARD[row.exercises[i].difficulty];
+          const title = `${i + 1} · ${row.exercises[i].title}`;
+          return <div className="regrade-answer" key={i}>
+            <AnswerView answer={answer} reward={reward} title={row.final ? `${title} · alla chiusura` : title}
+              label={`Punti dell’esercizio ${i + 1}${row.final ? ' alla chiusura' : ''}`} onPoints={points => onPoints('close', i, points)} />
+            {row.final && <div className="regrade-final">
+              <AnswerView answer={row.final[i]} reward={reward} title="Finale" label={`Punti finali dell’esercizio ${i + 1}`}
+                onPoints={points => onPoints('final', i, points)} />
+            </div>}
+          </div>;
+        })}
       </section>
       <section>
         <h3>Registro</h3>
@@ -111,6 +158,7 @@ export function RegradePage({ themes }: { themes: Theme[] }) {
   const [solutions, setSolutions] = useState(false);
   const [docxBusy, setDocxBusy] = useState(false);
   const [docxError, setDocxError] = useState('');
+  const [overrides, setOverrides] = useState<ReadonlyMap<string, number>>(new Map());
   const busy = useRef(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const opener = useRef<HTMLButtonElement | null>(null);
@@ -138,6 +186,33 @@ export function RegradePage({ themes }: { themes: Theme[] }) {
     setNow(Date.now());
     busy.current = false;
   };
+  // Le modifiche del docente restano solo in questa pagina: prima di lasciarla il browser chiede conferma.
+  useEffect(() => {
+    if (overrides.size === 0) return;
+    const warn = (event: BeforeUnloadEvent) => event.preventDefault();
+    // I link del sito cambiano solo l’hash e non passano da `beforeunload`.
+    const leave = (event: MouseEvent) => {
+      const link = event.target instanceof Element ? event.target.closest('a[href]') : null;
+      if (!link || link.closest('dialog') || link.getAttribute('target') === '_blank') return;
+      if (!window.confirm(LEAVE_QUESTION)) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+    };
+    window.addEventListener('beforeunload', warn);
+    document.addEventListener('click', leave, true);
+    return () => {
+      window.removeEventListener('beforeunload', warn);
+      document.removeEventListener('click', leave, true);
+    };
+  }, [overrides]);
+  const effective = (r: GradedExam) => withOverrides(r, (phase, i) => overrides.get(overrideKey(r, phase, i)));
+  const setPoints = (r: GradedExam, phase: Phase, index: number, points: number | undefined) => setOverrides(current => {
+    const next = new Map(current);
+    if (points === undefined) next.delete(overrideKey(r, phase, index));
+    else next.set(overrideKey(r, phase, index), points);
+    return next;
+  });
   const secret = normalizePassword(password);
   useEffect(() => {
     let cancelled = false;
@@ -163,10 +238,19 @@ export function RegradePage({ themes }: { themes: Theme[] }) {
   const sorted = rows.filter(r => r.exam.impronta === activeExam).sort((a, b) => a.file.studente.localeCompare(b.file.studente, 'it'));
   const visibleSignatures = sorted.map(signatureOf);
   const wrongPassword = checked && visibleSignatures.includes('non-valida') && !visibleSignatures.includes('valida');
-  const rowKey = (r: GradedExam) => `${r.file.studente}\n${r.file.inizio}`;
   const openedRow = sorted.find(r => rowKey(r) === opened);
   const download = () => {
-    const data = [['Studente', 'Alla chiusura', 'Finale', 'Massimo', 'Soglia', 'Percentuale alla chiusura', 'Voto indicativo alla chiusura', 'Percentuale finale', 'Voto indicativo finale', 'Uscite', 'Fuori (secondi)', 'Ricariche', 'Incolla', 'Aiuti', 'Inizio', 'Chiusura', 'Chiusura finale', 'Note', 'Firma', 'Avvisi'], ...sorted.map(r => [r.file.studente, total(r.close), r.final ? total(r.final) : '', r.maximum, r.threshold, percentOf(r, r.close), gradeOf(r, r.close), r.final ? percentOf(r, r.final) : '', r.final ? gradeOf(r, r.final) : '', count(r, 'uscita'), outside(r), count(r, 'ricarica'), count(r, 'incolla'), hintsOf(r), time(r.file.inizio), time(r.file.chiusura.at), r.file.chiusuraFinale ? time(r.file.chiusuraFinale.at) : '', regradeNotes(r), SIGNATURE[signatureOf(r) ?? 'non-controllata'].csv, warningsOf(r).map(w => TIME_WARNING_LABEL[w]).join('; ')])];
+    const width = Math.max(...sorted.map(r => r.close.length));
+    const anyFinal = sorted.some(r => r.final);
+    const exerciseHeads = [...Array(width).keys()].flatMap(i => anyFinal ? [`Es. ${i + 1}`, `Es. ${i + 1} finale`] : [`Es. ${i + 1}`]);
+    const exerciseCells = (r: GradedExam) => [...Array(width).keys()].flatMap(i => {
+      const close = r.close[i]?.points ?? '';
+      return anyFinal ? [close, r.final?.[i]?.points ?? ''] : [close];
+    });
+    const data = [['Studente', 'Alla chiusura', 'Finale', 'Massimo', 'Soglia', 'Percentuale alla chiusura', 'Voto indicativo alla chiusura', 'Percentuale finale', 'Voto indicativo finale', ...exerciseHeads, 'Punti cambiati dal docente', 'Uscite', 'Fuori (secondi)', 'Ricariche', 'Incolla', 'Aiuti', 'Inizio', 'Chiusura', 'Chiusura finale', 'Note', 'Firma', 'Avvisi'], ...sorted.map(original => {
+      const r = effective(original);
+      return [r.file.studente, total(r.close), r.final ? total(r.final) : '', r.maximum, r.threshold, percentOf(r, r.close), gradeOf(r, r.close), r.final ? percentOf(r, r.final) : '', r.final ? gradeOf(r, r.final) : '', ...exerciseCells(r), changesOf(r), count(r, 'uscita'), outside(r), count(r, 'ricarica'), count(r, 'incolla'), hintsOf(r), time(r.file.inizio), time(r.file.chiusura.at), r.file.chiusuraFinale ? time(r.file.chiusuraFinale.at) : '', regradeNotes(r), SIGNATURE[signatureOf(original) ?? 'non-controllata'].csv, warningsOf(original).map(w => TIME_WARNING_LABEL[w]).join('; ')];
+    })];
     save(new Blob([csvRows(data)], { type: 'text/csv;charset=utf-8' }), exams.size > 1 ? `prove-classe-${activeExam}.csv` : 'prove-classe.csv');
   };
   // La libreria del .docx si scarica solo alla prima richiesta.
@@ -176,7 +260,7 @@ export function RegradePage({ themes }: { themes: Theme[] }) {
     setDocxError('');
     try {
       const { reportBlob } = await import('./reportDocx.ts');
-      const blocks = list.map(r => buildStudentReport(r, { solutions, signature: signatureOf(r), warnings: warningsOf(r) }));
+      const blocks = list.map(r => buildStudentReport(effective(r), { solutions, signature: signatureOf(r), warnings: warningsOf(r) }));
       save(await reportBlob(blocks, list[0].exam.titolo || 'Verifica'), reportFileName(list[0].exam.titolo, name));
     } catch {
       setDocxError('Il sito non è riuscito a creare il documento .docx. Riprova; se l’errore si ripete, ricarica la pagina e carica di nuovo i file delle prove.');
@@ -210,6 +294,7 @@ export function RegradePage({ themes }: { themes: Theme[] }) {
           {' · '}{config.minutes ? `${config.minutes} minuti` : 'senza limite di tempo'}
           {' · '}il 6 vale {first.threshold} punti su {first.maximum} · impronta <span className="v-mono">{first.exam.impronta}</span></p>
         <p>Il voto indicativo è una proposta: 0 punti valgono {LOWEST_GRADE}, i punti del 6 valgono 6 e il massimo vale 10. Fra questi valori il voto cresce in proporzione ai punti ed è arrotondato al quarto di voto.</p>
+        <p>Alle risposte sbagliate il sito assegna punti parziali, calcolati confrontando il risultato della query con quello atteso. Puoi cambiare i punti di ogni risposta nel dettaglio dello studente; le modifiche restano solo in questa pagina e vengono salvate nel CSV e nei documenti .docx.</p>
       </div>
       <div className="regrade-actions">
         {fileInput('Aggiungi file', false)}
@@ -296,6 +381,8 @@ export function RegradePage({ themes }: { themes: Theme[] }) {
             const warnings = warningsOf(r);
             const note = [shortNotes(r), ...warnings.map(w => TIME_WARNING_LABEL[w])].filter(Boolean).join(' · ');
             const signature = signatureOf(r);
+            const e = effective(r);
+            const edited = changesOf(e) !== '';
             return <tr key={key} aria-current={opened === key ? 'true' : undefined}>
               <td><button type="button" className="regrade-student" aria-haspopup="dialog" aria-expanded={opened === key} onClick={(event) => {
                 opener.current = event.currentTarget;
@@ -304,9 +391,10 @@ export function RegradePage({ themes }: { themes: Theme[] }) {
               }}>{r.file.studente}</button>
                 <button type="button" className="regrade-docx" disabled={docxDisabled} aria-label={`Scarica il .docx di ${r.file.studente}`}
                   title="Scarica .docx" onClick={() => void downloadDocx([r], r.file.studente)}><Icon name="download" /></button></td>
-              <td className="regrade-points">{total(r.close)}{r.final && ` → ${total(r.final)}`}<small> / {r.maximum}</small></td>
-              <td className="regrade-number">{percentOf(r, r.close)} %{r.final && ` → ${percentOf(r, r.final)} %`}</td>
-              <td className="regrade-grade">{gradeOf(r, r.close)}{r.final && ` → ${gradeOf(r, r.final)}`}</td>
+              <td className="regrade-points">{total(e.close)}{e.final && ` → ${total(e.final)}`}<small> / {r.maximum}</small>
+                {edited && <span className="regrade-changed" title="Punti cambiati dal docente">cambiati</span>}</td>
+              <td className="regrade-number">{percentOf(e, e.close)} %{e.final && ` → ${percentOf(e, e.final)} %`}</td>
+              <td className="regrade-grade">{gradeOf(e, e.close)}{e.final && ` → ${gradeOf(e, e.final)}`}</td>
               <td><span className="regrade-marks" role="img" aria-label={(r.final ?? r.close).map((a, i) => `${i + 1} ${(VERDICT[a.verdict] ?? a.verdict).toLowerCase()}`).join(', ')}>
                 {(r.final ?? r.close).map((a, i) => <span key={i} className={`regrade-mark regrade-mark-${a.verdict}`} />)}</span></td>
               <td className="regrade-number" data-warning={exits > 0}>{exits}</td>
@@ -329,7 +417,7 @@ export function RegradePage({ themes }: { themes: Theme[] }) {
     <dialog ref={dialog} className="v-sheet vui" aria-labelledby="regrade-detail-title"
       onClose={() => { setOpened(undefined); opener.current?.focus(); }}
       onClick={(event) => { if (event.target === dialog.current) closeDetail(); }}>
-      {openedRow && <Detail row={openedRow} signature={signatureOf(openedRow)} warnings={warningsOf(openedRow)} checked={checked}
+      {openedRow && <Detail row={effective(openedRow)} onPoints={(phase, i, points) => setPoints(openedRow, phase, i, points)} signature={signatureOf(openedRow)} warnings={warningsOf(openedRow)} checked={checked}
         docxDisabled={docxDisabled} onDocx={() => void downloadDocx([openedRow], openedRow.file.studente)} onClose={closeDetail} />}
     </dialog>
   </main>;

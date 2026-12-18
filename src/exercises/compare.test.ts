@@ -1,6 +1,18 @@
 import { expect, test } from 'vitest';
 import type { ResultSet, SqlValue } from '../sql/engine.ts';
-import { compareResults, hasOuterOrderBy } from './compare.ts';
+import { compareResults as compare, hasOuterOrderBy } from './compare.ts';
+import { partialScore } from './partial.ts';
+
+/**
+ * Il confronto, più un controllo dei punti parziali (F19): due risultati
+ * giudicati uguali devono valere sempre tutti i punti.
+ */
+function compareResults(...args: Parameters<typeof compare>): ReturnType<typeof compare> {
+  const mismatch = compare(...args);
+  const [student, expected, ordered] = args;
+  if (mismatch === null && student) expect(partialScore(student, expected, ordered).fraction).toBe(1);
+  return mismatch;
+}
 
 function set(columns: string[], rows: SqlValue[][]): ResultSet {
   return { columns, rows, totalRows: rows.length, truncated: false };

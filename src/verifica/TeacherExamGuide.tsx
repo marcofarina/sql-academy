@@ -61,6 +61,52 @@ function Content({ section }: { section: Section }) {
       «Giudizio» da compilare in Word. Le soluzioni compaiono solo se attivi «Soluzioni nei documenti .docx». Il sito crea i documenti
       nel tuo browser e non li invia.
     </p>
+    <h3>Punti parziali</h3>
+    <p>
+      I punti parziali sono una parte dei punti di un esercizio che il sito assegna a una risposta sbagliata. Il sito li calcola
+      confrontando il risultato della query dello studente con il risultato della query attesa, con la stessa regola per tutti
+      gli esercizi. Una risposta corretta vale tutti i punti; una risposta vuota, con un errore SQL o interrotta perché impiegava
+      troppo tempo vale zero.
+    </p>
+    <table className="teacher-guide-table">
+      <thead><tr><th scope="col">Parte</th><th scope="col">Peso</th><th scope="col">Come viene misurata</th></tr></thead>
+      <tbody>
+        <tr><td>Esecuzione</td><td>10%</td><td>La query viene eseguita senza errori e restituisce un risultato.</td></tr>
+        <tr><td>Colonne</td><td>20%</td><td>Colonne del risultato che corrispondono a quelle attese. Una colonna in più toglie quanto una colonna mancante.</td></tr>
+        <tr><td>Righe</td><td>60%</td><td>Righe del risultato uguali a quelle attese, contando le ripetizioni. Una riga in più toglie quanto una riga mancante.</td></tr>
+        <tr><td>Ordine</td><td>10%</td><td>Righe giuste che compaiono nell’ordine richiesto. Se la consegna non chiede un ordine, questo 10% si aggiunge alle righe.</td></tr>
+      </tbody>
+    </table>
+    <p>
+      Il sito non guarda i nomi delle colonne. Una colonna dello studente corrisponde a una colonna attesa quando le due colonne
+      hanno almeno un valore in comune; fra gli abbinamenti possibili il sito sceglie quello che assegna più punti. Le righe e
+      l’ordine valgono in proporzione alle colonne attese presenti nel risultato: se lo studente restituisce una colonna sulle sei
+      richieste, riceve un sesto dei punti delle righe anche quando quella colonna è giusta in ogni riga. I punti sono
+      arrotondati all’intero, e una risposta sbagliata riceve al massimo un punto in meno del valore dell’esercizio.
+    </p>
+    <p>
+      Per esempio, la consegna chiede dieci righe senza un ordine e la query dello studente ne restituisce dodici, con le colonne
+      giuste: otto righe sono quelle attese e quattro sono in più. La parte delle righe vale circa il 73% e la risposta circa l’81%
+      dei punti, cioè 8 punti su 10, 16 su 20 o 24 su 30.
+    </p>
+    <p>La regola ha tre limiti di cui tenere conto.</p>
+    <ul>
+      <li>
+        La regola premia un risultato vicino a quello atteso, non un ragionamento vicino. Una query giusta salvo una condizione
+        può restituire zero righe e ricevere solo i punti dell’esecuzione e delle colonne.
+      </li>
+      <li>
+        Il sito non assegna punti alla struttura della query, per esempio ai join o al <code>GROUP BY</code> usati, perché la
+        stessa consegna si risolve in molti modi corretti.
+      </li>
+      <li>Una query sbagliata che sul database della prova restituisce per caso quasi lo stesso risultato riceve quasi tutti i punti.</li>
+    </ul>
+    <p>
+      Per questo puoi cambiare i punti di ogni risposta. Apri il dettaglio dello studente: sotto ogni query il sito mostra il motivo
+      dei punti e i punti, che puoi aumentare o diminuire fino al valore dell’esercizio. «Ripristina» riporta i punti calcolati dal
+      sito. Totale, percentuale, voto indicativo, CSV e documenti .docx usano i punti dopo le tue modifiche. Le modifiche restano
+      solo nella pagina aperta e vanno perse se la chiudi o la ricarichi: esporta il CSV o i documenti prima di lasciarla.
+    </p>
     <h3>Controlla le firme</h3>
     <p>
       Se hai creato la prova con una password di firma, scrivila in «Correggi le prove». Il sito ricava la chiave dalla password

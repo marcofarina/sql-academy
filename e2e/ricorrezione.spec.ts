@@ -19,6 +19,7 @@ test('ricorregge tre file e protegge il CSV', async ({ page }) => {
   await page.getByRole('button', { name: 'Scarica il file della prova', exact: true }).click();
   const original = JSON.parse(await readFile(await (await pending).path(), 'utf8'));
   const altered = structuredClone(original); altered.studente = 'Bruno Rossi'; altered.punteggio.allaChiusura = 999;
+  altered.esercizi[0].allaChiusura.query = 'SELECT * FROM pianeti LIMIT 5;';
   const formula = structuredClone(original); formula.studente = '=1+1';
   formula.esercizi[0].allaChiusura.query = 'WITH RECURSIVE n(x) AS (VALUES(1) UNION ALL SELECT x+1 FROM n) SELECT sum(x) FROM n;';
   await page.goto('/#/docente/correggi');
@@ -26,12 +27,35 @@ test('ricorregge tre file e protegge il CSV', async ({ page }) => {
   await expect(page.getByText('3 prove ricorrette')).toBeVisible({ timeout: 30000 });
   await expect(page.getByText('punti del file diversi dal ricalcolo').first()).toBeVisible();
   await page.getByRole('button', { name: '=1+1', exact: true }).click();
-  await expect(page.getByText(/Tempo · 0 punti alla chiusura/)).toBeVisible();
-  await page.getByRole('dialog', { name: '=1+1' }).getByRole('button', { name: 'Chiudi' }).click();
+  const timedOut = page.getByRole('dialog', { name: '=1+1' });
+  await expect(timedOut.getByText('Tempo', { exact: true })).toBeVisible();
+  await expect(timedOut.getByRole('spinbutton', { name: 'Punti dell’esercizio 1' })).toHaveValue('0');
+  await timedOut.getByRole('button', { name: 'Chiudi' }).click();
+
+  // Punti parziali: motivo, modifica del docente, ripristino, tabella e CSV.
+  await page.getByRole('button', { name: 'Bruno Rossi', exact: true }).click();
+  const detail = page.getByRole('dialog', { name: 'Bruno Rossi' });
+  await expect(detail.getByText(/^Colonne giuste \d+ su \d+/)).toBeVisible();
+  const points = detail.getByRole('spinbutton', { name: 'Punti dell’esercizio 1' });
+  const auto = Number(await points.inputValue());
+  expect(auto).toBeGreaterThan(0);
+  await points.fill(String(auto + 1));
+  await expect(detail.getByText('Punti cambiati')).toBeVisible();
+  await detail.getByRole('button', { name: `Ripristina ${auto}` }).click();
+  await expect(points).toHaveValue(String(auto));
+  await expect(detail.getByText('Punti cambiati')).toHaveCount(0);
+  await detail.getByRole('button', { name: 'Diminuisci' }).first().click();
+  await expect(points).toHaveValue(String(auto - 1));
+  await detail.getByRole('button', { name: 'Chiudi' }).click();
+  await expect(page.getByRole('row', { name: /Bruno Rossi/ }).getByText('cambiati')).toBeVisible();
+  await expect(page.getByRole('row', { name: /Anna Bianchi/ }).getByText('cambiati')).toHaveCount(0);
+
   const csvPending = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Esporta CSV' }).click();
   const csv = await readFile(await (await csvPending).path(), 'utf8');
   expect(csv).toContain("\"'=1+1\"");
+  expect(csv).toContain('"Punti cambiati dal docente"');
+  expect(csv).toContain(`"1 (${auto} → ${auto - 1})"`);
   const docxPending = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Scarica il .docx di Anna Bianchi' }).click();
   const single = await docxPending;

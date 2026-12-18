@@ -33,6 +33,8 @@ export interface Verification {
   verdict: Verdict;
   /** L’ultimo risultato della query dello studente, al massimo `VERIFY_MAX_ROWS` righe; `null` se non ne ha prodotti. */
   student: ResultSet | null;
+  /** Il risultato della query attesa: serve ai punti parziali della correzione (`partial.ts`). */
+  expected: ResultSet;
 }
 
 /** L’esercizio è sbagliato: la query attesa non gira o non dà un risultato confrontabile. Errore dell’autore, non dello studente. */
@@ -86,15 +88,15 @@ export async function verifyAnswer(
     try {
       student = (await db.run(studentSql, { maxRows: VERIFY_MAX_ROWS })).resultSets.at(-1) ?? null;
     } catch (error) {
-      if (error instanceof SqlError) return { verdict: { kind: 'error', message: error.message }, student: null };
+      if (error instanceof SqlError) return { verdict: { kind: 'error', message: error.message }, student: null, expected };
       if (error instanceof SqlTimeoutError) {
-        return { verdict: { kind: 'timeout', timeoutMs: error.timeoutMs }, student: null };
+        return { verdict: { kind: 'timeout', timeoutMs: error.timeoutMs }, student: null, expected };
       }
       throw error;
     }
 
     const mismatch = compareResults(student, expected, hasOuterOrderBy(expectedQuery));
-    return { verdict: mismatch ?? { kind: 'correct' }, student };
+    return { verdict: mismatch ?? { kind: 'correct' }, student, expected };
   } finally {
     await db.close();
   }
