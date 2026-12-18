@@ -47,8 +47,13 @@ export interface Sandbox {
   close(): Promise<void>;
 }
 
+const TABLES_QUERY = `
+  SELECT name, sql FROM sqlite_schema
+  WHERE type = 'table' AND name NOT LIKE 'sqlite_%'
+  ORDER BY name`;
+
 const SCHEMA_QUERY = `
-  SELECT m.name, m.sql, p.name, p.type, p.pk, p."notnull", p.dflt_value
+  SELECT m.name, p.name, p.type, p.pk, p."notnull", p.dflt_value
   FROM sqlite_schema AS m JOIN pragma_table_info(m.name) AS p
   WHERE m.type = 'table' AND m.name NOT LIKE 'sqlite_%'
   ORDER BY m.name, p.cid`;
@@ -69,17 +74,18 @@ const UNIQUE_KEY_QUERY = `
     AND NOT EXISTS (SELECT 1 FROM pragma_index_info(i.name) WHERE cid < 0)
   ORDER BY m.name, i.name, c.seqno`;
 
+const sqliteName = (name: string) => name.replace(/[A-Z]/g, letter => letter.toLowerCase());
+
 /** Tabelle, colonne e vincoli del database, in ordine alfabetico di tabella. */
 export async function readTables(database: SqlDatabase): Promise<TableInfo[]> {
+  const [declarations] = (await database.run(TABLES_QUERY, { maxRows: 10_000 })).resultSets;
+  const tables: TableInfo[] = (declarations?.rows ?? []).map(([name, sql]) => ({
+    name: String(name), sql: String(sql), columns: [],
+  }));
+  const byName = new Map(tables.map(table => [table.name, table]));
   const [schema] = (await database.run(SCHEMA_QUERY, { maxRows: 10_000 })).resultSets;
-  const tables: TableInfo[] = [];
-  for (const [table, sql, column, type, pk, notNull, defaultValue] of schema?.rows ?? []) {
-    let current = tables.at(-1);
-    if (current?.name !== table) {
-      current = { name: String(table), columns: [], sql: String(sql) };
-      tables.push(current);
-    }
-    current.columns.push({
+  for (const [table, column, type, pk, notNull, defaultValue] of schema?.rows ?? []) {
+    byName.get(String(table))?.columns.push({
       name: String(column),
       type: String(type ?? ''),
       primaryKey: Number(pk) > 0,
@@ -93,9 +99,10 @@ export async function readTables(database: SqlDatabase): Promise<TableInfo[]> {
     const column = tables.find((t) => t.name === table)?.columns.find((c) => c.name === from);
     if (!column) continue;
     // Senza colonna di arrivo la chiave esterna rimanda alla chiave primaria della tabella.
-    const targetColumn =
-      to === null ? tables.find((t) => t.name === target)?.columns.find((c) => c.primaryKey)?.name : String(to);
-    column.foreignKey = { table: String(target), column: targetColumn ?? '' };
+    const targetTable = tables.find((t) => sqliteName(t.name) === sqliteName(String(target)));
+    const targetColumn = targetTable?.columns.find((c) =>
+      to === null ? c.primaryKey : sqliteName(c.name) === sqliteName(String(to)));
+    column.foreignKey = { table: targetTable?.name ?? String(target), column: targetColumn?.name ?? String(to ?? '') };
   }
   const [uniqueKeys] = (await database.run(UNIQUE_KEY_QUERY, { maxRows: 10_000 })).resultSets;
   let key: string[] | undefined;

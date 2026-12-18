@@ -56,6 +56,16 @@ export interface CheckReport {
   warnings: string[];
 }
 
+/** Le sonde ripetono spesso lo stesso risultato. Verifica prima l’uguaglianza diretta, anche per BLOB. */
+function sameRowsInOrder(a: ResultSet, b: ResultSet): boolean {
+  return a.columns.length === b.columns.length && a.totalRows === b.totalRows &&
+    a.rows.every((row, r) => row.every((value, c) => {
+      const other = b.rows[r][c];
+      return value === other || value instanceof Uint8Array && other instanceof Uint8Array &&
+        value.length === other.length && value.every((byte, i) => byte === other[i]);
+    }));
+}
+
 /**
  * `true` se il risultato della query attesa non è unico. Con un `ORDER BY`
  * esterno, si completano i criteri con le colonne del risultato in due versi
@@ -63,23 +73,37 @@ export interface CheckReport {
  * inverso (`reverse_unordered_selects`, che SQLite applica solo alle query
  * senza `ORDER BY`): così si scopre un `LIMIT` che sceglie righe a caso.
  */
-async function dependsOnScanOrder(db: SqlDatabase, query: string, expected: ResultSet): Promise<boolean> {
+async function dependsOnScanOrder(
+  db: SqlDatabase, query: string, expected: ResultSet, sequential: boolean,
+): Promise<boolean> {
   const variants = tieBreakVariants(query, expected.columns.length);
   if (variants) {
-    const [ascending, descending] = await Promise.all(variants.map((variant) => runExpected(db, variant)));
-    return compareResults(descending, ascending, true) !== null;
+    const [ascending, descending] = sequential
+      ? [await runExpected(db, variants[0]), await runExpected(db, variants[1])]
+      : await Promise.all(variants.map((variant) => runExpected(db, variant)));
+    return (!sequential || !sameRowsInOrder(descending, ascending)) &&
+      compareResults(descending, ascending, true) !== null;
   }
   await db.run('PRAGMA reverse_unordered_selects = ON');
   try {
     const reversed = await runExpected(db, query);
-    return compareResults(reversed, expected, hasOuterOrderBy(query)) !== null;
+    return (!sequential || !sameRowsInOrder(reversed, expected)) &&
+      compareResults(reversed, expected, hasOuterOrderBy(query)) !== null;
   } finally {
     await db.run('PRAGMA reverse_unordered_selects = OFF');
   }
 }
 
+interface ReadOnlyCheck {
+  /** Il chiamante ha già ammesso soltanto SELECT e usa un database in sola lettura. */
+  onExercise(exercise: Exercise): void;
+  /** Permette al chiamante di tenere separati i budget delle sonde e dei risultati base. */
+  onExpected(): void;
+  onComparison(): void;
+}
+
 /** Controlla un tema. Due elenchi vuoti: il tema è a posto. */
-export async function checkTheme(engine: SqlEngine, theme: ThemeToCheck): Promise<CheckReport> {
+export async function checkTheme(engine: SqlEngine, theme: ThemeToCheck, readOnly?: ReadOnlyCheck): Promise<CheckReport> {
   if (!Array.isArray(theme.exercises)) {
     return { problems: [`${theme.id}: esercizi.ts non esporta un elenco di esercizi come default`], warnings: [] };
   }
@@ -128,13 +152,15 @@ export async function checkTheme(engine: SqlEngine, theme: ThemeToCheck): Promis
         if (unstated.length > 0) report(`la query attesa usa id che la consegna non scrive: ${unstated.join(', ')}`);
       }
       try {
-        const { rowsModified } = await db.run(exercise.expectedQuery, { maxRows: 0 });
+        readOnly?.onExercise(exercise);
+        const { rowsModified } = readOnly ? { rowsModified: 0 } : await db.run(exercise.expectedQuery, { maxRows: 0 });
         if (rowsModified > 0) {
           report('la query attesa modifica i dati');
           await db.reset();
           continue;
         }
         const expected = await runExpected(db, exercise.expectedQuery);
+        readOnly?.onExpected();
         if (expected.totalRows === 0) {
           report('la query attesa restituisce zero righe');
           continue;
@@ -144,7 +170,7 @@ export async function checkTheme(engine: SqlEngine, theme: ThemeToCheck): Promis
         const singleCell = expected.totalRows === 1 && expected.columns.length === 1;
         if (!singleCell) results.push({ id: exercise.id, result: expected });
 
-        if (await dependsOnScanOrder(db, exercise.expectedQuery, expected)) {
+        if (await dependsOnScanOrder(db, exercise.expectedQuery, expected, !!readOnly)) {
           report('il risultato cambia con l’ordine di lettura delle righe: ORDER BY o LIMIT con righe a pari merito');
         }
         if (
@@ -162,7 +188,7 @@ export async function checkTheme(engine: SqlEngine, theme: ThemeToCheck): Promis
         }
       } catch (error) {
         // Dopo un errore il database può essere rimasto a metà di uno script.
-        await db.reset();
+        if (!readOnly) await db.reset();
         if (error instanceof ExerciseError) report(error.message);
         else if (error instanceof SqlError) report(`la query attesa dà errore: ${error.message}`);
         else if (error instanceof SqlTimeoutError) report('la query attesa non termina');
@@ -173,6 +199,7 @@ export async function checkTheme(engine: SqlEngine, theme: ThemeToCheck): Promis
     await db.close();
   }
 
+  readOnly?.onComparison();
   // Risultati identici: stesse righe, colonne in qualunque ordine e righe in qualunque ordine.
   for (const [index, a] of results.entries()) {
     const twins = results
@@ -181,7 +208,7 @@ export async function checkTheme(engine: SqlEngine, theme: ThemeToCheck): Promis
         (b) =>
           b.result.columns.length === a.result.columns.length &&
           b.result.totalRows === a.result.totalRows &&
-          compareResults(b.result, a.result, false) === null,
+          (readOnly && sameRowsInOrder(a.result, b.result) || compareResults(b.result, a.result, false) === null),
       );
     if (twins.length > 0) {
       warnings.push(`${theme.id}/${a.id}: stesso risultato atteso di ${twins.map((b) => b.id).join(', ')}`);

@@ -32,8 +32,8 @@ interface OpenDatabase {
   seedKey: string;
 }
 
-/** I PRAGMA valgono per connessione: vanno riapplicati a ogni apertura. */
-function applyPragmas(db: Database): void {
+/** Attiva le chiavi esterne sulla connessione e applica il limite di memoria del motore. */
+export function applyPragmas(db: Database): void {
   db.exec('PRAGMA foreign_keys = ON;');
   db.exec(`PRAGMA hard_heap_limit = ${HARD_HEAP_LIMIT};`);
 }
@@ -46,7 +46,16 @@ function totalChanges(db: Database): number {
  * Esegue lo script un’istruzione alla volta. Le righe oltre `maxRows` si
  * contano ma non si raccolgono: non attraversano mai il confine del worker.
  */
-function runScript(db: Database, sql: string, maxRows: number): RunResult {
+export function runScript(
+  db: Database,
+  sql: string,
+  maxRows: number,
+  budget?: {
+    columns(columns: string[]): void;
+    beforeRow(height: number, width: number): void;
+    row(values: ResultSet['rows'][number]): void;
+  },
+): RunResult {
   const started = performance.now();
   const before = totalChanges(db);
   const resultSets: ResultSet[] = [];
@@ -54,11 +63,17 @@ function runScript(db: Database, sql: string, maxRows: number): RunResult {
   for (const statement of db.iterateStatements(sql)) {
     try {
       const columns = statement.getColumnNames();
+      budget?.columns(columns);
       const rows: ResultSet['rows'] = [];
       let totalRows = 0;
       while (statement.step()) {
         totalRows++;
-        if (rows.length < maxRows) rows.push(statement.get());
+        budget?.beforeRow(totalRows, columns.length);
+        if (rows.length < maxRows) {
+          const values = statement.get();
+          budget?.row(values);
+          rows.push(values);
+        }
       }
       // Senza colonne è un’istruzione che non restituisce righe (CREATE, INSERT…).
       if (columns.length > 0 && resultSets.length < MAX_RESULT_SETS) {

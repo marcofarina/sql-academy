@@ -86,3 +86,6 @@ export async function createWorldLink(
   if (result.type !== 'segment') throw new WorldError('Mondo', 'Risposta del worker inattesa.');
   return formatWorldHash(result.segment, suffix);
 }
+
+export { themeFromWorld, validateWorldSql } from './validation.ts';
+export type { SqlValidation, VerifiedWorld } from './validateSql.ts';
