@@ -10,6 +10,7 @@ import { LogRows } from './ExamSummary.tsx';
 import { sqlDetailedGrader } from './grading.ts';
 import { checkSignatures, csvRows, readExamFile, regradeExam, withOverrides, type GradedAnswer, type GradedExam, type SignatureStatus } from './regrade.ts';
 import { formatGrade, LOWEST_GRADE, percentage, suggestedGrade } from './grade.ts';
+import { buildLlmExport, llmFileName, llmStudentLabel } from './llmExport.ts';
 import { pointsReason, regradeNotes, SIGNATURE, VERDICT } from './regradeLabels.ts';
 import { buildStudentReport, reportFileName } from './report.ts';
 import { normalizePassword } from './signature.ts';
@@ -159,6 +160,9 @@ export function RegradePage({ themes }: { themes: Theme[] }) {
   const [solutions, setSolutions] = useState(false);
   const [docxBusy, setDocxBusy] = useState(false);
   const [docxError, setDocxError] = useState('');
+  const [includeNames, setIncludeNames] = useState(false);
+  const [llmBusy, setLlmBusy] = useState(false);
+  const [llmError, setLlmError] = useState('');
   const [overrides, setOverrides] = useState<ReadonlyMap<string, number>>(new Map());
   const busy = useRef(false);
   const dialog = useRef<HTMLDialogElement>(null);
@@ -166,6 +170,8 @@ export function RegradePage({ themes }: { themes: Theme[] }) {
   const load = async (files: FileList | File[]) => {
     if (busy.current) return;
     busy.current = true;
+    setIncludeNames(false);
+    setLlmError('');
     const next = [...rows];
     const rejected = [...errors];
     const list = Array.from(files);
@@ -229,7 +235,10 @@ export function RegradePage({ themes }: { themes: Theme[] }) {
     if (!exams.has(row.exam.impronta)) exams.set(row.exam.impronta, row);
   }
   const activeExam = selectedExam || rows[0]?.exam.impronta;
-  const sorted = rows.filter(r => r.exam.impronta === activeExam).sort((a, b) => a.file.studente.localeCompare(b.file.studente, 'it'));
+  const classRows = rows.filter(r => r.exam.impronta === activeExam);
+  // Gli identificativi seguono il caricamento, così quelli già esportati restano validi anche se si aggiungono file.
+  const llmLabels = new Map(classRows.map((row, index) => [row, llmStudentLabel(index)]));
+  const sorted = [...classRows].sort((a, b) => a.file.studente.localeCompare(b.file.studente, 'it'));
   const visibleSignatures = sorted.map(signatureOf);
   const wrongPassword = checked && visibleSignatures.includes('non-valida') && !visibleSignatures.includes('valida');
   const openedRow = sorted.find(r => rowKey(r) === opened);
@@ -245,9 +254,9 @@ export function RegradePage({ themes }: { themes: Theme[] }) {
       const close = answerCells(r.close[i]);
       return anyFinal ? [...close, ...answerCells(r.final?.[i])] : close;
     });
-    const data = [['Studente', 'Alla chiusura', 'Finale', 'Massimo', 'Soglia', 'Percentuale alla chiusura', 'Voto indicativo alla chiusura', 'Percentuale finale', 'Voto indicativo finale', ...exerciseHeads, 'Punti cambiati dal docente', 'Uscite', 'Fuori (secondi)', 'Ricariche', 'Incolla', 'Aiuti', 'Inizio', 'Chiusura', 'Chiusura finale', 'Note', 'Firma', 'Avvisi'], ...sorted.map(original => {
+    const data = [['Studente', 'Alla chiusura', 'Finale', 'Massimo', 'Soglia', 'Percentuale alla chiusura', 'Voto indicativo alla chiusura', 'Percentuale finale', 'Voto indicativo finale', ...exerciseHeads, 'Punti cambiati dal docente', 'Uscite', 'Fuori (secondi)', 'Ricariche', 'Incolla', 'Aiuti', 'Inizio', 'Chiusura', 'Chiusura finale', 'Note', 'Firma', 'Avvisi', 'Identificativo LLM'], ...sorted.map(original => {
       const r = effective(original);
-      return [r.file.studente, total(r.close), r.final ? total(r.final) : '', r.maximum, r.threshold, percentOf(r, r.close), gradeOf(r, r.close), r.final ? percentOf(r, r.final) : '', r.final ? gradeOf(r, r.final) : '', ...exerciseCells(r), changesOf(r), count(r, 'uscita'), outside(r), count(r, 'ricarica'), count(r, 'incolla'), hintsOf(r), time(r.file.inizio), time(r.file.chiusura.at), r.file.chiusuraFinale ? time(r.file.chiusuraFinale.at) : '', regradeNotes(r), SIGNATURE[signatureOf(original) ?? 'non-controllata'].csv, warningsOf(original).map(w => TIME_WARNING_LABEL[w]).join('; ')];
+      return [r.file.studente, total(r.close), r.final ? total(r.final) : '', r.maximum, r.threshold, percentOf(r, r.close), gradeOf(r, r.close), r.final ? percentOf(r, r.final) : '', r.final ? gradeOf(r, r.final) : '', ...exerciseCells(r), changesOf(r), count(r, 'uscita'), outside(r), count(r, 'ricarica'), count(r, 'incolla'), hintsOf(r), time(r.file.inizio), time(r.file.chiusura.at), r.file.chiusuraFinale ? time(r.file.chiusuraFinale.at) : '', regradeNotes(r), SIGNATURE[signatureOf(original) ?? 'non-controllata'].csv, warningsOf(original).map(w => TIME_WARNING_LABEL[w]).join('; '), llmLabels.get(original) ?? ''];
     })];
     save(new Blob([csvRows(data)], { type: 'text/csv;charset=utf-8' }), exams.size > 1 ? `prove-classe-${activeExam}.csv` : 'prove-classe.csv');
   };
@@ -267,6 +276,22 @@ export function RegradePage({ themes }: { themes: Theme[] }) {
     }
   };
   const docxDisabled = checking || !!progress || docxBusy;
+  const llmDisabled = checking || !!progress || llmBusy;
+  const downloadLlm = async () => {
+    const row = classRows[0];
+    if (!row || llmDisabled) return;
+    setLlmBusy(true);
+    setLlmError('');
+    try {
+      const schema = await row.theme.loadSchema();
+      const markdown = buildLlmExport(classRows, schema, includeNames);
+      save(new Blob([markdown], { type: 'text/markdown;charset=utf-8' }), llmFileName(row.exam.titolo, includeNames));
+    } catch {
+      setLlmError('Il sito non è riuscito a creare il file Markdown. Riprova.');
+    } finally {
+      setLlmBusy(false);
+    }
+  };
   const drop = (event: DragEvent) => {
     event.preventDefault();
     setOver(false);
@@ -298,13 +323,26 @@ export function RegradePage({ themes }: { themes: Theme[] }) {
         {fileInput('Aggiungi file', false)}
         <button type="button" className="v-secondary" disabled={docxDisabled} onClick={() => void downloadDocx(sorted, 'classe')}><Icon name="download" /> Scarica .docx della classe</button>
         <button type="button" className="primary" disabled={checking || !!progress} onClick={download}><Icon name="download" /> Esporta CSV</button>
+        <button type="button" className="v-secondary" disabled={llmDisabled} aria-describedby="regrade-llm-help"
+          onClick={() => void downloadLlm()}><Icon name="download" /> Esporta per un LLM</button>
+      </div>
+      <div>
+        <label className="regrade-llm-names"><input type="checkbox" checked={includeNames} disabled={llmDisabled}
+          aria-describedby="regrade-llm-help"
+          onChange={event => setIncludeNames(event.target.checked)} /> Includi i nomi degli studenti</label>
+        <p id="regrade-llm-help">Il file contiene le soluzioni attese ed è riservato al docente. Controlla le query e i messaggi di errore prima di condividerlo. Possono contenere dati personali anche quando i nomi sono nascosti.</p>
+        {llmError && <p role="alert">{llmError}</p>}
       </div>
     </div>}
 
     {exams.size > 1 && <div className="v-group">
       <div className="v-row v-row-wide">
         <label htmlFor="regrade-exam">Verifica da visualizzare</label>
-        <select id="regrade-exam" className="v-field" value={activeExam} onChange={e => setSelectedExam(e.target.value)}>
+        <select id="regrade-exam" className="v-field" value={activeExam} onChange={e => {
+          setSelectedExam(e.target.value);
+          setIncludeNames(false);
+          setLlmError('');
+        }}>
           {[...exams].map(([id, row]) => <option key={id} value={id}>{row.exam.titolo || 'Verifica'} · {row.theme.manifest.title} · {id}</option>)}
         </select>
       </div>
@@ -346,7 +384,7 @@ export function RegradePage({ themes }: { themes: Theme[] }) {
     {result && !current && <p className="v-callout" data-tone="warning" role="alert">
       <Icon name="triangle-exclamation" /><span>Il browser non ha completato il controllo delle firme. Puoi esportare i risultati con le firme da controllare.</span></p>}
 
-    <p className="v-note" role="status" style={{ margin: 0 }}>{progress || (checking ? 'Controllo delle firme…' : docxBusy ? 'Preparazione del documento .docx…' : '')}</p>
+    <p className="v-note" role="status" style={{ margin: 0 }}>{progress || (checking ? 'Controllo delle firme…' : docxBusy ? 'Preparazione del documento .docx…' : llmBusy ? 'Preparazione del file Markdown…' : '')}</p>
 
     {errors.length > 0 && <div className="v-callout regrade-errors" data-tone="warning" role="alert">
       <Icon name="triangle-exclamation" />
@@ -388,7 +426,8 @@ export function RegradePage({ themes }: { themes: Theme[] }) {
                 dialog.current?.showModal();
               }}>{r.file.studente}</button>
                 <button type="button" className="regrade-docx" disabled={docxDisabled} aria-label={`Scarica il .docx di ${r.file.studente}`}
-                  title="Scarica .docx" onClick={() => void downloadDocx([r], r.file.studente)}><Icon name="download" /></button></td>
+                title="Scarica .docx" onClick={() => void downloadDocx([r], r.file.studente)}><Icon name="download" /></button>
+                <small className="regrade-student-label">{llmLabels.get(r)}</small></td>
               <td className="regrade-points">{total(e.close)}{e.final && ` → ${total(e.final)}`}<small> / {r.maximum}</small>
                 {edited && <span className="regrade-changed" title="Punti cambiati dal docente">cambiati</span>}</td>
               <td className="regrade-number">{percentOf(e, e.close)} %{e.final && ` → ${percentOf(e, e.final)} %`}</td>

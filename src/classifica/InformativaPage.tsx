@@ -54,6 +54,11 @@ export function InformativaPage() {
           può creare, sempre nel proprio browser, un documento Word con la prova corretta e il tuo nome, da archiviare o da restituirti.
         </p>
         <p>
+          Il docente può creare nel proprio browser anche un file Markdown con le risposte della classe e i punteggi per chiedere
+          un secondo parere a uno strumento di IA. Alla prima esportazione i nomi sono nascosti. Se il docente sceglie di condividere
+          il file con un servizio esterno, è il docente a inviarlo.
+        </p>
+        <p>
           Quando riapri il sito, SQL Academy rimuove i tentativi chiusi da più di 30 giorni e quelli ancora aperti e inattivi da più di 30 giorni.
           Puoi cancellarli prima con «Azzera i progressi», con «Esci dallo zaino» o cancellando i dati del sito dal browser.
           I file già scaricati restano sui dispositivi in cui sono stati salvati.

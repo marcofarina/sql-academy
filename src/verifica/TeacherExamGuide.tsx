@@ -61,6 +61,12 @@ function Content({ section }: { section: Section }) {
       «Giudizio» da compilare in Word. Le soluzioni compaiono solo se attivi «Soluzioni nei documenti .docx». Il sito crea i documenti
       nel tuo browser e non li invia.
     </p>
+    <p>
+      Con «Esporta per un LLM» scarichi un file Markdown con le risposte della verifica aperta, le soluzioni attese e i punti automatici.
+      I nomi sono nascosti all’inizio. Puoi usare il file per chiedere un secondo parere a uno strumento di IA. Se scegli di inviarlo
+      a un servizio esterno, controlla prima che cosa contiene e usa un servizio autorizzato dalla tua scuola. Lo stesso strumento
+      può proporre punti diversi in due correzioni. Verifica le proposte, decidi il voto e riporta a mano i punti che vuoi cambiare.
+    </p>
     <h3>Punti parziali</h3>
     <p>
       I punti parziali sono una parte dei punti di un esercizio che il sito assegna a una risposta sbagliata. Il sito li calcola
