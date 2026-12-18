@@ -16,9 +16,9 @@ async function links(page: Page) {
   // La firma si imposta solo per Safe Exam Browser; il link firmato resta in «Prova la verifica».
   await page.getByRole('button', { name: 'Safe Exam Browser' }).click();
   const field = page.getByRole('link', { name: 'Prova la verifica' });
-  await page.getByLabel('Password di firma').fill('corta');
+  await page.getByLabel('Password di firma', { exact: true }).fill('corta');
   await expect(page.getByText('La password di firma deve avere almeno dieci caratteri.')).toBeVisible();
-  await page.getByLabel('Password di firma').fill(PASSWORD);
+  await page.getByLabel('Password di firma', { exact: true }).fill(PASSWORD);
   await expect(field).toHaveAttribute('href', /~[A-Za-z0-9_-]{43}$/);
   const signed = (await field.getAttribute('href'))!;
   expect(unsigned).toMatch(/\/verifica\/1\.f\./);

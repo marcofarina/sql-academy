@@ -11,10 +11,11 @@ import { formatRoute } from '../routing/route.ts';
 import { CHAPTERS, DIFFICULTIES, type Difficulty, type Exercise, type Theme } from '../themes/contract.ts';
 import { CHAPTER_INFO, type CatalogFilters } from '../training/exercises.ts';
 import { keywordGroups } from '../training/keywordGroups.ts';
-import { availability, decodeVerifica, encodeVerifica, enough, VERIFICA_MAX, type Scope, type Verifica } from './link.ts';
+import { decodeVerifica, eligible, encodeVerifica, VERIFICA_MAX, type Scope, type Verifica } from './link.ts';
 import { deriveKey, normalizePassword, passwordLongEnough } from './signature.ts';
 import { FEEDBACK_LABEL } from './examLabels.ts';
 import { ExerciseCatalog, SelectedExercises } from './ExerciseCatalog.tsx';
+import { PasswordField } from './PasswordField.tsx';
 import { Segments, Stepper, Ticks } from './ui.tsx';
 import './verifica.css';
 
@@ -30,6 +31,12 @@ const REFERENCE_OPTIONS = [['', 'Chiusa'], ['trace', 'Traccia'], ['er', 'Schema 
 type ReferenceKey = typeof REFERENCE_OPTIONS[number][0];
 
 const numeric = (value: string): number => value === '' ? -1 : Number(value);
+const MAX_MINUTES = 240;
+
+/** Stima orientativa: 3, 5 o 7 minuti per difficoltà, più un minuto per ogni capitolo oltre il primo. */
+function exerciseMinutes(exercise: Exercise): number {
+  return 3 + 2 * DIFFICULTIES.indexOf(exercise.difficulty) + CHAPTERS.indexOf(exercise.chapter);
+}
 
 function ThemeReferences({ theme }: { theme: Theme }) {
   const [reference, setReference] = useState<ReferenceKey>('');
@@ -64,7 +71,7 @@ export function VerificaBuilder({ themes: allThemes }: { themes: Theme[] }) {
   const [mode, setMode] = useState<'f' | 'e'>('f');
   const [scope, setScope] = useState<Scope>({ type: 'capitolo', chapters: [...CHAPTERS] });
   const [countInputs, setCountInputs] = useState<Record<Difficulty, string>>({ facile: '0', medio: '0', difficile: '0' });
-  const [minutesInput, setMinutesInput] = useState('50');
+  const [manualMinutes, setManualMinutes] = useState<string>();
   const [timed, setTimed] = useState(false);
   const [hints, setHints] = useState<'n' | 'p' | 't'>('n');
   const [feedback, setFeedback] = useState<Verifica['feedback']>('f');
@@ -88,7 +95,29 @@ export function VerificaBuilder({ themes: allThemes }: { themes: Theme[] }) {
   const exercises = loaded?.id === themeId ? loaded.exercises ?? [] : [];
   const ready = loaded?.id === themeId && !!loaded.exercises;
   const counts = Object.fromEntries(DIFFICULTIES.map(d => [d, numeric(countInputs[d])])) as Record<Difficulty, number>;
+  const total = DIFFICULTIES.reduce((sum, d) => sum + Math.max(0, counts[d]), 0);
+  const countsValid = DIFFICULTIES.every(d => Number.isInteger(counts[d]) && counts[d] >= 0 && counts[d] <= 30) && total >= 1 && total <= 30;
+  const scopeValid = scope.type === 'capitolo' ? scope.chapters.length > 0 : scope.keywords.length > 0;
+  const pool = eligible(exercises, scope);
+  const pools = DIFFICULTIES.map(d => pool.filter(e => e.difficulty === d));
+  const enoughExercises = DIFFICULTIES.every((d, i) => counts[d] <= pools[i].length);
+  const fixedMinutes = exercises.filter(e => ids.includes(e.id)).reduce((sum, e) => sum + exerciseMinutes(e), 0);
+  // Nell’estrazione ogni esercizio di una difficoltà ha la stessa probabilità di uscire.
+  const estimatedMinutes = mode === 'f' ? fixedMinutes : countsValid && enoughExercises
+    ? Math.round(DIFFICULTIES.reduce((sum, d, i) => {
+      const candidates = pools[i];
+      if (counts[d] === 0) return sum;
+      const average = candidates.reduce((subtotal, e) => subtotal + exerciseMinutes(e), 0) / candidates.length;
+      return sum + counts[d] * average;
+    }, 0)) : 0;
+  const suggestedMinutes = estimatedMinutes ? String(Math.min(MAX_MINUTES, estimatedMinutes)) : '';
+  const minutesInput = manualMinutes ?? suggestedMinutes;
   const minutes = numeric(minutesInput);
+  const minutesValid = Number.isInteger(minutes) && minutes >= 1 && minutes <= MAX_MINUTES;
+  const timeWarning = timed && minutesValid && estimatedMinutes > 0
+    ? minutes < estimatedMinutes * 0.75 ? 'Il tempo scelto potrebbe essere troppo breve.'
+      : minutes > estimatedMinutes * 1.25 ? 'Il tempo scelto potrebbe essere troppo lungo.' : ''
+    : '';
   const threshold = numeric(thresholdInput);
   const secret = normalizePassword(password);
   // La firma ha senso solo in SEB: nel browser semplice lo studente vede il link con la chiave.
@@ -96,18 +125,14 @@ export function VerificaBuilder({ themes: allThemes }: { themes: Theme[] }) {
   const base = { minutes: timed ? minutes : 0, hints, feedback, threshold, ...(signing ? { signed: true as const } : {}), ...(resume ? { resume: true as const } : {}) };
   const config: Verifica = mode === 'f' ? { ...base, mode, ids } : { ...base, mode, counts, scope };
   const code = encodeVerifica(config);
-  const randomConfig = config.mode === 'e' ? config : undefined;
-  const available = availability(exercises, scope);
-  const total = DIFFICULTIES.reduce((sum, d) => sum + Math.max(0, counts[d]), 0);
-  const countsValid = DIFFICULTIES.every(d => Number.isInteger(counts[d]) && counts[d] >= 0 && counts[d] <= 30) && total >= 1 && total <= 30;
-  const scopeValid = scope.type === 'capitolo' ? scope.chapters.length > 0 : scope.keywords.length > 0;
   const invalid = !ready ? 'Attendi il caricamento degli esercizi.'
-    : timed && (!Number.isInteger(minutes) || minutes < 1 || minutes > 240) ? 'Scegli un tempo da 1 a 240 minuti.'
+    : timed && minutesInput !== '' && !minutesValid ? `Scegli un tempo da 1 a ${MAX_MINUTES} minuti.`
     : !Number.isInteger(threshold) || threshold < 1 || threshold > 100 ? 'Scegli una soglia da 1 a 100 %.'
     : mode === 'f' && ids.length === 0 ? 'Aggiungi almeno un esercizio.'
     : mode === 'e' && !countsValid ? 'Scegli da 1 a 30 esercizi in tutto.'
     : mode === 'e' && !scopeValid ? 'Scegli almeno un capitolo o una parola chiave.'
-    : randomConfig && !enough(exercises, randomConfig) ? 'Non ci sono abbastanza esercizi per ogni difficoltà scelta.'
+    : mode === 'e' && !enoughExercises ? 'Non ci sono abbastanza esercizi per ogni difficoltà scelta.'
+    : timed && !minutesValid ? `Scegli un tempo da 1 a ${MAX_MINUTES} minuti.`
     : !decodeVerifica(code) ? 'La configurazione non può essere scritta nel link.'
     : signing && !passwordLongEnough(password) ? 'La password di firma deve avere almeno dieci caratteri.' : '';
   const clean = cleanTitle(title) ?? '';
@@ -127,6 +152,12 @@ export function VerificaBuilder({ themes: allThemes }: { themes: Theme[] }) {
     setFilters({ text: '' });
   };
   const toggle = (id: string) => setIds(ids.includes(id) ? ids.filter(x => x !== id) : [...ids, id]);
+  function setKeywords(keywords: string[], checked: boolean) {
+    setScope(previous => previous.type === 'parola-chiave' ? {
+      type: previous.type,
+      keywords: checked ? [...new Set([...previous.keywords, ...keywords])] : previous.keywords.filter(k => !keywords.includes(k)),
+    } : previous);
+  }
   const breakdown = DIFFICULTIES.flatMap(d => counts[d] > 0 ? [`${counts[d]} ${DIFFICULTY_COUNT[d][counts[d] === 1 ? 0 : 1]}`] : []).join(', ');
   const exercisesSummary = mode === 'f' ? `${ids.length}, uguali per tutti` : `${Math.max(0, total)} per studente${breakdown ? `: ${breakdown}` : ''}`;
   const pointsSummary = `${max} in tutto${target === undefined ? '' : `, il 6 vale ${target}`}`;
@@ -190,12 +221,12 @@ export function VerificaBuilder({ themes: allThemes }: { themes: Theme[] }) {
             <p className="v-note">Gli studenti li trovano in quest’ordine.</p>
           </> : <>
             <div className="v-group">
-              {DIFFICULTIES.map(d => (
+              {DIFFICULTIES.map((d, i) => (
                 <div className="v-row" key={d}>
                   <Ticks difficulty={d} />
                   <div className="v-row-main">
                     <span className="v-row-title">{DIFFICULTY_PLURAL[d]}</span>
-                    <span className="v-row-meta">{available[d]} disponibili {scope.type === 'capitolo' ? 'nei capitoli scelti' : 'con le parole scelte'}</span>
+                    <span className="v-row-meta">{pools[i].length} disponibili {scope.type === 'capitolo' ? 'nei capitoli scelti' : 'con le parole scelte'}</span>
                   </div>
                   <Stepper label={DIFFICULTY_PLURAL[d]} value={countInputs[d]} min={0} max={30}
                     onChange={value => setCountInputs({ ...countInputs, [d]: value })} />
@@ -211,30 +242,50 @@ export function VerificaBuilder({ themes: allThemes }: { themes: Theme[] }) {
             {scope.type === 'capitolo' ? (
               <fieldset className="v-group">
                 <legend className="v-sr-only">Capitoli</legend>
-                {CHAPTERS.map(c => (
-                  <label className="v-row" key={c} style={{ cursor: 'pointer' }}>
-                    <input type="checkbox" checked={scope.chapters.includes(c)}
-                      onChange={() => setScope({ type: 'capitolo', chapters: CHAPTERS.filter(x => x === c ? !scope.chapters.includes(x) : scope.chapters.includes(x)) })} />
-                    <span className="v-row-main"><strong>{CHAPTER_INFO[c].title}</strong> <span style={{ color: 'var(--color-muted)' }}>· capitolo {CHAPTER_INFO[c].number}</span></span>
-                  </label>
-                ))}
+                {CHAPTERS.map(c => {
+                  const chapterExercises = exercises.filter(e => e.chapter === c);
+                  const keywords = keywordGroups(chapterExercises).flatMap(group => group.keywords);
+                  return (
+                    <label className="v-row" key={c} style={{ cursor: 'pointer' }}>
+                      <input type="checkbox" checked={scope.chapters.includes(c)}
+                        onChange={() => setScope({ type: 'capitolo', chapters: CHAPTERS.filter(x => x === c ? !scope.chapters.includes(x) : scope.chapters.includes(x)) })} />
+                      <span className="v-row-main"><strong>{CHAPTER_INFO[c].title}</strong> <span style={{ color: 'var(--color-muted)' }}>· capitolo {CHAPTER_INFO[c].number}</span>
+                        {keywords.length > 0 && <span className="v-row-meta">{keywords.join(', ')}</span>}
+                      </span>
+                    </label>
+                  );
+                })}
               </fieldset>
             ) : (
               <div className="v-group">
-                {keywordGroups(exercises).map(g => (
-                  <fieldset className="verifica-keywords" key={g.title}>
-                    <legend>{g.title}</legend>
-                    <div className="verifica-keyword-list">
-                      {g.keywords.filter(k => /^[a-z0-9_]+$/.test(k.toLowerCase().replaceAll(' ', '_'))).map(k => (
-                        <label key={k}>
-                          <input type="checkbox" checked={scope.keywords.includes(k)}
-                            onChange={() => setScope({ type: 'parola-chiave', keywords: scope.keywords.includes(k) ? scope.keywords.filter(x => x !== k) : [...scope.keywords, k] })} />
-                          {k}
-                        </label>
-                      ))}
-                    </div>
-                  </fieldset>
-                ))}
+                {keywordGroups(exercises).map(g => {
+                  const keywords = g.keywords.filter(k => /^[a-z0-9_]+$/.test(k.toLowerCase().replaceAll(' ', '_')));
+                  if (!keywords.length) return null;
+                  const allChecked = keywords.every(k => scope.keywords.includes(k));
+                  const someChecked = keywords.some(k => scope.keywords.includes(k));
+                  return (
+                    <fieldset className="verifica-keywords" key={g.title}>
+                      <legend>{g.title}</legend>
+                      <div className="verifica-keyword-list">
+                        <button type="button" className="v-tertiary" disabled={allChecked} onClick={() => setKeywords(keywords, true)}>
+                          Seleziona tutto<span className="v-sr-only"> · {g.title}</span>
+                        </button>
+                        <button type="button" className="v-tertiary" disabled={!someChecked} onClick={() => setKeywords(keywords, false)}>
+                          Deseleziona tutto<span className="v-sr-only"> · {g.title}</span>
+                        </button>
+                      </div>
+                      <div className="verifica-keyword-list">
+                        {keywords.map(k => (
+                          <label key={k}>
+                            <input type="checkbox" checked={scope.keywords.includes(k)}
+                              onChange={event => setKeywords([k], event.target.checked)} />
+                            {k}
+                          </label>
+                        ))}
+                      </div>
+                    </fieldset>
+                  );
+                })}
               </div>
             )}
             <p className="v-note">Il sito estrae gli esercizi quando lo studente preme «Comincia». Due studenti possono avere esercizi in comune.</p>
@@ -245,11 +296,23 @@ export function VerificaBuilder({ themes: allThemes }: { themes: Theme[] }) {
           <h2 className="v-label" id="verifica-regole">Regole della prova</h2>
           <div className="v-group">
             <div className="v-row">
-              <div className="v-row-main"><span className="v-row-title" id="verifica-tempo">Tempo limite</span><span className="v-row-meta">Alla scadenza la prova si chiude da sola.</span></div>
-              {timed && <Stepper label="Minuti" value={minutesInput} min={1} max={240} step={5} unit="min" onChange={setMinutesInput} />}
+              <div className="v-row-main">
+                <span className="v-row-title" id="verifica-tempo">Tempo limite</span>
+                <span className="v-row-meta">Alla scadenza la prova si chiude da sola.</span>
+                {timed && <span className="v-row-meta">
+                  {estimatedMinutes > 0 ? `Durata stimata: ${estimatedMinutes} min.` : 'La stima compare quando scegli gli esercizi.'}
+                  {estimatedMinutes > MAX_MINUTES && ` Puoi impostare al massimo ${MAX_MINUTES} min.`}
+                </span>}
+                {timed && suggestedMinutes && manualMinutes !== undefined && manualMinutes !== suggestedMinutes &&
+                  <button type="button" className="v-tertiary" onClick={() => setManualMinutes(undefined)}>
+                    {estimatedMinutes > MAX_MINUTES ? 'Usa il massimo' : 'Usa la stima'}
+                  </button>}
+              </div>
+              {timed && <Stepper label="Minuti" value={minutesInput} min={1} max={MAX_MINUTES} step={5} unit="min" onChange={setManualMinutes} />}
               <button type="button" className="v-switch" role="switch" aria-checked={timed} aria-labelledby="verifica-tempo"
                 onClick={() => setTimed(!timed)} />
             </div>
+            {timeWarning && <p className="v-callout v-row-rule" data-tone="warning" role="status"><Icon name="triangle-exclamation" />{timeWarning}</p>}
             <div className="v-row">
               <div className="v-row-main v-row-title">Suggerimenti</div>
               <Segments label="Suggerimenti" value={hints} options={HINT_OPTIONS} onChange={setHints} />
@@ -299,13 +362,13 @@ export function VerificaBuilder({ themes: allThemes }: { themes: Theme[] }) {
             {key === null && <button type="button" className="v-secondary" onClick={() => setDerived(undefined)}>Riprova</button>}
           </>}
           {place === 'seb' && <div className="verifica-seb-form">
-            <label htmlFor="verifica-password">Password di firma</label>
-            <input id="verifica-password" className="v-field" type="password" autoComplete="new-password" value={password}
-              placeholder="Facoltativa, consigliata" aria-describedby="verifica-password-help" onChange={e => {
+            <PasswordField id="verifica-password" label="Password di firma" autoComplete="new-password" value={password}
+              placeholder="Facoltativa, consigliata"
+              help="Con questa password il sito firma i file della prova. Quando correggi, la stessa password permette al sito di controllare che nessun file sia stato modificato dopo la consegna. Il sito non salva la password e non può recuperarla."
+              onChange={e => {
                 setDerived(undefined);
                 setPassword(e.target.value);
               }} />
-            <p id="verifica-password-help">Con questa password il sito firma i file della prova. Quando correggi, la stessa password permette al sito di controllare che nessun file sia stato modificato dopo la consegna. Il sito non salva la password e non può recuperarla.</p>
           </div>}
           {place === 'seb' ? <>
             <SebDownload key={link} link={link} />

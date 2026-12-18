@@ -17,6 +17,7 @@ import { buildStudentReport, reportFileName } from './report.ts';
 import { normalizePassword } from './signature.ts';
 import { TIME_WARNING_LABEL, timeWarnings, type TimeWarning } from './timeWarnings.ts';
 import { Stepper } from './ui.tsx';
+import { PasswordField } from './PasswordField.tsx';
 
 const CLOCK = new Intl.DateTimeFormat('it-IT', { hour: 'numeric', minute: '2-digit' });
 const SIGNAL: Record<string, string> = { 'schermo-intero': 'schermo intero', fuoco: 'cambio di finestra', scheda: 'scheda nascosta' };
@@ -373,12 +374,11 @@ export function RegradePage({ themes }: { themes: Theme[] }) {
     <section className="regrade-password" aria-label="Firma dei file">
       <div className="v-group">
         <div className="v-row v-row-wide">
-          <label htmlFor="regrade-password"><Icon name="file-contract" /> Password di firma</label>
-          <input id="regrade-password" className="v-field" type="password" autoComplete="off" value={password}
-            aria-describedby="regrade-password-help" onChange={e => setPassword(e.target.value)} />
+          <PasswordField id="regrade-password" label="Password di firma" icon={<Icon name="file-contract" />}
+            autoComplete="off" value={password} onChange={e => setPassword(e.target.value)}
+            help="Se hai creato la prova con una password di firma, scrivila qui per controllare la firma di ogni file. Il sito non salva la password." />
         </div>
       </div>
-      <p className="v-note" id="regrade-password-help" style={{ marginTop: 8 }}>Se hai creato la prova con una password di firma, scrivila qui per controllare la firma di ogni file. Il sito non salva la password.</p>
     </section>
 
     {rows.length > 0 && <div className="v-group">

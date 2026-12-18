@@ -162,6 +162,13 @@
   font: inherit;
 }
 .v-row > .v-field { flex: 1; }
+.v-password { display: grid; gap: 4px; min-width: 0; }
+.v-row > .v-password { flex: 1; }
+.v-password-label, .v-password-input { display: flex; align-items: center; gap: 8px; }
+.v-password-label label { display: flex; align-items: center; gap: 8px; font-weight: 700; }
+.v-password-input { position: relative; }
+.v-password-input .v-field { padding-inline-end: 48px; }
+.v-password-input .v-icon-button { position: absolute; inset-inline-end: 2px; }
 .v-mono { font-family: var(--font-mono); font-size: 13px; color: var(--color-muted); text-overflow: ellipsis; }
 
 /* Stepper: meno, numero scrivibile, più. */
@@ -384,9 +391,6 @@ html:has(.v-sheet[open], .v-dialog[open]) { overflow: hidden; scrollbar-gutter: 
 .verifica-target .v-seg button { flex: 1; }
 .verifica-seb-form { display: grid; gap: 14px; margin-top: 18px; }
 .verifica-seb-form fieldset { display: grid; gap: 14px; margin: 0; padding: 0; border: 0; min-width: 0; }
-.verifica-seb-form label { display: grid; gap: 6px; font-weight: 700; }
-.verifica-link-card .verifica-seb-form p { margin: 0; font-size: 14px; color: var(--color-muted); }
-.verifica-link-card .verifica-seb-form label + p, .verifica-link-card .verifica-seb-form input + p { margin-top: -6px; }
 .verifica-link-card .verifica-callout, .verifica-link-card > .v-callout { margin-top: 4px; }
 .verifica-try { width: 100%; margin-top: 10px; }
 .docente-intro { margin-bottom: -12px; }

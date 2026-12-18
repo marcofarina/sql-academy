@@ -2,12 +2,14 @@
 import { useState, type FormEvent } from 'react';
 import { Icon } from '../icons/Icon.tsx';
 import { makeSebFile } from './seb.ts';
+import { PasswordField } from './PasswordField.tsx';
 
 /** Chiede le password di apertura e di uscita per il solo scaricamento corrente. */
 export function SebDownload({ link }: { link: string }) {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   const [openingPassword, setOpeningPassword] = useState('');
+  const [downloads, setDownloads] = useState(0);
 
   async function download(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -35,7 +37,7 @@ export function SebDownload({ link }: { link: string }) {
       anchor.download = 'verifica-sql-academy.seb';
       setTimeout(() => URL.revokeObjectURL(url), 60_000);
       anchor.click();
-      form.reset();
+      setDownloads(count => count + 1);
       setOpeningPassword(password);
     } catch {
       setMessage('Impossibile creare il file .seb. Apri SQL Academy in HTTPS o su localhost e riprova.');
@@ -45,17 +47,16 @@ export function SebDownload({ link }: { link: string }) {
   }
 
   return <form className="verifica-seb-form" onSubmit={download} autoComplete="off">
-    <fieldset disabled={!link || busy}>
-      <label htmlFor="seb-opening">Password di apertura</label>
-      <input id="seb-opening" className="v-field" name="seb-opening" type="password" autoComplete="new-password" aria-describedby="seb-opening-help" required
+    <fieldset key={downloads}>
+      <PasswordField id="seb-opening" name="seb-opening" label="Password di apertura"
+        autoComplete="new-password" required disabled={!link || busy}
+        help="La dai alla classe all’inizio della prova. Se la perdi, scarica un file nuovo."
         onFocus={() => setOpeningPassword('')} />
-      <p id="seb-opening-help">La dai alla classe all’inizio della prova. Se la perdi, scarica un file nuovo.</p>
-      <label htmlFor="seb-quit">Password di uscita</label>
-      <input id="seb-quit" className="v-field" name="seb-quit" type="password" autoComplete="new-password" placeholder="Facoltativa"
-        aria-describedby="seb-quit-help" />
-      <p id="seb-quit-help">Serve solo se la prova si blocca. Se non la imposti, lo studente esce da SEB con il pulsante del riepilogo.</p>
-      <button type="submit" className="primary"><Icon name="download" /> Scarica il file .seb</button>
+      <PasswordField id="seb-quit" name="seb-quit" label="Password di uscita"
+        autoComplete="new-password" placeholder="Facoltativa" disabled={!link || busy}
+        help="Serve se la prova si blocca. Se la lasci vuota, lo studente esce da SEB con il pulsante del riepilogo." />
     </fieldset>
+    <button type="submit" className="primary" disabled={!link || busy}><Icon name="download" /> Scarica il file .seb</button>
     {message && <p className="v-callout" data-tone="error" role="alert">{message}</p>}
     {openingPassword && <p className="v-callout" data-tone="success" role="status"><span>Password di apertura appena usata: <strong>{openingPassword}</strong></span></p>}
   </form>;
