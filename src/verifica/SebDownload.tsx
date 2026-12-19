@@ -31,6 +31,8 @@ export function SebDownload({ link }: { link: string }) {
     setBusy(true);
     try {
       const file = await makeSebFile(link, password, quit);
+      // Il compositore smonta il modulo quando cambia il link o si lascia la pagina.
+      if (!form.isConnected) return;
       const url = URL.createObjectURL(file);
       const anchor = document.createElement('a');
       anchor.href = url;

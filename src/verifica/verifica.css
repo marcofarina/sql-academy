@@ -400,6 +400,19 @@ html:has(.v-sheet[open], .v-dialog[open]) { overflow: hidden; scrollbar-gutter: 
 .docente-extract .v-field { width: auto; min-height: 40px; color: var(--color-text); font-weight: 400; }
 .docente-extract .v-secondary { min-height: 40px; }
 .verifica-references { padding: 16px 20px 20px; border-top: 1px solid var(--color-rule); }
+.verifica-world-upload {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  padding: 16px 20px;
+  border-top: 1px solid var(--color-rule);
+  overflow-wrap: anywhere;
+}
+.verifica-world-upload + .v-row { border-top: 1px solid var(--color-rule); }
+.verifica-world-upload .verifica-link-actions { display: flex; flex-wrap: wrap; margin: 0; }
+.verifica-world-upload > .v-note { margin: 0; }
+.verifica-world-file:has(input:focus-visible) { outline: 2px solid var(--color-link); outline-offset: 3px; }
+.verifica-world-messages h3, .verifica-world-messages h4, .verifica-world-messages ul { margin-block: 0 6px; }
 
 @media (max-width: 900px) {
   .verifica-builder { grid-template-columns: minmax(0, 1fr); }

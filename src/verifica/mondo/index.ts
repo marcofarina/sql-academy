@@ -82,9 +82,15 @@ export async function createWorldLink(
   world: ParsedWorld, config: Verifica, options: { title?: string; key?: string; signal?: AbortSignal } = {},
 ): Promise<string> {
   const suffix = worldExamSuffix(config, world.data.esercizi, options.title, options.key);
-  const result = await runWorker({ type: 'encode', world }, options.signal);
+  const segment = await compressWorld(world, options.signal);
+  return formatWorldHash(segment, suffix);
+}
+
+/** Comprime una volta il mondo da riusare mentre il docente configura la prova. */
+export async function compressWorld(world: ParsedWorld, signal?: AbortSignal): Promise<string> {
+  const result = await runWorker({ type: 'encode', world }, signal);
   if (result.type !== 'segment') throw new WorldError('Mondo', 'Risposta del worker inattesa.');
-  return formatWorldHash(result.segment, suffix);
+  return result.segment;
 }
 
 export { themeFromWorld, validateWorldSql } from './validation.ts';

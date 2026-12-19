@@ -102,7 +102,7 @@ export async function validateSql(
       if (inserts) {
         sqlOperation('dati', () => {
           db.run('BEGIN');
-          for (const statement of statements) execute(statement.sql, 'dati', data.dati, statement.start);
+          for (const statement of statements) execute(statement.sql, `dati (${statement.table})`, data.dati, statement.start);
           execute('COMMIT', 'dati (integrità referenziale)', data.dati, statements[0].start);
         });
       }

@@ -238,9 +238,8 @@ export function schemaDeclarations(source: string, forbidden: ReadonlySet<string
 
 /** Ammette esclusivamente INSERT con tuple di letterali e conta le righe prima di eseguirle. */
 export function dataInserts(source: string, tables: ReadonlyMap<string, TableDeclaration>) {
-  const statements = instructions(source, 'dati');
   let rows = 0;
-  for (const statement of statements) {
+  const statements = instructions(source, 'dati').map(statement => {
     const cursor = new Cursor(statement.tokens, source, 'dati');
     cursor.need('INSERT');
     cursor.need('INTO');
@@ -255,7 +254,8 @@ export function dataInserts(source: string, tables: ReadonlyMap<string, TableDec
       if (++rows > MAX_ROWS) cursor.fail(`Gli INSERT superano ${MAX_ROWS} righe.`);
     } while (cursor.take(','));
     if (!cursor.done()) cursor.fail('Dopo VALUES sono ammesse soltanto tuple di letterali.');
-  }
+    return { ...statement, table: name };
+  });
   return { statements, rows };
 }
 
