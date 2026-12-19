@@ -121,6 +121,8 @@ function checkCalls(cursor: Cursor, forbidden: ReadonlySet<string>, declarations
     let count = 0;
     do {
       const arg = group.token;
+      // SQLite legge un BLOB come testo: x'6e6f77' vale 'now'.
+      if (arg?.kind === 'blob') group.fail('Nelle funzioni temporali date e modificatori si scrivono come testo o numero, non come BLOB.');
       if (arg?.kind === 'string' && DYNAMIC_TIME.test(arg.value)) {
         group.fail('Valore temporale dipendente dall’orologio o dal fuso orario.');
       }

@@ -79,6 +79,8 @@ export const sqlCases: [string, WorldData, RegExp | null][] = [
   ['funzione casuale quotata', worldWithQuery('SELECT "random"() FROM libri'), /random/],
   ['orologio implicito', worldWithQuery('SELECT strftime(\'%Y\') FROM libri'), /data esplicita/],
   ['orologio via modificatore', worldWithQuery("SELECT datetime('2026-12-18', 'localtime') FROM libri"), /fuso/],
+  ['orologio scritto come BLOB', worldWithQuery("SELECT date(x'6e6f77') FROM libri"), /BLOB/],
+  ['fuso scritto come BLOB', worldWithQuery("SELECT date('2026-12-18', x'6c6f63616c74696d65') FROM libri"), /BLOB/],
   ['alias con grafia diversa in tables',
     { ...sampleWorld, esercizi: [{ ...sampleWorld.esercizi[0], tables: ['LIBRI'] }] }, /tables \(ex-001\)/],
   ['FK verso tabella assente, anche senza dati',
