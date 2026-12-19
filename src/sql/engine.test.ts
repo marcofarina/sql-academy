@@ -1,6 +1,7 @@
-import { afterAll, expect, test } from 'vitest';
+import { afterAll, expect, test, vi } from 'vitest';
 import initSqlJs from 'sql.js';
 import { findTheme } from '../themes/registry.ts';
+import { createEngine } from './bridge.ts';
 import { EngineError, SqlError, SqlTimeoutError, type DatabaseSource } from './engine.ts';
 import { createNodeEngine } from './testing/nodeEngine.ts';
 
@@ -164,4 +165,19 @@ test('un database chiuso rifiuta le richieste', async () => {
   const db = await engine.open(source);
   await db.close();
   await expect(db.run('SELECT 1')).rejects.toBeInstanceOf(EngineError);
+});
+
+test('chiudere un motore in avvio termina il worker e svuota le richieste', async () => {
+  const postMessage = vi.fn();
+  const terminate = vi.fn();
+  const spawn = vi.fn(() => ({ postMessage, terminate }));
+  const isolated = createEngine(spawn);
+  const opening = isolated.open(source);
+  const rejection = expect(opening).rejects.toThrow('Motore SQL chiuso');
+  isolated.dispose();
+  await rejection;
+  await expect(isolated.open(source)).rejects.toThrow('Motore SQL chiuso');
+  expect(spawn).toHaveBeenCalledOnce();
+  expect(terminate).toHaveBeenCalledOnce();
+  expect(postMessage).not.toHaveBeenCalled();
 });

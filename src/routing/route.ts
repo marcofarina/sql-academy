@@ -15,6 +15,8 @@
  * (formato in `src/consegna/consegna.ts`). `#/docente` è la pagina che la crea.
  */
 
+import { formatWorldHash, isWorldExamHash, WORLD_EXAM_PAGE } from '../verifica/mondo/examLink.ts';
+
 export const SECTIONS = [
   { id: 'sandbox', label: 'Sandbox', icon: 'terminal-window' },
   { id: 'addestramento', label: 'Addestramento', icon: 'bullseye' },
@@ -54,6 +56,11 @@ export const PORTAL_PAGES = [ZAINO_PAGE, 'classifica', 'informativa', 'docente']
 
 export type PortalPage = (typeof PORTAL_PAGES)[number];
 
+/** Riserva anche la rotta di avvio e gli ID sintetici dei mondi del docente. */
+export function isReservedThemeId(id: string): boolean {
+  return isPortalPage(id) || id === WORLD_EXAM_PAGE || /^docente-[0-9a-f]{64}$/.test(id);
+}
+
 function isPortalPage(value: string): value is PortalPage {
   return (PORTAL_PAGES as readonly string[]).includes(value);
 }
@@ -62,7 +69,8 @@ function isPortalPage(value: string): value is PortalPage {
 export type PortalRoute = { page: 'zaino' | 'informativa' } | { page: 'docente'; tab?: 'verifica' | 'correggi' } | { page: 'classifica'; themeId?: string };
 
 export type VerificaRoute = { page: 'verifica'; themeId: string; code: string; title?: string };
-export type Route = { page: 'home' } | PortalRoute | ThemeRoute | VerificaRoute | { page: 'not-found' };
+type WorldVerificaRoute = { page: typeof WORLD_EXAM_PAGE };
+export type Route = { page: 'home' } | PortalRoute | ThemeRoute | VerificaRoute | WorldVerificaRoute | { page: 'not-found' };
 
 function isSection(value: string): value is SectionId {
   return SECTIONS.some((section) => section.id === value);
@@ -70,6 +78,7 @@ function isSection(value: string): value is SectionId {
 
 /** Interpreta l’hash della pagina. Non controlla che il tema esista: lo fa chi ha il registro. */
 export function parseRoute(hash: string): Route {
+  if (isWorldExamHash(hash)) return { page: WORLD_EXAM_PAGE };
   let parts: string[];
   try {
     parts = hash.replace(/^#/, '').split('/').filter(Boolean).map(decodeURIComponent);
@@ -80,6 +89,7 @@ export function parseRoute(hash: string): Route {
   if (parts.length === 1 && isPortalPage(parts[0])) return { page: parts[0] };
   if (parts[0] === 'docente' && parts.length === 2 && (parts[1] === 'verifica' || parts[1] === 'correggi')) return { page: 'docente', tab: parts[1] };
   if (parts[0] === 'classifica' && parts.length === 2) return { page: 'classifica', themeId: parts[1] };
+  if (isReservedThemeId(parts[0])) return { page: 'not-found' };
   if (parts[1] === 'verifica' && (parts.length === 3 || parts.length === 4)) return { page: 'verifica', themeId: parts[0], code: parts[2], ...(parts[3] === undefined ? {} : { title: parts[3] }) };
   const [themeId, given = DEFAULT_SECTION, ...rest] = parts;
   const section = given === LEGACY_ER_SECTION && rest.length === 0 ? 'traccia' : given;
@@ -94,7 +104,8 @@ export function parseRoute(hash: string): Route {
 }
 
 /** Scrive l’indirizzo di una pagina o di una sezione del portale. */
-export function formatRoute(route: { page: 'home' } | PortalRoute | ThemeRoute | VerificaRoute): string {
+export function formatRoute(route: { page: 'home' } | PortalRoute | ThemeRoute | VerificaRoute | (WorldVerificaRoute & { segment: string; suffix: string })): string {
+  if (route.page === WORLD_EXAM_PAGE) return formatWorldHash(route.segment, route.suffix);
   if (route.page === 'home') return '#/';
   if (route.page === 'docente' && route.tab) return `#/docente/${route.tab}`;
   if (route.page === 'verifica') return `#/${encodeURIComponent(route.themeId)}/verifica/${encodeURIComponent(route.code)}${route.title === undefined ? '' : `/${encodeURIComponent(route.title)}`}`;
@@ -111,7 +122,7 @@ export function formatRoute(route: { page: 'home' } | PortalRoute | ThemeRoute |
 /** L’hash canonico della stessa pagina, se diverso da quello dato: `#/star-wars` → `#/star-wars/sandbox`. */
 export function canonicalHash(hash: string): string | undefined {
   const route = parseRoute(hash);
-  if (route.page === 'not-found') return undefined;
+  if (route.page === 'not-found' || route.page === WORLD_EXAM_PAGE) return undefined;
   const canonical = formatRoute(route);
   return canonical === hash || (route.page === 'home' && hash === '') ? undefined : canonical;
 }
@@ -120,7 +131,7 @@ export function canonicalHash(hash: string): string | undefined {
 export function returnLink(hash: string | null, themeTitle: (id: string) => string | undefined) {
   if (hash === null) return { href: '#/', label: 'Tutti i temi' };
   const route = parseRoute(hash);
-  if (route.page === 'home') return { href: '#/', label: 'Tutti i temi' };
+  if (route.page === 'home' || route.page === WORLD_EXAM_PAGE) return { href: '#/', label: 'Tutti i temi' };
 
   let label = 'Torna alla pagina non trovata';
   if (route.page === 'theme') {

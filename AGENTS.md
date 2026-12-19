@@ -147,7 +147,9 @@ Repo git indipendente dentro il workspace `~/Developer/github/`, ignorato dal re
 | 2026-12-20 | F04 di `mondi-docente-v1` completata con Codex Sol. «Un mondo tuo» carica e controlla il JSON, mostra errori e avvisi e prepara il file SEB con esercizi fissi o estratti e firma facoltativa. Testi approvati da Marco. Test, lint, build, controllo dei temi, Chromium e Chrome a 1280 px superati. |
 | 2026-12-20 | Revisione incrociata di F04 di `mondi-docente-v1` fatta da Claude Opus: nessun difetto. Rivisti annullamento del controllo, azzeramento di selezione e chiave alla sostituzione del file, download superati e resa dei testi del file. Test, lint, build, controllo dei temi ed end-to-end superati. |
 
-**Prossimo passo** — F05 di `mondi-docente-v1` (svolgimento della prova con un mondo del docente, Claude Opus o Codex Sol, effort `high`). In alternativa, F15 facoltativa di `verifiche-v1` (QR del riepilogo) se Marco decide di farla, poi pubblicazione su sua richiesta, oppure F10 del piano `mondi-v1` (Sherlock Holmes: dominio, database e traccia, Claude Opus o Codex Sol). Restano da confermare la correzione delle uscite spurie in Dia e le prove di Stranger Things sul sito pubblicato con lo zaino aperto, l’anteprima nei servizi di condivisione e l’uso senza rete.
+| 2026-12-20 | F05 di `mondi-docente-v1` completata con Codex Sol. In SEB lo studente apre e riprende la prova con un mondo del docente, consulta traccia e modello logico e scarica il JSON v3. Testi approvati da Marco. Compatibilità con link e file v1 e v2, verifiche automatiche e collaudi in Chromium e Chrome superati. |
+
+**Prossimo passo** — Revisione incrociata di F05 di `mondi-docente-v1` con Claude Code Opus, effort `high`, poi F06. In alternativa, F15 facoltativa di `verifiche-v1` (QR del riepilogo) se Marco decide di farla, poi pubblicazione su sua richiesta, oppure F10 del piano `mondi-v1` (Sherlock Holmes: dominio, database e traccia, Claude Opus o Codex Sol). Restano da confermare la correzione delle uscite spurie in Dia e le prove di Stranger Things sul sito pubblicato con lo zaino aperto, l’anteprima nei servizi di condivisione e l’uso senza rete.
 
 ## Requisiti di Marco
 

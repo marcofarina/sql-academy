@@ -17,7 +17,7 @@ import { FEEDBACK_LABEL } from './examLabels.ts';
 import { ExerciseCatalog, SelectedExercises } from './ExerciseCatalog.tsx';
 import { PasswordField } from './PasswordField.tsx';
 import { TeacherWorldUpload, type PreparedWorld } from './TeacherWorldUpload.tsx';
-import { formatWorldHash, worldExamSuffix } from './mondo/examLink.ts';
+import { worldExamSuffix } from './mondo/examLink.ts';
 import { WORLD_MAX_GZIP_BYTES } from './mondo/format.ts';
 import { Segments, Stepper, Ticks } from './ui.tsx';
 import './verifica.css';
@@ -157,7 +157,8 @@ export function VerificaBuilder({ themes: allThemes }: { themes: Theme[] }) {
   let linkError = '';
   if (!invalid && (!signing || key)) {
     try {
-      const hash = world ? formatWorldHash(world.segment, worldExamSuffix(config, exercises, clean, key || undefined))
+      const hash = world ? formatRoute({ page: 'verifica-docente', segment: world.segment,
+          suffix: worldExamSuffix(config, exercises, clean, key || undefined) })
         : formatRoute({ page: 'verifica', themeId, code: signing ? `${code}~${key}` : code, ...(clean ? { title: clean } : {}) });
       link = `${window.location.origin}${window.location.pathname}${hash}`;
     } catch (error) {

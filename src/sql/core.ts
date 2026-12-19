@@ -15,6 +15,7 @@
 
 import type { Database, SqlJsStatic } from 'sql.js';
 import type { ResultSet, RunResult } from './engine.ts';
+import { resultBudget } from '../verifica/mondo/sqlBudget.ts';
 import type { Request, Response } from './protocol.ts';
 
 /** Massimo di insiemi di risultati restituiti per script. */
@@ -140,7 +141,8 @@ export function createCore(SQL: SqlJsStatic): Core {
         return { type: 'done', id };
       }
       case 'run':
-        return { type: 'result', id, result: runScript(opened(dbId).db, request.sql, request.maxRows) };
+        return { type: 'result', id, result: runScript(opened(dbId).db, request.sql, request.maxRows,
+          request.boundedResult ? resultBudget('Query', false) : undefined) };
       case 'export':
         return { type: 'exported', id, bytes: opened(dbId).db.export() };
       case 'reset': {

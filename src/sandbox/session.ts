@@ -120,7 +120,13 @@ export async function readTables(database: SqlDatabase): Promise<TableInfo[]> {
 /** Apre il database iniziale del tema e ne legge lo schema. */
 export async function openSandbox(engine: SqlEngine, source: DatabaseSource): Promise<Sandbox> {
   const database = await engine.open(source);
-  const tables = await readTables(database);
+  let tables: TableInfo[];
+  try {
+    tables = await readTables(database);
+  } catch (error) {
+    await database.close().catch(() => {});
+    throw error;
+  }
 
   return {
     tables,

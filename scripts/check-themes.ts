@@ -13,7 +13,7 @@ import { calcola } from '../src/er/layout.ts';
 import { checkTheme } from '../src/exercises/check.ts';
 import { checkLayoutCoherence, defaultLayout, drawingProblems, layoutDiagram } from '../src/logical/layout.ts';
 import { unscopedSelectors } from '../src/themes/cssScope.ts';
-import { PORTAL_PAGES } from '../src/routing/route.ts';
+import { isReservedThemeId } from '../src/routing/route.ts';
 import { readTables } from '../src/sandbox/session.ts';
 import { createNodeEngine } from '../src/sql/testing/nodeEngine.ts';
 import { WORLD_LEVELS, type ErDiagram, type Exercise, type LogicalLayout, type ThemeManifest } from '../src/themes/contract.ts';
@@ -39,7 +39,7 @@ try {
         throw new Error('theme.ts richiede un valore booleano per reserved');
       }
       if (manifest?.id !== folder) throw new Error('l’id del manifest è diverso dal nome della cartella');
-      if ((PORTAL_PAGES as readonly string[]).includes(folder)) throw new Error(`l’id «${folder}» è riservato a una pagina del portale`);
+      if (isReservedThemeId(folder)) throw new Error(`l’id «${folder}» è riservato a una pagina del portale`);
       if (!WORLD_LEVELS.includes(manifest.level)) {
         throw new Error(`theme.ts richiede un valore per level fra «${WORLD_LEVELS.join('», «')}»`);
       }

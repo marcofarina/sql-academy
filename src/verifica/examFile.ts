@@ -1,4 +1,4 @@
-/** Nome e contenuto del file della prova nel formato 2, con la firma se la prova la chiede. */
+/** Nome e contenuto del file della prova nei formati 2 e 3, con la firma se la prova la chiede. */
 import { REWARD } from '../points/points.ts';
 import { formatRoute } from '../routing/route.ts';
 import type { Exercise } from '../themes/contract.ts';
@@ -38,7 +38,7 @@ function fileEvent(event: LogEvent) {
 export function examPayload(
   attempt: Attempt, exam: Exam, exercises: readonly Exercise[], location: Pick<Location, 'origin' | 'pathname'>, userAgent: string,
 ) {
-  if (isOpen(attempt) || !attempt.chiusura) return;
+  if (isOpen(attempt) || !attempt.chiusura || (exam.mondo && !attempt.seb)) return;
   const { tema, codice, titolo, impronta, config } = exam;
   const { chiusura, chiusuraFinale, sblocco } = attempt;
   const deadline = deadlineOf(attempt, config);
@@ -46,8 +46,8 @@ export function examPayload(
   const byId = new Map(exercises.map((exercise) => [exercise.id, exercise]));
   return {
     formato: 'sql-academy-verifica',
-    versione: 2,
-    prova: { tema, codice, titolo, impronta, indirizzo: `${location.origin}${location.pathname}${route}` },
+    versione: exam.mondo ? 3 : 2,
+    prova: { tema, codice, titolo, impronta, indirizzo: `${location.origin}${location.pathname}${route}`, ...(exam.mondo ? { mondo: exam.mondo } : {}) },
     studente: attempt.studente,
     ambiente: { seb: attempt.seb, userAgent: attempt.userAgent ?? userAgent, ...(attempt.seb ? { nota: SEB_NOTE } : {}) },
     estrazione: attempt.seme === null ? null : { seme: attempt.seme },
@@ -83,5 +83,9 @@ export async function examFile(
   const firma = exam.config.signed && exam.chiave
     ? { algoritmo: SIGNATURE_ALGORITHM, valore: await signPayload(payload, exam.chiave, subtle) }
     : null;
-  return JSON.stringify({ ...payload, firma }, null, 2);
+  const json = JSON.stringify({ ...payload, firma }, null, exam.mondo ? undefined : 2);
+  if (exam.mondo && (payload.registro.length > 10_000 || new TextEncoder().encode(json).length > 2_000_000)) {
+    throw new RangeError('Il file supera i limiti del formato 3.');
+  }
+  return json;
 }

@@ -5,7 +5,14 @@ import { decodeVerifica, encodeVerifica, enough, splitVerificaLink, type Verific
 import { WORLD_MAX_HASH, WorldError, selectableKeyword } from './format.ts';
 import { checkWorldSegment } from './gzip.ts';
 
-const PREFIX = '#/verifica-docente/1/';
+export const WORLD_EXAM_PAGE = 'verifica-docente';
+const WORLD_EXAM_HASH = `#/${WORLD_EXAM_PAGE}`;
+const PREFIX = `${WORLD_EXAM_HASH}/1/`;
+
+/** Riconosce il segmento riservato senza suddividere o decodificare l’hash. */
+export function isWorldExamHash(hash: string): boolean {
+  return hash === WORLD_EXAM_HASH || hash.startsWith(`${WORLD_EXAM_HASH}/`);
+}
 
 export interface WorldExamCode {
   codice: string;

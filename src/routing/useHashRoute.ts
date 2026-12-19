@@ -1,5 +1,6 @@
 /** La pagina corrente e la sua provenienza nella navigazione della scheda. */
 import { useEffect, useState, useSyncExternalStore } from 'react';
+import { WORLD_EXAM_PAGE } from '../verifica/mondo/examLink.ts';
 import { canonicalHash, parseRoute, type Route } from './route.ts';
 
 let allowNavigation: ((next: Route) => boolean) | undefined;
@@ -25,16 +26,17 @@ function subscribe(onChange: () => void): () => void {
 const getHash = () => window.location.hash;
 
 /** Segue la rotta e ricorda l’indirizzo precedente fino alla prossima ricarica. */
-export function useHashRoute(): { route: Route; previousHash: string | null } {
+export function useHashRoute(): { route: Route; hash: string; previousHash: string | null } {
   const hash = useSyncExternalStore(subscribe, getHash);
   const canonical = canonicalHash(hash);
-  const address = canonical ?? (hash || '#/');
+  const route = parseRoute(canonical ?? hash);
+  const address = route.page === WORLD_EXAM_PAGE ? '#/verifica-docente' : canonical ?? (hash || '#/');
   const [navigation, setNavigation] = useState<{ address: string; previousHash: string | null }>(
     () => ({ address, previousHash: null }),
   );
-  const route = parseRoute(address);
   const stessaClassifica = route.page === 'classifica' && parseRoute(navigation.address).page === 'classifica';
-  const previousHash = navigation.address === address || stessaClassifica ? navigation.previousHash : navigation.address;
+  const previousHash = navigation.address === address || stessaClassifica
+    ? navigation.previousHash : navigation.address === '#/verifica-docente' ? null : navigation.address;
   // Correggere l’hash di questa stessa pagina non conta come una visita.
   if (navigation.address !== address) setNavigation({ address, previousHash });
 
@@ -45,5 +47,5 @@ export function useHashRoute(): { route: Route; previousHash: string | null } {
     }
   }, [canonical]);
 
-  return { route, previousHash };
+  return { route, hash, previousHash };
 }

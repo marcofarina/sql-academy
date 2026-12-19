@@ -2,7 +2,7 @@
 import { SQLite, sql } from '@codemirror/lang-sql';
 import { HighlightStyle, syntaxHighlighting } from '@codemirror/language';
 import { tags } from '@lezer/highlight';
-import { Compartment, Prec } from '@codemirror/state';
+import { Compartment, EditorState, Prec } from '@codemirror/state';
 import { keymap, placeholder } from '@codemirror/view';
 import { EditorView, basicSetup } from 'codemirror';
 import { useEffect, useRef } from 'react';
@@ -13,6 +13,7 @@ interface SqlEditorProps {
   tables: TableInfo[];
   onChange(value: string): void;
   onPaste?(characters: number): void;
+  acceptValue?(value: string): boolean;
   /** Chiamata con Ctrl+Invio (Cmd+Invio su Mac). */
   onRun(): void;
   label: string;
@@ -66,14 +67,14 @@ function insertLineBreak({ state, dispatch }: EditorView): boolean {
 }
 
 /** Editor SQL con evidenziazione, completamento di tabelle e colonne, esecuzione da tastiera. */
-export function SqlEditor({ initialValue, tables, onChange, onPaste, onRun, label }: SqlEditorProps) {
+export function SqlEditor({ initialValue, tables, onChange, onPaste, onRun, label, acceptValue }: SqlEditorProps) {
   const host = useRef<HTMLDivElement>(null);
   const view = useRef<EditorView>(null);
   const language = useRef(new Compartment());
-  const callbacks = useRef({ onChange, onPaste, onRun });
+  const callbacks = useRef({ onChange, onPaste, onRun, acceptValue });
 
   useEffect(() => {
-    callbacks.current = { onChange, onPaste, onRun };
+    callbacks.current = { onChange, onPaste, onRun, acceptValue };
   });
 
   useEffect(() => {
@@ -101,6 +102,10 @@ export function SqlEditor({ initialValue, tables, onChange, onPaste, onRun, labe
             },
           ]),
         ),
+        EditorState.changeFilter.of(transaction => {
+          const accept = callbacks.current.acceptValue;
+          return !accept || !transaction.docChanged || accept(transaction.newDoc.toString());
+        }),
         EditorView.updateListener.of((update) => {
           if (update.docChanged) callbacks.current.onChange(update.state.doc.toString());
         }),

@@ -44,7 +44,7 @@ export function resultBudget(field: string, catalog: boolean, previous?: Totals)
     },
     beforeRow(height: number, width: number) {
       if (height > maxRows) throw new WorldError(field, `Risultato oltre ${maxRows} righe.`);
-      total.cells = height * width;
+      total.cells += width;
       if (total.cells > maxCells) throw new WorldError(field, `Risultato oltre ${maxCells} celle.`);
       if (previous && previous.cells + total.cells > MAX_TOTAL_CELLS) {
         throw new WorldError(field, `Risultati attesi oltre ${MAX_TOTAL_CELLS} celle complessive.`);

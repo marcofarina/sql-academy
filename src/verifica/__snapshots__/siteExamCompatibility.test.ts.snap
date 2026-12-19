@@ -1,0 +1,467 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`mantiene link, impronta, file e firma dei mondi del sito (f) 1`] = `
+{
+  "impronta": "cf239ddc68da",
+  "json": "{
+  "formato": "sql-academy-verifica",
+  "versione": 2,
+  "prova": {
+    "tema": "star-wars",
+    "codice": "2.f.10.n.f.60.1",
+    "titolo": "Sala À",
+    "impronta": "cf239ddc68da",
+    "indirizzo": "https://sql.rainbowbits.cloud/#/star-wars/verifica/2.f.10.n.f.60.1/Sala%20%C3%80"
+  },
+  "studente": "Ada",
+  "ambiente": {
+    "seb": true,
+    "userAgent": "SEB",
+    "nota": "Il riconoscimento di Safe Exam Browser si può falsificare."
+  },
+  "estrazione": null,
+  "inizio": "2026-01-01T00:00:00.000Z",
+  "scadenza": "2026-01-01T00:10:00.000Z",
+  "chiusura": {
+    "at": "2026-01-01T00:00:01.000Z",
+    "motivo": "consegna"
+  },
+  "sblocco": null,
+  "chiusuraFinale": null,
+  "esercizi": [
+    {
+      "id": "ex-001",
+      "difficolta": "facile",
+      "premio": 10,
+      "allaChiusura": {
+        "query": "",
+        "esito": "vuoto"
+      },
+      "finale": null,
+      "verifiche": 0,
+      "suggerimenti": 0
+    }
+  ],
+  "punteggio": {
+    "allaChiusura": 0,
+    "finale": null,
+    "massimo": 10,
+    "soglia": 60,
+    "puntiDelSei": 6
+  },
+  "registro": [
+    {
+      "tipo": "inizio",
+      "seb": true,
+      "at": "2026-01-01T00:00:00.000Z"
+    },
+    {
+      "tipo": "consegna",
+      "at": "2026-01-01T00:00:01.000Z"
+    }
+  ],
+  "firma": {
+    "algoritmo": "HMAC-SHA256",
+    "valore": "aoMQG6DjbEYNU7rH5Z4e3Cbmn2PUDKof4T1J9REPe2E"
+  }
+}",
+  "link": "#/star-wars/verifica/2.f.10.n.f.60.1~AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/Sala%20%C3%80",
+}
+`;
+
+exports[`mantiene link, impronta, file e firma dei mondi del sito (fr) 1`] = `
+{
+  "impronta": "ba1a0d0b4abf",
+  "json": "{
+  "formato": "sql-academy-verifica",
+  "versione": 2,
+  "prova": {
+    "tema": "star-wars",
+    "codice": "2.f.10.n.fr.60.1",
+    "titolo": "Sala À",
+    "impronta": "ba1a0d0b4abf",
+    "indirizzo": "https://sql.rainbowbits.cloud/#/star-wars/verifica/2.f.10.n.fr.60.1/Sala%20%C3%80"
+  },
+  "studente": "Ada",
+  "ambiente": {
+    "seb": true,
+    "userAgent": "SEB",
+    "nota": "Il riconoscimento di Safe Exam Browser si può falsificare."
+  },
+  "estrazione": null,
+  "inizio": "2026-01-01T00:00:00.000Z",
+  "scadenza": "2026-01-01T00:10:00.000Z",
+  "chiusura": {
+    "at": "2026-01-01T00:00:01.000Z",
+    "motivo": "consegna"
+  },
+  "sblocco": {
+    "at": "2026-01-01T00:00:02.000Z"
+  },
+  "chiusuraFinale": {
+    "at": "2026-01-01T00:00:03.000Z",
+    "motivo": "consegna"
+  },
+  "esercizi": [
+    {
+      "id": "ex-001",
+      "difficolta": "facile",
+      "premio": 10,
+      "allaChiusura": {
+        "query": "",
+        "esito": "vuoto"
+      },
+      "finale": {
+        "query": "",
+        "esito": "vuoto"
+      },
+      "verifiche": 0,
+      "suggerimenti": 0
+    }
+  ],
+  "punteggio": {
+    "allaChiusura": 0,
+    "finale": 0,
+    "massimo": 10,
+    "soglia": 60,
+    "puntiDelSei": 6
+  },
+  "registro": [
+    {
+      "tipo": "inizio",
+      "seb": true,
+      "at": "2026-01-01T00:00:00.000Z"
+    },
+    {
+      "tipo": "consegna",
+      "at": "2026-01-01T00:00:01.000Z"
+    },
+    {
+      "tipo": "sblocco",
+      "at": "2026-01-01T00:00:02.000Z"
+    },
+    {
+      "tipo": "consegna",
+      "at": "2026-01-01T00:00:03.000Z"
+    }
+  ],
+  "firma": {
+    "algoritmo": "HMAC-SHA256",
+    "valore": "q4w09v6KZZRFnDHzGvlt__9WXPvxtBZn-kWyNj8Fs8c"
+  }
+}",
+  "link": "#/star-wars/verifica/2.f.10.n.fr.60.1~AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/Sala%20%C3%80",
+}
+`;
+
+exports[`mantiene link, impronta, file e firma dei mondi del sito (s) 1`] = `
+{
+  "impronta": "b2af70d602aa",
+  "json": "{
+  "formato": "sql-academy-verifica",
+  "versione": 2,
+  "prova": {
+    "tema": "star-wars",
+    "codice": "2.f.10.n.s.60.1",
+    "titolo": "",
+    "impronta": "b2af70d602aa",
+    "indirizzo": "https://sql.rainbowbits.cloud/#/star-wars/verifica/2.f.10.n.s.60.1"
+  },
+  "studente": "Ada",
+  "ambiente": {
+    "seb": true,
+    "userAgent": "SEB",
+    "nota": "Il riconoscimento di Safe Exam Browser si può falsificare."
+  },
+  "estrazione": null,
+  "inizio": "2026-01-01T00:00:00.000Z",
+  "scadenza": "2026-01-01T00:10:00.000Z",
+  "chiusura": {
+    "at": "2026-01-01T00:00:01.000Z",
+    "motivo": "consegna"
+  },
+  "sblocco": null,
+  "chiusuraFinale": null,
+  "esercizi": [
+    {
+      "id": "ex-001",
+      "difficolta": "facile",
+      "premio": 10,
+      "allaChiusura": {
+        "query": "",
+        "esito": "vuoto"
+      },
+      "finale": null,
+      "verifiche": 0,
+      "suggerimenti": 0
+    }
+  ],
+  "punteggio": {
+    "allaChiusura": 0,
+    "finale": null,
+    "massimo": 10,
+    "soglia": 60,
+    "puntiDelSei": 6
+  },
+  "registro": [
+    {
+      "tipo": "inizio",
+      "seb": true,
+      "at": "2026-01-01T00:00:00.000Z"
+    },
+    {
+      "tipo": "consegna",
+      "at": "2026-01-01T00:00:01.000Z"
+    }
+  ],
+  "firma": {
+    "algoritmo": "HMAC-SHA256",
+    "valore": "o5cfzDLRSqLY7zjSaUPKi5K-MEAKqbq2HgrxUqCs7ic"
+  }
+}",
+  "link": "#/star-wars/verifica/2.f.10.n.s.60.1~AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+}
+`;
+
+exports[`mantiene link, impronta, file e firma dei mondi del sito (sr) 1`] = `
+{
+  "impronta": "1c7569ae9e54",
+  "json": "{
+  "formato": "sql-academy-verifica",
+  "versione": 2,
+  "prova": {
+    "tema": "star-wars",
+    "codice": "2.f.10.n.sr.60.1",
+    "titolo": "",
+    "impronta": "1c7569ae9e54",
+    "indirizzo": "https://sql.rainbowbits.cloud/#/star-wars/verifica/2.f.10.n.sr.60.1"
+  },
+  "studente": "Ada",
+  "ambiente": {
+    "seb": true,
+    "userAgent": "SEB",
+    "nota": "Il riconoscimento di Safe Exam Browser si può falsificare."
+  },
+  "estrazione": null,
+  "inizio": "2026-01-01T00:00:00.000Z",
+  "scadenza": "2026-01-01T00:10:00.000Z",
+  "chiusura": {
+    "at": "2026-01-01T00:00:01.000Z",
+    "motivo": "consegna"
+  },
+  "sblocco": {
+    "at": "2026-01-01T00:00:02.000Z"
+  },
+  "chiusuraFinale": {
+    "at": "2026-01-01T00:00:03.000Z",
+    "motivo": "consegna"
+  },
+  "esercizi": [
+    {
+      "id": "ex-001",
+      "difficolta": "facile",
+      "premio": 10,
+      "allaChiusura": {
+        "query": "",
+        "esito": "vuoto"
+      },
+      "finale": {
+        "query": "",
+        "esito": "vuoto"
+      },
+      "verifiche": 0,
+      "suggerimenti": 0
+    }
+  ],
+  "punteggio": {
+    "allaChiusura": 0,
+    "finale": 0,
+    "massimo": 10,
+    "soglia": 60,
+    "puntiDelSei": 6
+  },
+  "registro": [
+    {
+      "tipo": "inizio",
+      "seb": true,
+      "at": "2026-01-01T00:00:00.000Z"
+    },
+    {
+      "tipo": "consegna",
+      "at": "2026-01-01T00:00:01.000Z"
+    },
+    {
+      "tipo": "sblocco",
+      "at": "2026-01-01T00:00:02.000Z"
+    },
+    {
+      "tipo": "consegna",
+      "at": "2026-01-01T00:00:03.000Z"
+    }
+  ],
+  "firma": {
+    "algoritmo": "HMAC-SHA256",
+    "valore": "71WHUJ9lCcmPPmCoOegNKs8VPCGIn5FUHJGr3YgPTig"
+  }
+}",
+  "link": "#/star-wars/verifica/2.f.10.n.sr.60.1~AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+}
+`;
+
+exports[`mantiene link, impronta, file e firma dei mondi del sito (t) 1`] = `
+{
+  "impronta": "a4fd47e1acd9",
+  "json": "{
+  "formato": "sql-academy-verifica",
+  "versione": 2,
+  "prova": {
+    "tema": "star-wars",
+    "codice": "2.e.10.n.t.60.1-0-0.c6",
+    "titolo": "Sala À",
+    "impronta": "a4fd47e1acd9",
+    "indirizzo": "https://sql.rainbowbits.cloud/#/star-wars/verifica/2.e.10.n.t.60.1-0-0.c6/Sala%20%C3%80"
+  },
+  "studente": "Ada",
+  "ambiente": {
+    "seb": true,
+    "userAgent": "SEB",
+    "nota": "Il riconoscimento di Safe Exam Browser si può falsificare."
+  },
+  "estrazione": {
+    "seme": 42
+  },
+  "inizio": "2026-01-01T00:00:00.000Z",
+  "scadenza": "2026-01-01T00:10:00.000Z",
+  "chiusura": {
+    "at": "2026-01-01T00:00:01.000Z",
+    "motivo": "consegna"
+  },
+  "sblocco": null,
+  "chiusuraFinale": null,
+  "esercizi": [
+    {
+      "id": "ex-021",
+      "difficolta": "facile",
+      "premio": 10,
+      "allaChiusura": {
+        "query": "",
+        "esito": "vuoto"
+      },
+      "finale": null,
+      "verifiche": 0,
+      "suggerimenti": 0
+    }
+  ],
+  "punteggio": {
+    "allaChiusura": 0,
+    "finale": null,
+    "massimo": 10,
+    "soglia": 60,
+    "puntiDelSei": 6
+  },
+  "registro": [
+    {
+      "tipo": "inizio",
+      "seb": true,
+      "at": "2026-01-01T00:00:00.000Z"
+    },
+    {
+      "tipo": "consegna",
+      "at": "2026-01-01T00:00:01.000Z"
+    }
+  ],
+  "firma": {
+    "algoritmo": "HMAC-SHA256",
+    "valore": "Slez6yGh0Iayy_UE6xpLH8vQQ-MY_NID4jpuhkpl4HY"
+  }
+}",
+  "link": "#/star-wars/verifica/2.e.10.n.t.60.1-0-0.c6~AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/Sala%20%C3%80",
+}
+`;
+
+exports[`mantiene link, impronta, file e firma dei mondi del sito (tr) 1`] = `
+{
+  "impronta": "48fc6b868c54",
+  "json": "{
+  "formato": "sql-academy-verifica",
+  "versione": 2,
+  "prova": {
+    "tema": "star-wars",
+    "codice": "2.e.10.n.tr.60.1-0-0.c6",
+    "titolo": "Sala À",
+    "impronta": "48fc6b868c54",
+    "indirizzo": "https://sql.rainbowbits.cloud/#/star-wars/verifica/2.e.10.n.tr.60.1-0-0.c6/Sala%20%C3%80"
+  },
+  "studente": "Ada",
+  "ambiente": {
+    "seb": true,
+    "userAgent": "SEB",
+    "nota": "Il riconoscimento di Safe Exam Browser si può falsificare."
+  },
+  "estrazione": {
+    "seme": 42
+  },
+  "inizio": "2026-01-01T00:00:00.000Z",
+  "scadenza": "2026-01-01T00:10:00.000Z",
+  "chiusura": {
+    "at": "2026-01-01T00:00:01.000Z",
+    "motivo": "consegna"
+  },
+  "sblocco": {
+    "at": "2026-01-01T00:00:02.000Z"
+  },
+  "chiusuraFinale": {
+    "at": "2026-01-01T00:00:03.000Z",
+    "motivo": "consegna"
+  },
+  "esercizi": [
+    {
+      "id": "ex-021",
+      "difficolta": "facile",
+      "premio": 10,
+      "allaChiusura": {
+        "query": "",
+        "esito": "vuoto"
+      },
+      "finale": {
+        "query": "",
+        "esito": "vuoto"
+      },
+      "verifiche": 0,
+      "suggerimenti": 0
+    }
+  ],
+  "punteggio": {
+    "allaChiusura": 0,
+    "finale": 0,
+    "massimo": 10,
+    "soglia": 60,
+    "puntiDelSei": 6
+  },
+  "registro": [
+    {
+      "tipo": "inizio",
+      "seb": true,
+      "at": "2026-01-01T00:00:00.000Z"
+    },
+    {
+      "tipo": "consegna",
+      "at": "2026-01-01T00:00:01.000Z"
+    },
+    {
+      "tipo": "sblocco",
+      "at": "2026-01-01T00:00:02.000Z"
+    },
+    {
+      "tipo": "consegna",
+      "at": "2026-01-01T00:00:03.000Z"
+    }
+  ],
+  "firma": {
+    "algoritmo": "HMAC-SHA256",
+    "valore": "oxeTrxGSPQ8hzzHugcjb-vCiSLq0tZWO_Nc3ose_4Mw"
+  }
+}",
+  "link": "#/star-wars/verifica/2.e.10.n.tr.60.1-0-0.c6~AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/Sala%20%C3%80",
+}
+`;

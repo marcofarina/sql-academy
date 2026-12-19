@@ -4,6 +4,7 @@ import { THEME_ID_PATTERN } from '../themes/contract.ts';
 import { isOpen, reduceAttempt, startAttempt, type Action, type Attempt, type AttemptContext, type AttemptView } from './attempt.ts';
 import { advanceAttempt, type AttemptAction, type GradeQuery } from './grading.ts';
 import { decodeVerifica, encodeVerifica, type Verifica } from './link.ts';
+import { limitWorldLog, worldQueryFits } from './mondo/attemptLimits.ts';
 import { object, validAttempt } from './savedAttempt.ts';
 import type { Exam } from './selection.ts';
 
@@ -25,6 +26,8 @@ export interface ExamArchive {
   hidden: readonly Attempt[];
   /** Copia letta dall’archivio, per rilevare modifiche e cancellazioni prima di scrivere. */
   text: string | null;
+  /** L’impronta breve è già occupata da una prova con un’altra identità. */
+  conflict?: true;
 }
 
 function readSavedExam(text: string | null): { saved: SavedExam; config: Verifica } | undefined {
@@ -58,8 +61,9 @@ export function loadExam(
   try {
     const text = storage?.getItem(PREFIX + exam.impronta) ?? null;
     const data = readSavedExam(text);
-    if (!data || data.saved.tema !== exam.tema || data.saved.codice !== exam.codice || data.saved.titolo !== exam.titolo) {
-      return { attempts: [], hidden: [], text };
+    if (!data) return { attempts: [], hidden: [], text };
+    if (data.saved.tema !== exam.tema || data.saved.codice !== exam.codice || data.saved.titolo !== exam.titolo) {
+      return { attempts: [], hidden: [], text, conflict: true };
     }
     const kept = data.saved.tentativi.filter(
       (value): value is Attempt => validAttempt(value, data.config) && !isExpired(value, now),
@@ -85,7 +89,7 @@ function writeAttempt(
 ): ExamArchive | undefined {
   const attempts = [...archive.attempts];
   attempts[index] = view.attempt;
-  if (attempts.filter(isOpen).length > 1) return;
+  if (archive.conflict || attempts.filter(isOpen).length > 1) return;
   const { tema, codice, titolo, impronta } = exam;
   const key = PREFIX + impronta;
   try {
@@ -105,7 +109,7 @@ export function beginExamAttempt(
   storage: Storage | null, exam: Exam, archive: ExamArchive, exercises: AttemptContext['exercises'],
   student: { name: string; seb: boolean; seed: number | null; userAgent?: string }, at: number,
 ) {
-  if (archive.attempts.some(isOpen)) return;
+  if (archive.attempts.some(isOpen) || (exam.mondo && (!student.seb || student.name.length > 200))) return;
   const view = startAttempt({ config: exam.config, exercises }, student.name, student.seb, student.seed, at, student.userAgent);
   if (!view) return;
   const index = archive.attempts.length;
@@ -120,14 +124,16 @@ export function saveExamAction(
 ) {
   if (archive.attempts[index] !== view.attempt) return;
   if (action.tipo === 'sblocco' && archive.attempts.some(isOpen)) return;
+  if (exam.mondo && 'query' in action && !worldQueryFits(action.query)) return { archive, view };
   const next = reduceAttempt(view, action, at, { config: exam.config, exercises });
   return saveTransition(storage, exam, archive, index, view, next);
 }
 
 function saveTransition(storage: Storage | null, exam: Exam, archive: ExamArchive, index: number, view: AttemptView, next: AttemptView) {
   if (next === view) return { archive, view };
-  const saved = writeAttempt(storage, exam, archive, index, next);
-  if (saved) return { archive: saved, view: next };
+  const viewToSave = exam.mondo ? { ...next, attempt: limitWorldLog(next.attempt) } : next;
+  const saved = writeAttempt(storage, exam, archive, index, viewToSave);
+  return saved ? { archive: saved, view: viewToSave } : undefined;
 }
 
 /** Applica un evento ed esegue l’eventuale correzione prima di salvare la chiusura. */
@@ -154,7 +160,7 @@ export function clearExams(storage: Storage | null): void {
 }
 
 /** All’avvio elimina i tentativi scaduti e le chiavi vuote del formato corrente. */
-export function pruneExams(storage: Storage | null, now: number): void {
+export function pruneExams(storage: Storage | null, now: number, exam?: Exam): void {
   if (!storage) return;
   try {
     for (const key of storageKeys(storage)) {
@@ -162,6 +168,8 @@ export function pruneExams(storage: Storage | null, now: number): void {
       const text = storage.getItem(key);
       const data = readSavedExam(text);
       if (!data) continue;
+      if (exam && key === PREFIX + exam.impronta &&
+        (data.saved.tema !== exam.tema || data.saved.codice !== exam.codice || data.saved.titolo !== exam.titolo)) continue;
       const attempts = data.saved.tentativi.filter((value) => validAttempt(value, data.config) && !isExpired(value, now));
       if (storage.getItem(key) !== text) continue;
       if (attempts.length === 0) storage.removeItem(key);

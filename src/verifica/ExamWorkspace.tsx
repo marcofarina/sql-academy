@@ -8,8 +8,7 @@ import { SchemaPanel } from '../sandbox/SchemaPanel.tsx';
 import { SqlEditor } from '../sandbox/SqlEditor.tsx';
 import { SqlErrorNotice } from '../sandbox/SqlErrorNotice.tsx';
 import type { TableInfo } from '../sandbox/session.ts';
-import { engine } from '../sql/browser.ts';
-import { SqlError, SqlTimeoutError, type DatabaseSource, type ResultSet } from '../sql/engine.ts';
+import { SqlError, SqlTimeoutError, type DatabaseSource, type ResultSet, type SqlEngine } from '../sql/engine.ts';
 import type { Exercise } from '../themes/contract.ts';
 import { DIFFICULTY_LABEL } from '../training/exercises.ts';
 import { HINT_LABEL, answerStatus } from './examLabels.ts';
@@ -17,6 +16,7 @@ import { Ticks } from './ui.tsx';
 import type { Answer } from './attempt.ts';
 import { examVerdict } from './grading.ts';
 import type { Verifica } from './link.ts';
+import { worldQueryFits } from './mondo/attemptLimits.ts';
 import type { useExam } from './useExam.ts';
 
 const LIMIT = 200;
@@ -35,10 +35,10 @@ const VERIFIED_MESSAGE = {
   modifica: 'Hai modificato la risposta dopo la verifica. Conta la query che lasci nell’editor.',
 };
 
-async function runQuery(source: DatabaseSource, query: string): Promise<ResultSet | null> {
-  const db = await engine.open(source);
+async function runQuery(sql: SqlEngine, source: DatabaseSource, query: string): Promise<ResultSet | null> {
+  const db = await sql.open(source);
   try {
-    return (await db.run(query, { maxRows: LIMIT })).resultSets.at(-1) ?? null;
+    return (await db.run(query, { maxRows: LIMIT, boundedResult: source.boundedResult })).resultSets.at(-1) ?? null;
   } finally {
     await db.close();
   }
@@ -49,9 +49,9 @@ function preview(result: ResultSet): ResultSet {
 }
 
 /** Il controllo degli aiuti e degli esiti appartiene solo al tentativo della prova. */
-export function ExamWorkspace({ exercise, answer, index, ids, config, source, tables, databaseReady, showExpected, dispatch }: {
+export function ExamWorkspace({ exercise, answer, index, ids, config, source, sql, tables, databaseReady, showExpected, dispatch }: {
   exercise: Exercise; answer: Readonly<Answer>; index: number; ids: string[]; config: Verifica;
-  source: DatabaseSource; tables: TableInfo[] | undefined; databaseReady: boolean; showExpected: boolean;
+  source: DatabaseSource; sql: SqlEngine; tables: TableInfo[] | undefined; databaseReady: boolean; showExpected: boolean;
   dispatch: ReturnType<typeof useExam>['dispatch'];
 }) {
   const [output, setOutput] = useState<Output>();
@@ -67,12 +67,12 @@ export function ExamWorkspace({ exercise, answer, index, ids, config, source, ta
   useEffect(() => {
     if (!databaseReady || !showExpected || expectedResult !== undefined) return;
     let active = true;
-    void runQuery(source, exercise.expectedQuery).then(
+    void runQuery(sql, source, exercise.expectedQuery).then(
       (result) => { if (active) setExpectedResult(result); },
       () => { if (active) setExpectedResult(null); },
     );
     return () => { active = false; };
-  }, [databaseReady, exercise.expectedQuery, expectedResult, showExpected, source]);
+  }, [databaseReady, exercise.expectedQuery, expectedResult, showExpected, source, sql]);
 
   async function perform(verify: boolean) {
     if (!databaseReady || working.current || !draft.current.trim()) return;
@@ -81,12 +81,12 @@ export function ExamWorkspace({ exercise, answer, index, ids, config, source, ta
     const query = draft.current;
     try {
       if (verify) {
-        const { verdict, student, expected } = await verifyAnswer(engine, source, exercise.expectedQuery, query);
+        const { verdict, student, expected } = await verifyAnswer(sql, source, exercise.expectedQuery, query);
         if (config.feedback === 't' && (showExpected || verdict.kind !== 'correct')) setExpectedResult(preview(expected));
         dispatch({ tipo: 'verifica', esercizio: exercise.id, query, esito: examVerdict(verdict) });
         setOutput(verdict.kind === 'error' ? { sqlError: verdict.message } : { result: student && preview(student) });
       } else {
-        setOutput({ result: await runQuery(source, query) });
+        setOutput({ result: await runQuery(sql, source, query) });
       }
     } catch (error) {
       if (error instanceof SqlError) setOutput({ sqlError: error.message });
@@ -128,13 +128,14 @@ export function ExamWorkspace({ exercise, answer, index, ids, config, source, ta
         )}
       </article>
       <section className="exam-work" aria-label="Risposta SQL">
-        <SqlEditor initialValue={answer.query} tables={tables ?? EMPTY_TABLES} label="La tua risposta"
+        <SqlEditor acceptValue={source.boundedResult ? worldQueryFits : undefined} initialValue={answer.query} tables={tables ?? EMPTY_TABLES} label="La tua risposta"
           onChange={(query) => {
             draft.current = query;
             dispatch({ tipo: 'query', esercizio: exercise.id, query });
           }}
           onPaste={(caratteri) => dispatch({ tipo: 'incolla', esercizio: exercise.id, caratteri })}
           onRun={() => void perform(false)} />
+        {source.boundedResult && <p className="v-note">Ogni risposta può contenere fino a 10.000 caratteri e fino a 20 kB nel file della prova.</p>}
         <div className="exam-editor-actions">
           <button type="button" className="primary" onClick={() => void perform(false)} disabled={!canRun}><Icon name="circle-play" /> Esegui</button>
           {config.feedback !== 'f' && (

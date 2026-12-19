@@ -58,9 +58,9 @@ export function ExamDesktopNotice({ title, themeTitle, count, minutes, started }
 }
 
 /** Mostra le regole del link e raccoglie il nome prima di chiedere lo schermo intero. */
-export function ExamInstructions({ title, themeTitle, config, exercises, seb, busy, error, onStart }: {
+export function ExamInstructions({ title, themeTitle, config, exercises, hasEr, world, seb, busy, error, onStart }: {
   title: string; themeTitle: string; config: Verifica; exercises: readonly Exercise[];
-  seb: boolean; busy: boolean; error: string; onStart(name: string): void;
+  hasEr: boolean; world: boolean; seb: boolean; busy: boolean; error: string; onStart(name: string): void;
 }) {
   const [name, setName] = useState('');
   const selection = selectExamExercises(config, exercises, config.mode === 'e' ? 0 : null);
@@ -77,7 +77,9 @@ export function ExamInstructions({ title, themeTitle, config, exercises, seb, bu
     ...(seb ? [] : [
       ['expand', <>La prova si svolge <strong>a schermo intero</strong>. Se esci, passi a un’altra finestra o ricarichi la pagina, la prova si copre e l’uscita <strong>si registra</strong> con l’ora e la durata. Il docente la vede nel riepilogo.</>],
     ] as const),
-    ['entity-relationship', <>Puoi consultare la traccia, lo schema ER e il modello logico. Il resto del sito resta chiuso fino alla fine.</>],
+    [hasEr ? 'entity-relationship' : 'table', <>
+      {hasEr ? 'Puoi consultare la traccia, lo schema ER e il modello logico.' : 'Puoi consultare la traccia e il modello logico.'} Il resto del sito resta chiuso fino alla fine.
+    </>],
     ['terminal-window', <>Le query si salvano in questo browser mentre scrivi.{!seb && ' Se la pagina si chiude, riapri lo stesso link qui e riprendi da dove eri.'} Se cade la rete, non ricaricare la pagina: continua nella stessa scheda.</>],
     ...(config.feedback === 'f' ? [] : [
       ['circle-check', <><strong>Verifica</strong> controlla se il risultato è corretto.{config.feedback === 't' && ' Se la verifica non dà un esito corretto, compare anche il risultato atteso, che resta visibile per quell’esercizio.'} Il docente vede quante volte hai premuto «Verifica» per ogni esercizio.</>],
@@ -117,7 +119,7 @@ export function ExamInstructions({ title, themeTitle, config, exercises, seb, bu
           }}>
             <h2 id="exam-start-title" className="v-sr-only">Chi sei</h2>
             <label htmlFor="exam-student">Nome e cognome</label>
-            <input id="exam-student" className="v-field" autoComplete="name" placeholder="Luke Skywalker" value={name}
+            <input id="exam-student" className="v-field" autoComplete="name" maxLength={world ? 200 : undefined} placeholder={world ? undefined : "Luke Skywalker"} value={name}
               onChange={(event) => setName(event.target.value)} aria-describedby="exam-name-info" />
             <p id="exam-name-info">Il nome resta solo in questo browser e nel file della prova, e {config.minutes ? 'il tempo parte' : 'la prova comincia'} quando premi il pulsante.</p>
             {seb && <p className="v-callout" data-tone="success"><Icon name="shield-check" /><span>Sei in Safe Exam Browser: la prova non chiede lo schermo intero.</span></p>}

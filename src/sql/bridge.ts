@@ -64,6 +64,8 @@ export function createEngine(spawn: SpawnWorker, options: EngineOptions = {}): S
 
   let worker: WorkerHandle | null = null;
   let ready: Promise<WorkerHandle> | null = null;
+  let cancelBoot: ((reason: Error) => void) | undefined;
+  let disposed = false;
   let nextRequestId = 1;
   let nextDbId = 1;
   const pending = new Map<number, Pending>();
@@ -74,6 +76,7 @@ export function createEngine(spawn: SpawnWorker, options: EngineOptions = {}): S
 
   /** Termina il worker e rifiuta tutte le richieste in corso. */
   function kill(reason: Error): void {
+    cancelBoot?.(reason);
     worker?.terminate();
     worker = null;
     ready = null;
@@ -86,14 +89,18 @@ export function createEngine(spawn: SpawnWorker, options: EngineOptions = {}): S
   }
 
   function ensureWorker(): Promise<WorkerHandle> {
+    if (disposed) return Promise.reject(new EngineError('Motore SQL chiuso'));
     if (ready) return ready;
 
     ready = new Promise<WorkerHandle>((resolve, reject) => {
-      const fail = (error: Error) => {
+      cancelBoot = (error) => {
         clearTimeout(bootTimer);
+        cancelBoot = undefined;
+        reject(error);
+      };
+      const fail = (error: Error) => {
         // Un evento di un worker già sostituito non deve toccare quello nuovo.
         if (worker === spawned) kill(error);
-        reject(error);
       };
       const bootTimer: Timer = setTimeout(
         () => fail(new EngineError('Tempo scaduto nel caricamento del motore SQL')),
@@ -101,8 +108,10 @@ export function createEngine(spawn: SpawnWorker, options: EngineOptions = {}): S
       );
       const spawned = spawn({
         onMessage(response) {
+          if (worker !== spawned) return;
           if (response.type === 'ready') {
             clearTimeout(bootTimer);
+            cancelBoot = undefined;
             resolve(spawned);
           } else if (response.type === 'boot-error') {
             fail(new EngineError(`Caricamento del motore SQL fallito: ${response.message}`));
@@ -128,6 +137,7 @@ export function createEngine(spawn: SpawnWorker, options: EngineOptions = {}): S
   /** Invia una richiesta e fa partire il watchdog. Un errore di SQLite diventa `SqlError`. */
   async function request(body: RequestBody, timeoutMs: number): Promise<Response> {
     const target = await ensureWorker();
+    if (target !== worker) throw new EngineError('Worker SQL non disponibile');
     const response = await new Promise<Response>((resolve, reject) => {
       const id = nextRequestId++;
       const timer = setTimeout(() => kill(new SqlTimeoutError(timeoutMs)), timeoutMs);
@@ -177,7 +187,7 @@ export function createEngine(spawn: SpawnWorker, options: EngineOptions = {}): S
         async run(sql, runOptions = {}) {
           await ensureOpen(dbId);
           const response = await request(
-            { type: 'run', dbId, sql, maxRows: runOptions.maxRows ?? defaultMaxRows },
+            { type: 'run', dbId, sql, maxRows: runOptions.maxRows ?? defaultMaxRows, boundedResult: runOptions.boundedResult },
             runOptions.timeoutMs ?? defaultTimeoutMs,
           );
           return (response as Extract<Response, { type: 'result' }>).result satisfies RunResult;
@@ -202,6 +212,8 @@ export function createEngine(spawn: SpawnWorker, options: EngineOptions = {}): S
     },
 
     dispose() {
+      disposed = true;
+      sources.clear();
       kill(new EngineError('Motore SQL chiuso'));
     },
   };

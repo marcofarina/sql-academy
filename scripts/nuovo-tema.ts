@@ -1,6 +1,6 @@
 /** Genera uno scheletro provvisorio di tema, senza sovrascrivere cartelle esistenti. */
 import { mkdirSync, writeFileSync } from 'node:fs';
-import { PORTAL_PAGES } from '../src/routing/route.ts';
+import { isReservedThemeId } from '../src/routing/route.ts';
 import { THEME_ID_PATTERN } from '../src/themes/contract.ts';
 
 const [id, ...extra] = process.argv.slice(2);
@@ -8,7 +8,7 @@ if (!id || extra.length || !THEME_ID_PATTERN.test(id)) {
   console.error('Indica un solo id: minuscole, cifre e trattini interni. Uso: npm run nuovo-tema -- <id>');
   process.exit(1);
 }
-if ((PORTAL_PAGES as readonly string[]).includes(id)) {
+if (isReservedThemeId(id)) {
   console.error(`L’id «${id}» è riservato a una pagina del portale.`);
   process.exit(1);
 }

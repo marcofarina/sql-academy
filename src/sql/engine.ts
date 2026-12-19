@@ -32,6 +32,8 @@ export interface RunResult {
 export interface RunOptions {
   /** Massimo di righe restituite per ogni insieme di risultati. */
   maxRows?: number;
+  /** Applica il budget dei risultati dei mondi del docente prima del trasferimento. */
+  boundedResult?: boolean;
   /** Tempo massimo prima che il watchdog interrompa l’esecuzione. */
   timeoutMs?: number;
 }
@@ -42,6 +44,8 @@ export interface DatabaseSource {
   key: string;
   /** Istruzioni SQL che creano tabelle e dati. */
   script: string;
+  /** Limita le risposte SQL della prova, separatamente dalle letture di catalogo. */
+  boundedResult?: boolean;
 }
 
 /**

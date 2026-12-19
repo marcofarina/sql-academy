@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { engine } from '../sql/browser.ts';
+import type { SqlEngine } from '../sql/engine.ts';
 import type { Theme } from '../themes/contract.ts';
 import { openSandbox, type Sandbox, type SandboxOutcome } from './session.ts';
 
@@ -21,7 +22,7 @@ export interface SandboxController {
  * La sandbox del tema: aperta quando il tema si apre, chiusa quando lo si lascia.
  * Chi la usa monta un componente nuovo per ogni tema (`key`), così lo stato non passa da un tema all’altro.
  */
-export function useSandbox(theme: Theme): SandboxController {
+export function useSandbox(theme: Theme, sql: SqlEngine = engine): SandboxController {
   const [state, setState] = useState<SandboxState>({ status: 'loading' });
   const [outcome, setOutcome] = useState<SandboxOutcome>();
   const [busy, setBusy] = useState(false);
@@ -31,7 +32,8 @@ export function useSandbox(theme: Theme): SandboxController {
     let opened: Sandbox | undefined;
     (async () => {
       const script = await theme.loadDatabaseScript();
-      opened = await openSandbox(engine, { key: theme.manifest.id, script });
+      if (cancelled) return;
+      opened = await openSandbox(sql, { key: theme.manifest.id, script });
       if (cancelled) await opened.close();
       else setState({ status: 'ready', sandbox: opened });
     })().catch((error: unknown) => {
@@ -41,7 +43,7 @@ export function useSandbox(theme: Theme): SandboxController {
       cancelled = true;
       void opened?.close().catch(() => {});
     };
-  }, [theme]);
+  }, [theme, sql]);
 
   const perform = useCallback(
     (action: (sandbox: Sandbox) => Promise<SandboxOutcome>) => {

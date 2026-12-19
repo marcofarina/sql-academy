@@ -5,7 +5,7 @@ import { Icon } from '../icons/Icon.tsx';
 import { LogicalSection } from '../logical/LogicalSection.tsx';
 import type { SandboxController } from '../sandbox/useSandbox.ts';
 import { chooseSiteScheme, useSiteScheme } from '../scheme/siteScheme.ts';
-import type { DatabaseSource } from '../sql/engine.ts';
+import type { DatabaseSource, SqlEngine } from '../sql/engine.ts';
 import type { Exercise, Theme } from '../themes/contract.ts';
 import { TraceText } from '../trace/TraceSection.tsx';
 import { DIFFICULTY_LABEL } from '../training/exercises.ts';
@@ -92,8 +92,8 @@ function ZoomDialog({ title, onClose, children }: { title: string; onClose(): vo
 }
 
 /** Mostra l’esercizio attivo, con i riferimenti del tema consultabili nella stessa pagina. */
-export function ExamRoom({ theme, title, exam, exercises, source, schema, controller, view }: {
-  theme: Theme; title: string; exam: Exam; exercises: readonly Exercise[]; source: DatabaseSource;
+export function ExamRoom({ theme, title, exam, exercises, source, sql, hasEr, schema, controller, view }: {
+  theme: Theme; title: string; exam: Exam; exercises: readonly Exercise[]; source: DatabaseSource; sql: SqlEngine; hasEr: boolean;
   schema: SandboxController; controller: ReturnType<typeof useExam>; view: AttemptView;
 }) {
   const { dispatch, now, closing, enter, covered } = controller;
@@ -149,7 +149,7 @@ export function ExamRoom({ theme, title, exam, exercises, source, schema, contro
             })}
           </nav>
           <div className="exam-reference-buttons" role="group" aria-label="Consulta">
-            {REFERENCE_KEYS.map((key) => (
+            {REFERENCE_KEYS.filter(key => key !== 'er' || hasEr).map((key) => (
               <button type="button" className="v-tertiary" key={key} aria-label={REFERENCES[key].title} aria-pressed={reference === key}
                 onClick={(event) => {
                   if (reference === key) closePanel();
@@ -192,7 +192,7 @@ export function ExamRoom({ theme, title, exam, exercises, source, schema, contro
         {schema.state.status === 'failed' && <p className="notice notice-error" role="alert">Il database non si è aperto. Ricarica la pagina per riprovare.</p>}
         <ExamWorkspace key={id} exercise={exercise} answer={answerOf(attempt, id)} index={index} ids={ids} config={exam.config}
           showExpected={expectedTableSeen(exam.config.feedback, attempt.registro, id)}
-          source={source} tables={tables} databaseReady={schema.state.status === 'ready'} dispatch={dispatch} />
+          source={source} sql={sql} tables={tables} databaseReady={schema.state.status === 'ready'} dispatch={dispatch} />
         {referenceVisible && (
           <aside className="exam-reference" role="dialog" aria-modal="false" aria-labelledby="exam-reference-title">
             <header><h2 id="exam-reference-title">{REFERENCES[reference].title}</h2>

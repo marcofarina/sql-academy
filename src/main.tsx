@@ -5,6 +5,7 @@ import { avviaClassifica } from './classifica/invio.ts';
 import { startOfflineUpdates } from './offline/updates.ts';
 import { startSiteScheme } from './scheme/siteScheme.ts';
 import { ordinaryThemes } from './themes/registry.ts';
+import { isWorldExamHash } from './verifica/mondo/examLink.ts';
 import { pruneExams } from './verifica/storage.ts';
 import { storageDi } from './zaino/area.ts';
 import './zaino/sezione.ts';
@@ -23,7 +24,7 @@ avviaClassifica(
 );
 
 startOfflineUpdates();
-pruneExams(storageDi('local'), Date.now());
+if (!isWorldExamHash(window.location.hash)) pruneExams(storageDi('local'), Date.now());
 
 // Schema delle pagine fuori dai temi: va applicato prima del primo disegno.
 startSiteScheme();

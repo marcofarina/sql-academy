@@ -47,12 +47,13 @@ export class ExerciseError extends Error {
  * Rifiuta con `ExerciseError` se non dà un risultato confrontabile.
  */
 export async function runExpected(
-  db: { run: (sql: string, options: { maxRows: number }) => Promise<{ resultSets: ResultSet[] }> },
+  db: { run: (sql: string, options: { maxRows: number; boundedResult?: boolean }) => Promise<{ resultSets: ResultSet[] }> },
   expectedQuery: string,
+  boundedResult?: boolean,
 ): Promise<ResultSet> {
   let expected: ResultSet | undefined;
   try {
-    expected = (await db.run(expectedQuery, { maxRows: VERIFY_MAX_ROWS })).resultSets.at(-1);
+    expected = (await db.run(expectedQuery, { maxRows: VERIFY_MAX_ROWS, boundedResult })).resultSets.at(-1);
   } catch (error) {
     if (error instanceof SqlError) {
       throw new ExerciseError(`la query attesa dà errore: ${error.message}`, { cause: error });
@@ -81,12 +82,12 @@ export async function verifyAnswer(
 ): Promise<Verification> {
   const db = await engine.open(source);
   try {
-    const expected = await runExpected(db, expectedQuery);
+    const expected = await runExpected(db, expectedQuery, source.boundedResult);
     await db.reset();
 
     let student: ResultSet | null;
     try {
-      student = (await db.run(studentSql, { maxRows: VERIFY_MAX_ROWS })).resultSets.at(-1) ?? null;
+      student = (await db.run(studentSql, { maxRows: VERIFY_MAX_ROWS, boundedResult: source.boundedResult })).resultSets.at(-1) ?? null;
     } catch (error) {
       if (error instanceof SqlError) return { verdict: { kind: 'error', message: error.message }, student: null, expected };
       if (error instanceof SqlTimeoutError) {

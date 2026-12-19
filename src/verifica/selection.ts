@@ -11,6 +11,8 @@ export interface Exam {
   titolo: string;
   impronta: string;
   config: Verifica;
+  /** Metadati del mondo del docente da includere nel file della prova. */
+  mondo?: { impronta: string; titolo: string };
   /** Chiave della firma, solo dall’indirizzo aperto: non si salva e non entra nel file. */
   chiave?: string;
 }

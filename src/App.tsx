@@ -1,6 +1,6 @@
 /** Sceglie il contenuto del portale e la destinazione del ritorno. */
 import { useEffect } from 'react';
-import { VerificaPage } from './verifica/VerificaPage.tsx';
+import { VerificaPage, WorldVerificaPage } from './verifica/VerificaPage.tsx';
 import { ClassificaPage } from './classifica/ClassificaPage.tsx';
 import { DocentePage } from './consegna/DocentePage.tsx';
 import { InformativaPage } from './classifica/InformativaPage.tsx';
@@ -15,8 +15,9 @@ import { findTheme, ordinaryThemes, themes } from './themes/registry.ts';
 
 /** Mostra la pagina corrispondente all’indirizzo corrente. */
 export function App() {
-  const { route, previousHash } = useHashRoute();
+  const { route, hash, previousHash } = useHashRoute();
 
+  if (route.page === 'verifica-docente') return <WorldVerificaPage hash={hash} />;
   if (route.page === 'verifica') {
     const theme = findTheme(route.themeId);
     return theme ? <VerificaPage key={JSON.stringify([route.themeId, route.code, route.title])} theme={theme} code={route.code} title={route.title} /> : <NotFoundPage message="Il tema della verifica non esiste." />;

@@ -8,7 +8,7 @@
 import themeStats from 'virtual:theme-stats';
 import { THEME_ID_PATTERN, type ErDiagram, type Exercise, type LogicalLayout, type Theme, type ThemeManifest, type ThemeStats } from './contract.ts';
 import { iconName } from '../icons/registry.ts';
-import { PORTAL_PAGES } from '../routing/route.ts';
+import { isReservedThemeId } from '../routing/route.ts';
 
 type Loader<T> = () => Promise<T>;
 
@@ -80,7 +80,7 @@ export function buildRegistry(
       if (!THEME_ID_PATTERN.test(manifest.id)) {
         throw new Error(`${where}/theme.ts: id «${manifest.id}» non valido (minuscole, cifre, trattini)`);
       }
-      if ((PORTAL_PAGES as readonly string[]).includes(manifest.id)) {
+      if (isReservedThemeId(manifest.id)) {
         throw new Error(`${where}/theme.ts: l’id «${manifest.id}» è riservato a una pagina del portale`);
       }
       if (manifest.id !== folder) {

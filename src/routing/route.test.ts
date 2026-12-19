@@ -157,3 +157,14 @@ describe('rotta della verifica', () => {
     expect(parseRoute('#/star-wars/verifica/1.f.0.n.s.60.3/a/b')).toEqual({ page: 'not-found' });
   });
 });
+
+test('riconosce il prefisso del mondo del docente senza decodifica o canonicalizzazione', () => {
+  for (const hash of ['#/verifica-docente', '#/verifica-docente/2/%', '#/verifica-docente/1/' + 'A'.repeat(352_000)]) {
+    expect(parseRoute(hash)).toEqual({ page: 'verifica-docente' });
+    expect(canonicalHash(hash)).toBeUndefined();
+    expect(returnLink(hash, () => undefined)).toEqual({ href: '#/', label: 'Tutti i temi' });
+  }
+  expect(formatRoute({ page: 'verifica-docente', segment: 'AA', suffix: '1.f.0.n.s.60.1/Sala%20A' }))
+    .toBe('#/verifica-docente/1/AA/1.f.0.n.s.60.1/Sala%20A');
+  expect(parseRoute(`#/docente-${'a'.repeat(64)}/verifica/1.f.0.n.s.60.1`)).toEqual({ page: 'not-found' });
+});

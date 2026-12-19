@@ -7,8 +7,7 @@ import { isSeb } from './seb.ts';
 import type { Exam } from './selection.ts';
 import { applyExamAction, beginExamAttempt, currentAttemptIndex, saveExamAction, type ExamArchive } from './storage.ts';
 import type { Exercise } from '../themes/contract.ts';
-import { engine } from '../sql/browser.ts';
-import type { DatabaseSource } from '../sql/engine.ts';
+import type { DatabaseSource, SqlEngine } from '../sql/engine.ts';
 
 type LocalAction = Parameters<typeof saveExamAction>[5];
 type Active = { archive: ExamArchive; index: number; view: AttemptView };
@@ -44,7 +43,7 @@ function readyToWork(seb: boolean) {
 }
 
 /** Espone lo stato corrente e le azioni della prova, con un solo ascoltatore per segnale. */
-export function useExam(exam: Exam, exercises: readonly Exercise[], source: DatabaseSource, storage: Storage | null, archive: ExamArchive) {
+export function useExam(exam: Exam, exercises: readonly Exercise[], source: DatabaseSource, storage: Storage | null, archive: ExamArchive, sql: SqlEngine) {
   const seb = isSeb(navigator.userAgent);
   const desktop = useSyncExternalStore(subscribeDesktop, supportsExam);
   const index = currentAttemptIndex(archive);
@@ -87,7 +86,7 @@ export function useExam(exam: Exam, exercises: readonly Exercise[], source: Data
     setClosing(true);
     try {
       const result = await applyExamAction(storage, exam, current.archive, current.index, current.view,
-        action, at, exercises, sqlGrader(engine, source));
+        action, at, exercises, sqlGrader(sql, source));
       if (!live.current || unavailable.current) return;
       if (!result) {
         fail('L’archivio della prova è cambiato. Ricarica la pagina per aprire il tentativo salvato.');
@@ -224,7 +223,7 @@ export function useExam(exam: Exam, exercises: readonly Exercise[], source: Data
       if (start && 'name' in start) {
         const seed = exam.config.mode === 'e' ? crypto.getRandomValues(new Uint32Array(1))[0] : null;
         const attempt = beginExamAttempt(storage, exam, previous?.archive ?? archive, exercises,
-          { name: start.name, seb, seed, userAgent: navigator.userAgent }, at);
+          { name: start.name, seb, seed, userAgent: (exam.mondo ? navigator.userAgent.slice(0, 2000) : navigator.userAgent) }, at);
         if (!attempt) {
           fail('Il browser non ha salvato il tentativo. Ricarica la pagina per riprovare.');
           if (ownsFullscreen.current && hasFullscreen()) await document.exitFullscreen().catch(() => {});
@@ -272,6 +271,7 @@ export function useExam(exam: Exam, exercises: readonly Exercise[], source: Data
       }
       publish({ archive: result.archive, index: current.index, view: index === current.index ? result.view : current.view });
       const json = (await examFile(result.view.attempt, exam, exercises, window.location, navigator.userAgent, window.crypto.subtle))!;
+      if (!live.current || unavailable.current) return;
       const url = URL.createObjectURL(new Blob([json], { type: 'application/json;charset=utf-8' }));
       const link = document.createElement('a');
       link.href = url;
