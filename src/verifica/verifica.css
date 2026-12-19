@@ -955,3 +955,16 @@ html:has(.v-sheet[open], .v-dialog[open]) { overflow: hidden; scrollbar-gutter: 
 .teacher-guide-table th { text-align: start; color: var(--color-muted); font-size: 13px; }
 .teacher-guide-table :is(th, td) { padding: 8px 10px 8px 0; border-bottom: 1px solid var(--color-border); vertical-align: top; }
 .teacher-guide-table td:nth-child(2) { white-space: nowrap; font-weight: 700; }
+
+.regrade-waiting {
+  padding-inline-start: 1.25rem;
+  overflow-wrap: anywhere;
+}
+
+.regrade-waiting li + li {
+  margin-block-start: .75rem;
+}
+
+.regrade-waiting span {
+  display: block;
+}

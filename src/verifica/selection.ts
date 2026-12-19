@@ -31,6 +31,11 @@ export async function identifyExam(
   return { tema, codice, titolo, impronta, config };
 }
 
+/** Identità completa del gruppo, condivisa da ricorrezione, avvisi e firme. */
+export function examGroupKey({ tema, codice, titolo }: Pick<Exam, 'tema' | 'codice' | 'titolo'>): string {
+  return JSON.stringify([tema, codice, titolo]);
+}
+
 /** Generatore fissato per il formato 1. */
 export function mulberry32(seed: number): () => number {
   let a = seed >>> 0;

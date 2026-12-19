@@ -23,7 +23,7 @@ test('prepara e ricorregge una verifica di Rivafrequenza', async ({ page }) => {
   expect(file.prova.tema).toBe('musica');
   expect(file.esercizi[0].allaChiusura.query).toBe("SELECT nome, genere_principale FROM artisti WHERE paese = 'Italia';");
   await page.goto('/#/docente/correggi');
-  await page.locator('input[type=file]').setInputFiles({ name: 'prova.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(file)) });
+  await page.locator('input[type=file][multiple]').setInputFiles({ name: 'prova.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(file)) });
   await expect(page.getByText('1 prova ricorretta')).toBeVisible({ timeout: 30000 });
   await expect(page.getByRole('row', { name: /Anna Bianchi/ })).toContainText('10 / 10');
 });

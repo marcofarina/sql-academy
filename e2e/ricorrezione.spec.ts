@@ -2,6 +2,7 @@
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
+import { examGroupKey } from '../src/verifica/selection.ts';
 import { expect, test } from '@playwright/test';
 
 /** Testo di `word/document.xml` in un .docx scaricato. */
@@ -68,7 +69,7 @@ test('tabella attesa: dalla configurazione al CSV e al documento Word', async ({
     .toEqual(['corretto', 'sbagliato', 'corretto']);
 
   await page.goto('/#/docente/correggi');
-  await page.locator('input[type=file]').setInputFiles((await file.path())!);
+  await page.locator('input[type=file][multiple]').setInputFiles((await file.path())!);
   const row = page.getByRole('row', { name: /Anna Bianchi/ });
   await expect(row.getByText('Es. 1 · 3 verifiche · tabella attesa vista')).toBeVisible();
   await expect(row.getByText('Es. 2 · 0 verifiche')).toBeVisible();
@@ -110,7 +111,7 @@ test('ricorregge tre file e protegge il CSV', async ({ page }) => {
   formula.esercizi[0].allaChiusura.query = 'WITH RECURSIVE n(x) AS (VALUES(1) UNION ALL SELECT x+1 FROM n) SELECT sum(x) FROM n;';
   await page.goto('/#/docente');
   await page.getByRole('link', { name: 'Correggi le prove', exact: true }).click();
-  await page.locator('input[type=file]').setInputFiles([original, altered, formula].map((data, i) => ({ name: `${i}.json`, mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(data)) })));
+  await page.locator('input[type=file][multiple]').setInputFiles([original, altered, formula].map((data, i) => ({ name: `${i}.json`, mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(data)) })));
   await expect(page.getByText('3 prove ricorrette')).toBeVisible({ timeout: 30000 });
   await expect(page.getByText('punti del file diversi dal ricalcolo').first()).toBeVisible();
   await page.getByRole('button', { name: '=1+1', exact: true }).click();
@@ -161,15 +162,15 @@ test('ricorregge tre file e protegge il CSV', async ({ page }) => {
   const other = structuredClone(original);
   other.prova.titolo = 'Altra prova';
   other.prova.impronta = createHash('sha256').update([other.prova.tema, other.prova.codice, other.prova.titolo].join('\n')).digest('hex').slice(0, 12);
-  await page.locator('input[type=file]').setInputFiles([original, other].map((data, i) => ({ name: `aggiunto-${i}.json`, mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(data)) })));
+  await page.locator('input[type=file][multiple]').setInputFiles([original, other].map((data, i) => ({ name: `aggiunto-${i}.json`, mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(data)) })));
   await expect(page.getByText('3 prove ricorrette')).toBeVisible();
   await expect(page.getByText('1 file non accettato')).toBeVisible();
   await expect(page.getByText(/stessa ora di inizio/)).toBeVisible();
-  await page.getByLabel('Verifica da visualizzare').selectOption(other.prova.impronta);
+  await page.getByLabel('Verifica da visualizzare').selectOption(examGroupKey(other.prova));
   await expect(page.getByRole('heading', { name: /Altra prova/ })).toBeVisible();
   await expect(page.getByText('1 prova ricorretta')).toBeVisible();
 
-  await page.getByLabel('Verifica da visualizzare').selectOption(original.prova.impronta);
+  await page.getByLabel('Verifica da visualizzare').selectOption(examGroupKey(original.prova));
   const firstBack = page.waitForEvent('dialog');
   await page.evaluate(() => { history.back(); });
   const cancelled = await firstBack;

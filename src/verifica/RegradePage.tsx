@@ -1,15 +1,15 @@
 /** Pagina docente per leggere e ricorreggere localmente i file della classe. */
-import { useEffect, useRef, useState, type DragEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type DragEvent } from 'react';
 import { REWARD } from '../points/points.ts';
 import { guardHashRoute } from '../routing/useHashRoute.ts';
 import { Icon } from '../icons/Icon.tsx';
 import './verifica.css';
-import { engine } from '../sql/browser.ts';
+import { examGroupKey } from './selection.ts';
 import type { Theme } from '../themes/contract.ts';
 import { LogRows } from './ExamSummary.tsx';
 import { checksLabel, feedbackActivity } from './feedback.ts';
-import { sqlDetailedGrader } from './grading.ts';
-import { checkSignatures, csvRows, readExamFile, regradeExam, withOverrides, type GradedAnswer, type GradedExam, type SignatureStatus } from './regrade.ts';
+import { checkSignatures, csvRows, withOverrides, type GradedAnswer, type GradedExam, type SignatureStatus } from './regrade.ts';
+import { collectExamFiles, loadRegradeWorld, regradeEntries, regradeEntryKey, type RegradeEntry, type RegradeError } from './regradeImport.ts';
 import { formatGrade, LOWEST_GRADE, percentage, suggestedGrade } from './grade.ts';
 import { buildLlmExport, llmFileName, llmStudentLabel } from './llmExport.ts';
 import { pointsReason, regradeNotes, SIGNATURE, VERDICT } from './regradeLabels.ts';
@@ -28,9 +28,9 @@ const total = (answers: GradedExam['close']) => answers.reduce((n, a) => n + a.p
 const fullTotal = (answers: GradedExam['close']) => answers.reduce((n, a) => n + (a.verdict === 'corretto' ? a.auto : 0), 0);
 type Phase = 'close' | 'final';
 const LEAVE_QUESTION = 'Hai cambiato i punti di alcune risposte. Le modifiche sono salvate solo in questa pagina e vanno perse se la lasci. Vuoi lasciare la pagina?';
-const rowKey = (r: GradedExam) => JSON.stringify([r.file.studente, r.file.inizio]);
+const rowKey = regradeEntryKey;
 /** Chiave di una risposta nelle modifiche del docente: prova, studente, momento ed esercizio. */
-const overrideKey = (r: GradedExam, phase: Phase, index: number) => `${r.exam.impronta}\n${rowKey(r)}\n${phase}\n${index}`;
+const overrideKey = (r: GradedExam, phase: Phase, index: number) => `${rowKey(r)}\n${phase}\n${r.exercises[index].id}`;
 /** Esercizi con i punti cambiati dal docente, per il CSV: «2 (6 → 8); 3 finale (0 → 5)». */
 const changesOf = (r: GradedExam) => (['close', 'final'] as const).flatMap(phase => (phase === 'close' ? r.close : r.final ?? [])
   .map((a, i) => a.points === a.auto ? '' : `${i + 1}${phase === 'final' ? ' finale' : ''} (${a.auto} → ${a.points})`)).filter(Boolean).join('; ');
@@ -57,11 +57,11 @@ function eventDetail(event: FileEvent, ids: readonly string[]) {
   const exercise = event.esercizio ? `esercizio ${ids.indexOf(event.esercizio) + 1}` : '';
   switch (event.tipo) {
     case 'inizio': return event.seb ? 'in Safe Exam Browser' : 'nel browser';
-    case 'uscita': return [event.segnali?.map(s => SIGNAL[s] ?? s).join(', '), event.durata !== undefined && seconds(event.durata), exercise].filter(Boolean).join(' · ');
+    case 'uscita': return [event.segnali?.map(s => Object.hasOwn(SIGNAL, s) ? SIGNAL[s] : s).join(', '), event.durata !== undefined && seconds(event.durata), exercise].filter(Boolean).join(' · ');
     case 'ricarica': return event.durata !== undefined ? `pagina riaperta dopo circa ${seconds(event.durata)}` : 'pagina riaperta';
     case 'incolla': return `${event.caratteri} ${event.caratteri === 1 ? 'carattere' : 'caratteri'} · ${exercise}`;
     case 'aiuto': return `suggerimento ${event.suggerimento} · ${exercise}`;
-    case 'verifica': return `${(VERDICT[event.esito ?? ''] ?? event.esito ?? '').toLowerCase()} · ${exercise}`;
+    case 'verifica': return `${(event.esito && Object.hasOwn(VERDICT, event.esito) ? VERDICT[event.esito] : event.esito ?? '').toLowerCase()} · ${exercise}`;
     case 'sblocco': return 'ripresa senza limite di tempo';
     case 'scaricamento': return 'richiesto il file della prova';
     default: return exercise;
@@ -109,8 +109,8 @@ function AnswerView({ answer, reward, title, label, onPoints }: { answer: Graded
   </>;
 }
 
-function Detail({ row, signature, warnings, checked, docxDisabled, onDocx, onClose, onPoints }: {
-  row: GradedExam; signature?: SignatureStatus; warnings: TimeWarning[]; checked: boolean; docxDisabled: boolean; onDocx(): void; onClose(): void;
+function Detail({ row, signature, warnings, checked, docxDisabled, removeDisabled, onDocx, onRemove, onClose, onPoints }: {
+  row: GradedExam; signature?: SignatureStatus; warnings: TimeWarning[]; checked: boolean; docxDisabled: boolean; removeDisabled: boolean; onDocx(): void; onRemove(): void; onClose(): void;
   onPoints(phase: Phase, index: number, points: number | undefined): void;
 }) {
   const { file } = row;
@@ -123,6 +123,7 @@ function Detail({ row, signature, warnings, checked, docxDisabled, onDocx, onClo
         <p>Cominciata alle {clock(file.inizio)} · {file.chiusura.motivo === 'scadenza' ? 'tempo scaduto' : 'consegnata'} alle {clock(ended.at)} · <strong style={{ color: 'var(--color-text)' }}>{total(row.final ?? row.close)} su {row.maximum}</strong></p>
       </div>
       <button type="button" className="v-secondary" disabled={docxDisabled} onClick={onDocx}><Icon name="download" /> Scarica .docx</button>
+      <button type="button" className="v-secondary" disabled={removeDisabled} onClick={onRemove}>Rimuovi</button>
       <button type="button" className="v-secondary" onClick={onClose}>Chiudi</button>
     </header>
     <div className="v-sheet-body regrade-sheet">
@@ -159,14 +160,17 @@ function Detail({ row, signature, warnings, checked, docxDisabled, onDocx, onClo
 
 /** Carica più prove, mostra gli esiti e offre l’esportazione della tabella. */
 export function RegradePage({ themes }: { themes: Theme[] }) {
-  const [rows, setRows] = useState<GradedExam[]>([]);
+  const [entries, setEntries] = useState<RegradeEntry[]>([]);
+  const [world, setWorld] = useState<Theme>();
+  const rows = entries.flatMap(entry => entry.row ? [entry.row] : []);
+  const pending = entries.filter(entry => !entry.row);
   const [selectedExam, setSelectedExam] = useState('');
-  const [errors, setErrors] = useState<{ name: string; reason: string }[]>([]);
+  const [errors, setErrors] = useState<RegradeError[]>([]);
   const [progress, setProgress] = useState('');
   const [opened, setOpened] = useState<string>();
   const [over, setOver] = useState(false);
   const [password, setPassword] = useState('');
-  const [signatures, setSignatures] = useState<{ rows: GradedExam[]; password: string; statuses?: SignatureStatus[] }>();
+  const [signatures, setSignatures] = useState<{ entries: RegradeEntry[]; password: string; statuses?: SignatureStatus[] }>();
   const [now, setNow] = useState(() => Date.now());
   const [solutions, setSolutions] = useState(false);
   const [docxBusy, setDocxBusy] = useState(false);
@@ -175,35 +179,55 @@ export function RegradePage({ themes }: { themes: Theme[] }) {
   const [llmBusy, setLlmBusy] = useState(false);
   const [llmError, setLlmError] = useState('');
   const [overrides, setOverrides] = useState<ReadonlyMap<string, number>>(new Map());
-  const busy = useRef(false);
+  const operation = useRef<AbortController | null>(null);
+  const nextLlmIndex = useRef(new Map<string, number>());
   const dialog = useRef<HTMLDialogElement>(null);
   const opener = useRef<HTMLButtonElement | null>(null);
-  const load = async (files: FileList | File[]) => {
-    if (busy.current) return;
-    busy.current = true;
+  useEffect(() => () => {
+    operation.current?.abort();
+    operation.current = null;
+  }, []);
+
+  const load = async (files: File[], worldFile?: File) => {
+    if (operation.current || docxBusy || llmBusy || (!files.length && !worldFile)) return;
+    const controller = new AbortController();
+    const { signal } = controller;
+    operation.current = controller;
     setIncludeNames(false);
     setLlmError('');
-    const next = [...rows];
-    const rejected = [...errors];
-    const list = Array.from(files);
-    for (let i = 0; i < list.length; i++) {
-      const file = list[i];
-      setProgress(`Ricorrezione: ${i + 1} di ${list.length} (${file.name})…`);
-      try {
-        const loaded = await readExamFile(file, themes);
-        if (next.some(r => r.exam.impronta === loaded.exam.impronta && r.file.studente.trim().toLocaleLowerCase('it-IT') === loaded.file.studente.trim().toLocaleLowerCase('it-IT') && r.file.inizio === loaded.file.inizio)) throw new Error('È già presente una prova con questo nome e la stessa ora di inizio.');
-        const script = await loaded.theme.loadDatabaseScript();
-        next.push(await regradeExam(loaded, sqlDetailedGrader(engine, { key: loaded.exam.tema, script })));
-      } catch (error) {
-        rejected.push({ name: file.name, reason: error instanceof Error ? error.message : 'Impossibile leggere o correggere il file.' });
-        setErrors([...rejected]);
+    setProgress(worldFile ? `Controllo del mondo (${worldFile.name})…` : 'Lettura dei file della prova…');
+    try {
+      const loaded = await collectExamFiles(files, entries, signal);
+      const nextWorld = worldFile ? await loadRegradeWorld(worldFile, entries, signal) : world;
+      const corrected = await regradeEntries(loaded.entries, themes, nextWorld, signal, setProgress);
+      signal.throwIfAborted();
+      setEntries(corrected.entries.map(entry => {
+        if (!entry.row || entry.llmIndex !== undefined) return entry;
+        const key = examGroupKey(entry.parsed.exam);
+        const index = nextLlmIndex.current.get(key) ?? 0;
+        nextLlmIndex.current.set(key, index + 1);
+        return { ...entry, llmIndex: index };
+      }));
+      setWorld(nextWorld);
+      setErrors([...loaded.rejected, ...corrected.rejected]);
+      setNow(Date.now());
+    } catch (error) {
+      if (!signal.aborted) setErrors([{ name: worldFile?.name ?? files[0]?.name ?? '', reason: error instanceof Error ? error.message : 'Impossibile leggere o correggere il file.' }]);
+    } finally {
+      if (operation.current === controller) {
+        setProgress('');
+        operation.current = null;
       }
     }
-    setRows(next);
-    setProgress('');
-    setNow(Date.now());
-    busy.current = false;
   };
+
+  function remove(key: string) {
+    closeDetail();
+    setEntries(current => current.filter(entry => entry.key !== key));
+    setOverrides(current => new Map([...current].filter(([answer]) => !answer.startsWith(`${key}\n`))));
+    setIncludeNames(false);
+  }
+
   const hasOverrides = overrides.size > 0;
   // Intercetta i cambi di hash prima che il router smonti la ricorrezione.
   useEffect(() => {
@@ -226,34 +250,43 @@ export function RegradePage({ themes }: { themes: Theme[] }) {
   });
   const secret = normalizePassword(password);
   useEffect(() => {
-    let cancelled = false;
+    const controller = new AbortController();
     const timer = setTimeout(() => {
-      checkSignatures(rows, secret, window.crypto.subtle)
-        .then(statuses => { if (!cancelled) setSignatures({ rows, password: secret, statuses }); })
-        .catch(() => { if (!cancelled) setSignatures({ rows, password: secret }); });
+      checkSignatures(entries.map(entry => entry.parsed), secret, window.crypto.subtle, controller.signal)
+        .then(statuses => { if (!controller.signal.aborted) setSignatures({ entries, password: secret, statuses }); })
+        .catch(() => { if (!controller.signal.aborted) setSignatures({ entries, password: secret }); });
     }, 300);
-    return () => { cancelled = true; clearTimeout(timer); };
-  }, [rows, secret]);
-  const result = signatures?.rows === rows && signatures.password === secret ? signatures : undefined;
+    return () => { controller.abort(); clearTimeout(timer); };
+  }, [entries, secret]);
+  const result = signatures?.entries === entries && signatures.password === secret ? signatures : undefined;
   const current = result?.statuses;
-  const checking = rows.length > 0 && !result;
-  const signatureOf = (r: GradedExam) => current?.[rows.indexOf(r)];
-  const warningList = timeWarnings(rows.map(r => ({ file: r.file, minutes: r.exam.config.minutes, impronta: r.exam.impronta })), now);
-  const warningsOf = (r: GradedExam) => warningList[rows.indexOf(r)] ?? [];
+  const checking = entries.length > 0 && !result;
+  const signatureOf = (r: GradedExam) => current?.[entries.findIndex(entry => entry.row === r)];
+  const warningsByKey = useMemo(() => {
+    const corrected = entries.filter(entry => entry.row);
+    const warnings = timeWarnings(corrected.map(({ parsed: { file, exam } }) => ({
+      file, minutes: exam.config.minutes, impronta: examGroupKey(exam),
+    })), now);
+    return new Map(corrected.map((entry, index) => [entry.key, warnings[index]]));
+  }, [entries, now]);
+  const warningsOf = (r: GradedExam) => warningsByKey.get(rowKey(r)) ?? [];
   const checked = secret !== '';
   const exams = new Map<string, GradedExam>();
   for (const row of rows) {
-    if (!exams.has(row.exam.impronta)) exams.set(row.exam.impronta, row);
+    const key = examGroupKey(row.exam);
+    if (!exams.has(key)) exams.set(key, row);
   }
-  const activeExam = selectedExam || rows[0]?.exam.impronta;
-  const classRows = rows.filter(r => r.exam.impronta === activeExam);
+  const activeExam = exams.has(selectedExam) ? selectedExam : exams.keys().next().value;
+  const classRows = rows.filter(r => examGroupKey(r.exam) === activeExam);
   // Gli identificativi seguono il caricamento, così quelli già esportati restano validi anche se si aggiungono file.
-  const llmLabels = new Map(classRows.map((row, index) => [row, llmStudentLabel(index)]));
+  const llmLabels = new Map(entries.flatMap(({ row, llmIndex }) =>
+    row && llmIndex !== undefined ? [[row, llmStudentLabel(llmIndex)] as const] : []));
   const sorted = [...classRows].sort((a, b) => a.file.studente.localeCompare(b.file.studente, 'it'));
   const visibleSignatures = sorted.map(signatureOf);
   const wrongPassword = checked && visibleSignatures.includes('non-valida') && !visibleSignatures.includes('valida');
   const openedRow = sorted.find(r => rowKey(r) === opened);
   const download = () => {
+    if (checking || progress || !sorted.length) return;
     const width = Math.max(...sorted.map(r => r.close.length));
     const anyFinal = sorted.some(r => r.final);
     const showActivity = sorted[0]?.exam.config.feedback !== 'f';
@@ -273,11 +306,11 @@ export function RegradePage({ themes }: { themes: Theme[] }) {
       const r = effective(original);
       return [r.file.studente, total(r.close), r.final ? total(r.final) : '', r.maximum, r.threshold, percentOf(r, r.close), gradeOf(r, r.close), r.final ? percentOf(r, r.final) : '', r.final ? gradeOf(r, r.final) : '', ...exerciseCells(r), changesOf(r), count(r, 'uscita'), outside(r), count(r, 'ricarica'), count(r, 'incolla'), hintsOf(r), time(r.file.inizio), time(r.file.chiusura.at), r.file.chiusuraFinale ? time(r.file.chiusuraFinale.at) : '', regradeNotes(r), SIGNATURE[signatureOf(original) ?? 'non-controllata'].csv, warningsOf(original).map(w => TIME_WARNING_LABEL[w]).join('; '), llmLabels.get(original) ?? ''];
     })];
-    save(new Blob([csvRows(data)], { type: 'text/csv;charset=utf-8' }), exams.size > 1 ? `prove-classe-${activeExam}.csv` : 'prove-classe.csv');
+    save(new Blob([csvRows(data)], { type: 'text/csv;charset=utf-8' }), exams.size > 1 ? `prove-classe-${sorted[0].exam.impronta}.csv` : 'prove-classe.csv');
   };
   // La libreria del .docx si scarica solo alla prima richiesta.
   const downloadDocx = async (list: GradedExam[], name: string) => {
-    if (docxBusy || list.length === 0) return;
+    if (docxDisabled || list.length === 0) return;
     setDocxBusy(true);
     setDocxError('');
     try {
@@ -299,7 +332,7 @@ export function RegradePage({ themes }: { themes: Theme[] }) {
     setLlmError('');
     try {
       const schema = await row.theme.loadSchema();
-      const markdown = buildLlmExport(classRows, schema, includeNames);
+      const markdown = buildLlmExport(classRows, schema, includeNames, classRows.map(row => llmLabels.get(row)));
       save(new Blob([markdown], { type: 'text/markdown;charset=utf-8' }), llmFileName(row.exam.titolo, includeNames));
     } catch {
       setLlmError('Il sito non è riuscito a creare il file Markdown. Riprova.');
@@ -310,16 +343,17 @@ export function RegradePage({ themes }: { themes: Theme[] }) {
   const drop = (event: DragEvent) => {
     event.preventDefault();
     setOver(false);
-    void load(event.dataTransfer.files);
+    void load(Array.from(event.dataTransfer.files));
   };
   const closeDetail = () => dialog.current?.close();
   const first = activeExam ? exams.get(activeExam) : undefined;
   const config = first?.exam.config;
+  const importDisabled = !!progress || docxBusy || llmBusy;
   const fileInput = (label: string, primary: boolean) => (
     <label className={`button ${primary ? 'primary' : 'v-secondary'}`}>
       <Icon name="file-import" /> {label}
-      <input type="file" className="v-sr-only" accept=".json,application/json" multiple disabled={!!progress}
-        onChange={e => { if (e.target.files) void load(e.target.files); e.target.value = ''; }} />
+      <input type="file" className="v-sr-only" accept=".json,application/json" multiple disabled={importDisabled}
+        onChange={e => { if (e.target.files) void load(Array.from(e.target.files)); e.target.value = ''; }} />
     </label>
   );
 
@@ -345,7 +379,9 @@ export function RegradePage({ themes }: { themes: Theme[] }) {
         <label className="regrade-llm-names"><input type="checkbox" checked={includeNames} disabled={llmDisabled}
           aria-describedby="regrade-llm-help"
           onChange={event => setIncludeNames(event.target.checked)} /> Includi i nomi degli studenti</label>
-        <p id="regrade-llm-help">Il file contiene le soluzioni attese ed è riservato al docente. Controlla le query e i messaggi di errore prima di condividerlo. Possono contenere dati personali anche quando i nomi sono nascosti.</p>
+        {first.exam.mondo
+          ? <p id="regrade-llm-help">Il Markdown include lo schema del mondo e le soluzioni. Prima di condividerlo, controlla consegne, schema, query e messaggi di errore: possono contenere dati personali o istruzioni estranee, anche se nascondi i nomi.</p>
+          : <p id="regrade-llm-help">Il file contiene le soluzioni attese ed è riservato al docente. Controlla le query e i messaggi di errore prima di condividerlo. Possono contenere dati personali anche quando i nomi sono nascosti.</p>}
         {llmError && <p role="alert">{llmError}</p>}
       </div>
     </div>}
@@ -358,7 +394,7 @@ export function RegradePage({ themes }: { themes: Theme[] }) {
           setIncludeNames(false);
           setLlmError('');
         }}>
-          {[...exams].map(([id, row]) => <option key={id} value={id}>{row.exam.titolo || 'Verifica'} · {row.theme.manifest.title} · {id}</option>)}
+          {[...exams].map(([id, row]) => <option key={id} value={id}>{row.exam.titolo || 'Verifica'} · {row.theme.manifest.title} · {row.exam.impronta}{row.exam.mondo && ` · mondo ${row.exam.mondo.impronta.slice(0, 12)}`}</option>)}
         </select>
       </div>
     </div>}
@@ -370,6 +406,41 @@ export function RegradePage({ themes }: { themes: Theme[] }) {
       <p>Sono i file .json che gli studenti scaricano alla fine della prova. Il sito li legge nel tuo browser, senza inviarli in rete, e riesegue le query.</p>
       {fileInput('Scegli i file', true)}
     </section>}
+
+    <section className="v-group" aria-labelledby="regrade-world-title">
+      <div className="v-row v-row-wide">
+        <div className="v-row-main">
+          <h3 className="v-row-title" id="regrade-world-title">File del mondo</h3>
+          <p className="v-row-meta">Ogni prova di un mondo del docente richiede il file .json originale del mondo. Abbinalo usando l’impronta indicata qui sotto.</p>
+          {world && <p className="v-row-meta">{world.manifest.title} · <span className="v-mono">{world.manifest.id.slice('docente-'.length)}</span></p>}
+        </div>
+        <label className="button v-secondary">
+          <Icon name="file-import" /> {world ? 'Sostituisci il file del mondo' : 'Carica il file del mondo'}
+          <input type="file" className="v-sr-only" accept=".json,application/json" disabled={importDisabled}
+            onChange={event => {
+              const file = event.target.files?.[0];
+              if (file) void load([], file);
+              event.target.value = '';
+            }} />
+        </label>
+      </div>
+      {pending.length > 0 && <div className="v-row">
+        <div className="v-row-main">
+          <h3 className="v-row-title">In attesa del mondo</h3>
+          <ul className="regrade-waiting">
+            {pending.map(entry => {
+              const { exam, file } = entry.parsed;
+              const status = current?.[entries.indexOf(entry)] ?? 'non-controllata';
+              return <li key={entry.key}>
+                <span>{file.studente} · {exam.titolo || 'Verifica'} · {exam.mondo?.titolo} · {SIGNATURE[status].label}</span>
+                <span className="v-mono">{exam.mondo?.impronta}</span>
+                <button type="button" className="v-secondary" disabled={importDisabled} onClick={() => remove(entry.key)}>Rimuovi</button>
+              </li>;
+            })}
+          </ul>
+        </div>
+      </div>}
+    </section>
 
     <section className="regrade-password" aria-label="Firma dei file">
       <div className="v-group">
@@ -399,6 +470,8 @@ export function RegradePage({ themes }: { themes: Theme[] }) {
       <Icon name="triangle-exclamation" /><span>Il browser non ha completato il controllo delle firme. Puoi esportare i risultati con le firme da controllare.</span></p>}
 
     <p className="v-note" role="status" style={{ margin: 0 }}>{progress || (checking ? 'Controllo delle firme…' : docxBusy ? 'Preparazione del documento .docx…' : llmBusy ? 'Preparazione del file Markdown…' : '')}</p>
+
+    {progress && <button type="button" className="v-secondary" onClick={() => operation.current?.abort()}>Annulla caricamento</button>}
 
     {errors.length > 0 && <div className="v-callout regrade-errors" data-tone="warning" role="alert">
       <Icon name="triangle-exclamation" />
@@ -471,13 +544,13 @@ export function RegradePage({ themes }: { themes: Theme[] }) {
 
     <p className="v-note" style={{ margin: 0 }}>{rows.length
       ? 'Il sito ricalcola esiti e punti rieseguendo le query e ignora quelli scritti nel file. Il registro delle uscite invece viene letto dal file, che lo studente potrebbe aver modificato.'
-      : 'La prova si riconosce dal primo file. I file di altre prove vengono indicati e non entrano nella tabella.'}</p>
+      : 'Puoi caricare file di più verifiche e scegliere quale visualizzare.'}</p>
 
     <dialog ref={dialog} className="v-sheet vui" aria-labelledby="regrade-detail-title"
       onClose={() => { setOpened(undefined); opener.current?.focus(); }}
       onClick={(event) => { if (event.target === dialog.current) closeDetail(); }}>
       {openedRow && <Detail row={effective(openedRow)} onPoints={(phase, i, points) => setPoints(openedRow, phase, i, points)} signature={signatureOf(openedRow)} warnings={warningsOf(openedRow)} checked={checked}
-        docxDisabled={docxDisabled} onDocx={() => void downloadDocx([openedRow], openedRow.file.studente)} onClose={closeDetail} />}
+        docxDisabled={docxDisabled} removeDisabled={importDisabled} onRemove={() => remove(rowKey(openedRow))} onDocx={() => void downloadDocx([openedRow], openedRow.file.studente)} onClose={closeDetail} />}
     </dialog>
   </main>;
 }

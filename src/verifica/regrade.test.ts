@@ -44,7 +44,7 @@ test('errore, tempo e risposta vuota valgono zero', async () => {
 });
 test('rifiuta versione sconosciuta, JSON malformato ed esercizi estranei', async () => {
   const data = await sample();
-  await expect(readExamFile(file({ ...data, versione: 3 }), [theme])).rejects.toThrow('versione');
+  await expect(readExamFile(file({ ...data, versione: 4 }), [theme])).rejects.toThrow('versione');
   await expect(readExamFile({ size: 2, text: async () => '{' } as File, [theme])).rejects.toThrow('JSON');
   data.esercizi[0].id = 'ex-002';
   await expect(readExamFile(file(data), [theme])).rejects.toThrow('esercizi');

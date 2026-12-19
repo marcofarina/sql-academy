@@ -1,6 +1,7 @@
 /** Esportazione Markdown da una ricorrezione con cinque studenti fittizi. */
 import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
+import { examGroupKey } from '../src/verifica/selection.ts';
 import { expect, test } from '@playwright/test';
 
 const code = '1.f.0.p.s.60.1.2';
@@ -35,7 +36,7 @@ test('scarica la verifica visibile con i nomi nascosti o inclusi', async ({ page
   const other = examFile('Altra Persona', 'Altra prova', 'SELECT 99;', '');
   const files = [...students.map(([name, first, second]) => examFile(name, title, first, second)), other];
   await page.goto('/#/docente/correggi');
-  await page.locator('input[type=file]').setInputFiles(files.map((file, i) => ({
+  await page.locator('input[type=file][multiple]').setInputFiles(files.map((file, i) => ({
     name: `prova-${i}.json`, mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(file)),
   })));
   await expect(page.getByText('5 prove ricorrette')).toBeVisible();
@@ -74,6 +75,6 @@ test('scarica la verifica visibile con i nomi nascosti o inclusi', async ({ page
   await page.getByRole('button', { name: 'Esporta CSV' }).click();
   const csv = await readFile(await (await csvPending).path(), 'utf8');
   expect(csv).toMatch(/"Elio Esempio"[^\r\n]*"Studente 1"/);
-  await page.getByLabel('Verifica da visualizzare').selectOption(other.prova.impronta);
+  await page.getByLabel('Verifica da visualizzare').selectOption(examGroupKey(other.prova));
   await expect(includeNames).not.toBeChecked();
 });

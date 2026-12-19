@@ -1,5 +1,6 @@
 /** Prova firmata e non firmata: link del docente, file dello studente, firme e avvisi nella ricorrezione. */
 import { readFile } from 'node:fs/promises';
+import { examGroupKey } from '../src/verifica/selection.ts';
 import { expect, test, type Page } from '@playwright/test';
 
 const PASSWORD = 'password di classe';
@@ -46,7 +47,7 @@ async function regrade(page: Page, files: unknown[], password: string) {
   await page.goto('/#/docente/correggi');
   await page.reload();
   if (password) await page.locator('#regrade-password').fill(password);
-  await page.locator('input[type=file]').setInputFiles(files.map((data, i) => ({
+  await page.locator('input[type=file][multiple]').setInputFiles(files.map((data, i) => ({
     name: `${i}.json`, mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(data)),
   })));
 }
@@ -96,7 +97,7 @@ test('firma il file della prova e la controlla nella ricorrezione', async ({ pag
   const examPicker = page.getByLabel('Verifica da visualizzare');
   await expect(examPicker.locator('option')).toHaveCount(2);
   await expect(signatureCells(page)).toHaveText(['Valida']);
-  await examPicker.selectOption(other.file.prova.impronta);
+  await examPicker.selectOption(examGroupKey(other.file.prova));
   await expect(signatureCells(page)).toHaveText(['Valida', 'File modificato']);
   const pending = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Esporta CSV' }).click();
