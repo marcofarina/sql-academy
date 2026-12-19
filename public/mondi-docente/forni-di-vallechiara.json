@@ -1,0 +1,250 @@
+{
+  "formato": "sql-academy-mondo",
+  "versione": 1,
+  "titolo": "I forni di Vallechiara",
+  "descrizione": "Un registro immaginario delle infornate di pane e dolci nei forni di Vallechiara.",
+  "traccia": "# I forni di Vallechiara\n\nI fornai di Vallechiara tengono un registro comune di ciò che sfornano. A fine settimana lo consultano per contare i pezzi fatti e confrontare il lavoro dei cinque forni.\n\nIl registro assegna un codice a ogni **forno** e ne riporta il nome e la frazione. Il catalogo dei **prodotti** distingue pane e dolci e indica il peso in grammi di un pezzo.\n\nOgni **infornata** registra la data, il forno, il prodotto e il numero di pezzi sfornati insieme. Uno stesso forno può cuocere più volte lo stesso prodotto, anche nello stesso giorno. Il registro può già contenere forni e prodotti senza infornate.\n\nLe date seguono il formato anno-mese-giorno.",
+  "schema": "CREATE TABLE forni (\n  id INTEGER PRIMARY KEY,\n  nome TEXT NOT NULL UNIQUE,\n  frazione TEXT NOT NULL\n);\nCREATE TABLE prodotti (\n  id INTEGER PRIMARY KEY,\n  nome TEXT NOT NULL UNIQUE,\n  categoria TEXT NOT NULL CHECK (categoria IN ('Pane', 'Dolce')),\n  grammi INTEGER NOT NULL CHECK (grammi > 0)\n);\nCREATE TABLE infornate (\n  id INTEGER PRIMARY KEY,\n  forno_id INTEGER NOT NULL REFERENCES forni(id),\n  prodotto_id INTEGER NOT NULL REFERENCES prodotti(id),\n  giorno TEXT NOT NULL,\n  pezzi INTEGER NOT NULL CHECK (pezzi > 0)\n);",
+  "dati": "INSERT INTO forni (id, nome, frazione) VALUES\n  (1, 'Forno del Ponte', 'Borgo Alto'),\n  (2, 'Forno della Torre', 'Borgo Alto'),\n  (3, 'Forno del Gelso', 'Prato Basso'),\n  (4, 'Forno del Mulino', 'Riva'),\n  (5, 'Forno dell’Orto', 'Riva');\nINSERT INTO prodotti (id, nome, categoria, grammi) VALUES\n  (1, 'Pagnotta di segale', 'Pane', 500),\n  (2, 'Filone di grano', 'Pane', 300),\n  (3, 'Panino al sesamo', 'Pane', 90),\n  (4, 'Ciambella al miele', 'Dolce', 300),\n  (5, 'Biscotto alle nocciole', 'Dolce', 30),\n  (6, 'Treccia al cacao', 'Dolce', 250);\nINSERT INTO infornate (id, forno_id, prodotto_id, giorno, pezzi) VALUES\n  (1, 1, 1, '2026-03-09', 24),\n  (2, 1, 2, '2026-03-09', 32),\n  (3, 2, 3, '2026-03-09', 48),\n  (4, 3, 4, '2026-03-09', 12),\n  (5, 1, 1, '2026-03-10', 18),\n  (6, 2, 2, '2026-03-10', 32),\n  (7, 3, 5, '2026-03-10', 60),\n  (8, 4, 1, '2026-03-10', 20),\n  (9, 2, 3, '2026-03-11', 30),\n  (10, 4, 4, '2026-03-11', 34),\n  (11, 3, 5, '2026-03-11', 60),\n  (12, 4, 2, '2026-03-11', 26),\n  (13, 1, 3, '2026-03-11', 44);",
+  "esercizi": [
+    {
+      "id": "ex-001",
+      "chapter": "una-tabella",
+      "difficulty": "facile",
+      "keywords": [
+        "WHERE"
+      ],
+      "title": "I dolci del catalogo",
+      "prompt": "Mostra il nome e il peso in grammi dei prodotti della categoria «Dolce».",
+      "expectedQuery": "SELECT nome, grammi FROM prodotti WHERE categoria = 'Dolce';",
+      "hints": [
+        "Cerca la tabella che descrive i prodotti, anche quelli mai sfornati.",
+        "Filtra sulla categoria e restituisci soltanto nome e peso."
+      ],
+      "tables": [
+        "prodotti"
+      ]
+    },
+    {
+      "id": "ex-002",
+      "chapter": "una-tabella",
+      "difficulty": "facile",
+      "keywords": [
+        "WHERE",
+        "ORDER BY"
+      ],
+      "title": "Prodotti da almeno 300 grammi",
+      "prompt": "Mostra il nome e il peso in grammi dei prodotti che pesano almeno 300 grammi. Ordina dal più pesante al più leggero e, a parità di peso, per nome in ordine alfabetico.",
+      "expectedQuery": "SELECT nome, grammi FROM prodotti WHERE grammi >= 300 ORDER BY grammi DESC, nome;",
+      "hints": [
+        "Il peso è già espresso in grammi.",
+        "Il filtro comprende anche un eventuale prodotto da 300 grammi."
+      ],
+      "tables": [
+        "prodotti"
+      ]
+    },
+    {
+      "id": "ex-003",
+      "chapter": "una-tabella",
+      "difficulty": "facile",
+      "keywords": [
+        "DISTINCT"
+      ],
+      "title": "Le frazioni servite",
+      "prompt": "Mostra una volta sola il nome di ogni frazione in cui ha sede almeno un forno.",
+      "expectedQuery": "SELECT DISTINCT frazione FROM forni;",
+      "hints": [
+        "Più forni possono avere sede nella stessa frazione.",
+        "Scegli una sola colonna prima di eliminare le ripetizioni."
+      ],
+      "tables": [
+        "forni"
+      ]
+    },
+    {
+      "id": "ex-004",
+      "chapter": "una-tabella",
+      "difficulty": "medio",
+      "keywords": [
+        "ORDER BY",
+        "LIMIT"
+      ],
+      "title": "Le tre infornate più abbondanti",
+      "prompt": "Mostra codice, giorno e numero di pezzi delle tre infornate con più pezzi. Metti prima quelle con più pezzi e, a parità di quantità, quella con il codice più basso.",
+      "expectedQuery": "SELECT id, giorno, pezzi FROM infornate ORDER BY pezzi DESC, id LIMIT 3;",
+      "hints": [
+        "Per confrontare le infornate usa la quantità di ogni riga.",
+        "Completa l’ordine con il codice prima di limitare il risultato a tre righe."
+      ],
+      "tables": [
+        "infornate"
+      ]
+    },
+    {
+      "id": "ex-005",
+      "chapter": "join",
+      "difficulty": "facile",
+      "keywords": [
+        "JOIN",
+        "WHERE"
+      ],
+      "title": "I prodotti del 10 marzo",
+      "prompt": "Per ogni infornata del 10 marzo 2026 mostra il codice dell’infornata, il nome del prodotto e il numero di pezzi.",
+      "expectedQuery": "SELECT i.id, p.nome, i.pezzi FROM infornate AS i JOIN prodotti AS p ON i.prodotto_id = p.id WHERE i.giorno = '2026-03-10';",
+      "hints": [
+        "Il registro indica il codice del prodotto. Il nome è nel catalogo.",
+        "Collega prodotto_id all’id del prodotto e scrivi la data in formato anno-mese-giorno."
+      ],
+      "tables": [
+        "infornate",
+        "prodotti"
+      ]
+    },
+    {
+      "id": "ex-006",
+      "chapter": "join",
+      "difficulty": "medio",
+      "keywords": [
+        "JOIN",
+        "WHERE"
+      ],
+      "title": "Il registro di Borgo Alto",
+      "prompt": "Per ogni infornata dei forni di «Borgo Alto» mostra il nome del forno, il nome del prodotto e il numero di pezzi.",
+      "expectedQuery": "SELECT f.nome, p.nome, i.pezzi FROM infornate AS i JOIN forni AS f ON i.forno_id = f.id JOIN prodotti AS p ON i.prodotto_id = p.id WHERE f.frazione = 'Borgo Alto';",
+      "hints": [
+        "Parti dalle infornate. Ogni riga rimanda a un forno e a un prodotto.",
+        "Dopo aver collegato le tabelle, filtra sulla frazione del forno."
+      ],
+      "tables": [
+        "infornate",
+        "forni",
+        "prodotti"
+      ]
+    },
+    {
+      "id": "ex-007",
+      "chapter": "join",
+      "difficulty": "medio",
+      "keywords": [
+        "LEFT JOIN",
+        "WHERE",
+        "IS NULL"
+      ],
+      "title": "Forni senza infornate",
+      "prompt": "Mostra il nome del forno e la frazione per ogni forno che non ha infornate registrate.",
+      "expectedQuery": "SELECT f.nome, f.frazione FROM forni AS f LEFT JOIN infornate AS i ON f.id = i.forno_id WHERE i.id IS NULL;",
+      "hints": [
+        "Mantieni nel risultato intermedio anche i forni senza una riga corrispondente nel registro.",
+        "Controlla se manca il codice dell’infornata sul lato destro del join."
+      ],
+      "tables": [
+        "forni",
+        "infornate"
+      ]
+    },
+    {
+      "id": "ex-008",
+      "chapter": "aggregazioni",
+      "difficulty": "facile",
+      "keywords": [
+        "SUM",
+        "GROUP BY"
+      ],
+      "title": "Pezzi sfornati ogni giorno",
+      "prompt": "Per ogni giorno con almeno un’infornata mostra la data e il totale dei pezzi sfornati.",
+      "expectedQuery": "SELECT giorno, SUM(pezzi) FROM infornate GROUP BY giorno;",
+      "hints": [
+        "Una riga del registro indica quanti pezzi contiene un’infornata.",
+        "Raggruppa per giorno e somma i pezzi di ogni gruppo."
+      ],
+      "tables": [
+        "infornate"
+      ]
+    },
+    {
+      "id": "ex-009",
+      "chapter": "aggregazioni",
+      "difficulty": "medio",
+      "keywords": [
+        "JOIN",
+        "SUM",
+        "GROUP BY",
+        "HAVING"
+      ],
+      "title": "Forni oltre 80 pezzi",
+      "prompt": "Mostra il nome e il totale dei pezzi sfornati per i forni che hanno superato 80 pezzi in tutto il registro.",
+      "expectedQuery": "SELECT f.nome, SUM(i.pezzi) FROM forni AS f JOIN infornate AS i ON f.id = i.forno_id GROUP BY f.id HAVING SUM(i.pezzi) > 80;",
+      "hints": [
+        "Calcola prima un totale per forno.",
+        "La soglia vale per il gruppo dopo la somma."
+      ],
+      "tables": [
+        "forni",
+        "infornate"
+      ]
+    },
+    {
+      "id": "ex-010",
+      "chapter": "aggregazioni",
+      "difficulty": "difficile",
+      "keywords": [
+        "LEFT JOIN",
+        "COUNT",
+        "GROUP BY"
+      ],
+      "title": "In quante infornate compare ogni prodotto",
+      "prompt": "Mostra il nome di ogni prodotto e il numero delle sue infornate. Includi i prodotti mai sfornati con un conteggio pari a zero.",
+      "expectedQuery": "SELECT p.nome, COUNT(i.id) FROM prodotti AS p LEFT JOIN infornate AS i ON p.id = i.prodotto_id GROUP BY p.id;",
+      "hints": [
+        "Conserva tutte le righe del catalogo durante il collegamento al registro.",
+        "Conta i codici delle infornate. Per un prodotto mai sfornato il codice dell’infornata è NULL."
+      ],
+      "tables": [
+        "prodotti",
+        "infornate"
+      ]
+    },
+    {
+      "id": "ex-011",
+      "chapter": "sottoquery-viste",
+      "difficulty": "medio",
+      "keywords": [
+        "WHERE",
+        "AVG"
+      ],
+      "title": "Infornate sopra la media",
+      "prompt": "Mostra codice e numero di pezzi delle infornate che superano la quantità media di pezzi per infornata nell’intero registro.",
+      "expectedQuery": "SELECT id, pezzi FROM infornate WHERE pezzi > (SELECT AVG(pezzi) FROM infornate);",
+      "hints": [
+        "La media richiesta è un numero solo, calcolato su tutte le infornate.",
+        "Usa il risultato di una sottoquery come soglia per il filtro."
+      ],
+      "tables": [
+        "infornate"
+      ]
+    },
+    {
+      "id": "ex-012",
+      "chapter": "sottoquery-viste",
+      "difficulty": "difficile",
+      "keywords": [
+        "WHERE",
+        "EXISTS",
+        "JOIN"
+      ],
+      "title": "Pane sfornato al Mulino",
+      "prompt": "Mostra il nome dei prodotti della categoria «Pane» che il «Forno del Mulino» ha sfornato almeno una volta.",
+      "expectedQuery": "SELECT p.nome FROM prodotti AS p WHERE p.categoria = 'Pane' AND EXISTS (SELECT 1 FROM infornate AS i JOIN forni AS f ON i.forno_id = f.id WHERE i.prodotto_id = p.id AND f.nome = 'Forno del Mulino');",
+      "hints": [
+        "Per ogni tipo di pane cerca almeno un’infornata del forno indicato.",
+        "Nella sottoquery collega l’infornata al forno e confronta il codice del prodotto con quello della query esterna."
+      ],
+      "tables": [
+        "prodotti",
+        "infornate",
+        "forni"
+      ]
+    }
+  ]
+}
