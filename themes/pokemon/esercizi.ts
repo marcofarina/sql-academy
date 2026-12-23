@@ -1,7 +1,7 @@
 import type { Exercise } from '../../src/themes/contract.ts';
 
 // Esercizi del tema Pokémon, verificati su SQLite: ex-001–ex-080 dalla fase F26 del piano mondi-v1,
-// aggregazioni e sottoquery dalla fase F27.
+// ex-081–ex-146 (aggregazioni, sottoquery e viste) dalla fase F27.
 // Il capitolo di ogni esercizio è la clausola più avanzata della query attesa:
 // sottoquery, poi raggruppamenti e funzioni di aggregazione, poi join, poi una tabella.
 
@@ -1876,7 +1876,7 @@ const exercises: Exercise[] = [
       ORDER BY COUNT(*) DESC, livello_evoluzione`,
     hints: [
       'GROUP BY riunisce in un solo gruppo tutte le righe in cui la colonna è NULL: senza un filtro quel gruppo entra nel risultato.',
-      'Le condizioni sono di due tipi: quella sul valore mancante riguarda le singole righe e va in WHERE, quella sul conteggio riguarda i gruppi e va in HAVING.',
+      'Servono due filtri: quello sul valore mancante riguarda le singole righe e va in WHERE, quello sul conteggio riguarda i gruppi e va in HAVING.',
     ],
     tables: ['specie'],
   },
@@ -1924,7 +1924,7 @@ const exercises: Exercise[] = [
     keywords: ['SELECT', 'COUNT', 'FROM', 'AS', 'JOIN', 'GROUP BY', 'HAVING'],
     title: 'Strade che si dividono',
     prompt:
-      'Mostra il nome delle specie da cui se ne possono ottenere almeno due diverse con una sola evoluzione, e il numero di specie che si ottengono.',
+      'Mostra il nome delle specie che possono evolversi direttamente in almeno due specie diverse, con il numero di evoluzioni possibili.',
     expectedQuery: `
       SELECT origine.nome, COUNT(*)
       FROM specie AS evoluta
@@ -2000,7 +2000,7 @@ const exercises: Exercise[] = [
     chapter: 'aggregazioni',
     difficulty: 'medio',
     keywords: ['SELECT', 'MIN', 'MAX', 'FROM', 'JOIN', 'WHERE', 'GROUP BY'],
-    title: 'A che livello arrivano i draghi',
+    title: 'Quando si imparano le mosse Drago',
     prompt:
       'Per ogni mossa di tipo Drago che almeno una specie impara salendo di livello mostra il nome, il livello più basso e il livello più alto a cui viene imparata.',
     expectedQuery: `
@@ -2255,6 +2255,640 @@ const exercises: Exercise[] = [
       'Il nome del tipo non è richiesto: basta contare i valori diversi di mosse.tipo_id con DISTINCT, sia in SELECT sia in HAVING.',
     ],
     tables: ['apprendimento', 'specie', 'mosse'],
+  },
+
+  // Sottoquery e viste
+  {
+    id: 'ex-118',
+    chapter: 'sottoquery-viste',
+    difficulty: 'facile',
+    keywords: ['SELECT', 'FROM', 'WHERE'],
+    title: 'Più duri di Onix',
+    prompt: 'Mostra il nome e la difesa delle specie con una difesa più alta di quella di Onix.',
+    expectedQuery: `
+      SELECT nome, difesa
+      FROM specie
+      WHERE difesa > (SELECT difesa FROM specie WHERE nome = 'Onix')`,
+    hints: [
+      'La consegna non dice quanto vale la difesa di Onix: quel valore lo trova una seconda query, scritta dentro la prima.',
+      'Una sottoquery che restituisce un solo valore può prendere il posto di un numero in un confronto. Scrivila fra parentesi, a destra dell’operatore.',
+    ],
+    tables: ['specie'],
+  },
+  {
+    id: 'ex-119',
+    chapter: 'sottoquery-viste',
+    difficulty: 'facile',
+    keywords: ['SELECT', 'FROM', 'WHERE', 'MIN'],
+    title: 'Leggeri come il gas',
+    prompt:
+      'Mostra il nome e il peso delle specie più leggere del catalogo, cioè quelle che hanno il peso minimo. Le specie alla pari vanno mostrate tutte.',
+    expectedQuery: `
+      SELECT nome, peso_kg
+      FROM specie
+      WHERE peso_kg = (SELECT MIN(peso_kg) FROM specie)`,
+    hints: [
+      'Ordinare per peso e tenere una sola riga perderebbe le specie alla pari. Cerca prima il peso minimo, poi le specie che hanno quel peso.',
+      'La sottoquery calcola il minimo della colonna peso_kg, la query esterna confronta ogni specie con quel valore.',
+    ],
+    tables: ['specie'],
+  },
+  {
+    id: 'ex-120',
+    chapter: 'sottoquery-viste',
+    difficulty: 'facile',
+    keywords: ['SELECT', 'FROM', 'WHERE'],
+    title: 'Dello stesso colore di Lugia',
+    prompt: 'Mostra il nome e i punti salute delle specie che hanno lo stesso colore di Lugia, Lugia compreso.',
+    expectedQuery: `
+      SELECT nome, ps
+      FROM specie
+      WHERE colore = (SELECT colore FROM specie WHERE nome = 'Lugia')`,
+    hints: [
+      'Il colore di Lugia è registrato nella stessa tabella specie, quindi si può ricavare con una sottoquery.',
+      'La sottoquery deve restituire soltanto la colonna colore della riga di Lugia; la query esterna usa quel testo nel confronto.',
+    ],
+    tables: ['specie'],
+  },
+  {
+    id: 'ex-121',
+    chapter: 'sottoquery-viste',
+    difficulty: 'facile',
+    keywords: ['SELECT', 'FROM', 'WHERE'],
+    title: 'Mosse affini a Surf',
+    prompt: 'Mostra il nome e la categoria delle mosse che hanno lo stesso tipo di Surf, Surf compresa.',
+    expectedQuery: `
+      SELECT nome, categoria
+      FROM mosse
+      WHERE tipo_id = (SELECT tipo_id FROM mosse WHERE nome = 'Surf')`,
+    hints: [
+      'Per confrontare i tipi di due mosse basta il loro identificativo: il nome del tipo non serve.',
+      'Ricava con una sottoquery il tipo_id di Surf, poi tieni le mosse che hanno lo stesso valore.',
+    ],
+    tables: ['mosse'],
+  },
+  {
+    id: 'ex-122',
+    chapter: 'sottoquery-viste',
+    difficulty: 'facile',
+    keywords: ['SELECT', 'FROM', 'WHERE', 'IN'],
+    title: 'Mai smettere di imparare',
+    prompt:
+      'Mostra il nome delle specie che imparano almeno una mossa al livello 80 o più tardi, ciascuna una volta sola.',
+    expectedQuery: `
+      SELECT nome
+      FROM specie
+      WHERE id IN (SELECT specie_id FROM apprendimento WHERE livello >= 80)`,
+    hints: [
+      'Dalla tabella apprendimento puoi ricavare l’elenco dei numeri delle specie che imparano una mossa a quei livelli.',
+      'L’operatore IN accetta una sottoquery al posto dei valori scritti a mano. Anche se un numero si ripete nell’elenco, la specie compare una volta sola.',
+    ],
+    tables: ['specie', 'apprendimento'],
+  },
+  {
+    id: 'ex-123',
+    chapter: 'sottoquery-viste',
+    difficulty: 'facile',
+    keywords: ['SELECT', 'FROM', 'WHERE', 'NOT IN'],
+    title: 'L’eccezione',
+    prompt:
+      'Nel catalogo una sola specie non impara nessuna mossa al livello 1. Trova il suo nome.',
+    expectedQuery: `
+      SELECT nome
+      FROM specie
+      WHERE id NOT IN (SELECT specie_id FROM apprendimento WHERE livello = 1)`,
+    hints: [
+      'Il filtro livello <> 1 trova le specie che imparano qualcosa anche ad altri livelli. Ricava invece l’elenco di quelle che imparano una mossa al livello 1.',
+      'La specie cercata è l’unica con un id assente da quell’elenco: usa NOT IN con la sottoquery fra parentesi.',
+    ],
+    tables: ['specie', 'apprendimento'],
+  },
+  {
+    id: 'ex-124',
+    chapter: 'sottoquery-viste',
+    difficulty: 'facile',
+    keywords: ['SELECT', 'FROM', 'WHERE', 'AVG'],
+    title: 'Il triplo della media',
+    prompt:
+      'Mostra il nome e l’altezza in metri delle specie alte più del triplo dell’altezza media di tutte le specie.',
+    expectedQuery: `
+      SELECT nome, altezza_m
+      FROM specie
+      WHERE altezza_m > 3 * (SELECT AVG(altezza_m) FROM specie)`,
+    hints: [
+      'Una funzione di aggregazione non si può scrivere direttamente in WHERE: la media la calcola una sottoquery.',
+      'Il risultato della sottoquery è un numero, quindi puoi moltiplicarlo per 3 prima del confronto.',
+    ],
+    tables: ['specie'],
+  },
+  {
+    id: 'ex-125',
+    chapter: 'sottoquery-viste',
+    difficulty: 'facile',
+    keywords: ['SELECT', 'FROM', 'WHERE', 'IN'],
+    title: 'Tipi con colpi pesanti',
+    prompt: 'Mostra il nome dei tipi che hanno almeno una mossa con potenza di 120 o più, ciascuno una volta sola.',
+    expectedQuery: `
+      SELECT nome
+      FROM tipi
+      WHERE id IN (SELECT tipo_id FROM mosse WHERE potenza >= 120)`,
+    hints: [
+      'La potenza è nella tabella mosse, il nome del tipo nella tabella tipi: una sottoquery sulla prima può fornire gli identificativi da cercare nella seconda.',
+      'La sottoquery deve restituire una sola colonna, tipo_id. La query esterna tiene i tipi il cui id è IN quell’elenco.',
+    ],
+    tables: ['tipi', 'mosse'],
+  },
+  {
+    id: 'ex-126',
+    chapter: 'sottoquery-viste',
+    difficulty: 'facile',
+    keywords: ['SELECT', 'FROM', 'WHERE', 'MAX'],
+    title: 'L’ultima arrivata in Europa',
+    prompt: 'Mostra la regione e i videogiochi della generazione uscita in Europa più di recente.',
+    expectedQuery: `
+      SELECT regione, videogiochi
+      FROM generazioni
+      WHERE uscita_europa = (SELECT MAX(uscita_europa) FROM generazioni)`,
+    hints: [
+      'Cerca prima la data europea più recente, poi la generazione che ha quella data.',
+      'Le date nella forma AAAA-MM-GG si confrontano come testi: la sottoquery può ricavare la più recente con MAX.',
+    ],
+    tables: ['generazioni'],
+  },
+  {
+    id: 'ex-127',
+    chapter: 'sottoquery-viste',
+    difficulty: 'medio',
+    keywords: ['SELECT', 'FROM', 'WHERE', 'AND', 'NOT IN', 'IS NOT NULL'],
+    title: 'Grigi al capolinea',
+    prompt: 'Mostra il nome delle specie di colore grigio da cui nessun’altra specie del catalogo si evolve.',
+    expectedQuery: `
+      SELECT nome
+      FROM specie
+      WHERE colore = 'grigio'
+        AND id NOT IN (SELECT evolve_da_id FROM specie WHERE evolve_da_id IS NOT NULL)`,
+    hints: [
+      'La colonna evolve_da_id contiene i numeri delle specie da cui se ne evolve un’altra: quelle richieste non devono comparire in questo elenco.',
+      'Se l’elenco di NOT IN contiene un NULL, nessuna riga supera il filtro. Molte specie hanno evolve_da_id mancante, quindi scarta i NULL nella sottoquery.',
+    ],
+    tables: ['specie'],
+  },
+  {
+    id: 'ex-128',
+    chapter: 'sottoquery-viste',
+    difficulty: 'medio',
+    keywords: ['SELECT', 'FROM', 'WHERE', 'EXISTS', 'JOIN', 'AND'],
+    title: 'Tipi da leggenda',
+    prompt: 'Mostra il nome dei tipi che appartengono ad almeno una specie leggendaria, ciascuno una volta sola.',
+    expectedQuery: `
+      SELECT tipi.nome
+      FROM tipi
+      WHERE EXISTS (
+        SELECT 1
+        FROM specie_tipi
+        JOIN specie ON specie_tipi.specie_id = specie.id
+        WHERE specie_tipi.tipo_id = tipi.id
+          AND specie.leggendario = 1
+      )`,
+    hints: [
+      'Per ogni tipo basta sapere se esiste una specie leggendaria che lo ha, senza contare quante sono. EXISTS è vero quando la sottoquery trova almeno una riga.',
+      'La sottoquery unisce specie_tipi e specie, e nel suo WHERE deve fare riferimento al tipo esaminato dalla query esterna, con tipi.id.',
+    ],
+    tables: ['tipi', 'specie_tipi', 'specie'],
+  },
+  {
+    id: 'ex-129',
+    chapter: 'sottoquery-viste',
+    difficulty: 'medio',
+    keywords: ['SELECT', 'FROM', 'WHERE', 'NOT EXISTS', 'AND'],
+    title: 'Mai al secondo posto',
+    prompt: 'Mostra il nome dei tipi che nessuna specie ha come secondo tipo.',
+    expectedQuery: `
+      SELECT tipi.nome
+      FROM tipi
+      WHERE NOT EXISTS (
+        SELECT 1
+        FROM specie_tipi
+        WHERE specie_tipi.tipo_id = tipi.id
+          AND specie_tipi.posizione = 2
+      )`,
+    hints: [
+      'Il filtro posizione = 1 trova i tipi usati come primi, che possono essere anche secondi in altre specie. Devi verificare che una riga con posizione 2 non esista.',
+      'NOT EXISTS è vero quando la sottoquery non trova righe. Nella sottoquery servono due condizioni: il tipo è quello della query esterna e la posizione è 2.',
+    ],
+    tables: ['tipi', 'specie_tipi'],
+  },
+  {
+    id: 'ex-130',
+    chapter: 'sottoquery-viste',
+    difficulty: 'medio',
+    keywords: ['SELECT', 'FROM', 'WHERE', 'IN', 'JOIN', 'AND'],
+    title: 'Prima addormentare, poi colpire',
+    prompt:
+      'La mossa Mangiasogni ha effetto solo su un avversario addormentato, e Ipnosi serve ad addormentarlo. Mostra il nome delle specie che le imparano entrambe salendo di livello.',
+    expectedQuery: `
+      SELECT nome
+      FROM specie
+      WHERE id IN (
+          SELECT apprendimento.specie_id
+          FROM apprendimento
+          JOIN mosse ON apprendimento.mossa_id = mosse.id
+          WHERE mosse.nome = 'Ipnosi'
+        )
+        AND id IN (
+          SELECT apprendimento.specie_id
+          FROM apprendimento
+          JOIN mosse ON apprendimento.mossa_id = mosse.id
+          WHERE mosse.nome = 'Mangiasogni'
+        )`,
+    hints: [
+      'Le due mosse sono in righe diverse di apprendimento: una sola condizione su quella tabella non può richiederle entrambe.',
+      'Prepara due sottoquery, una con le specie che imparano Ipnosi e una con quelle che imparano Mangiasogni. L’id della specie deve comparire in tutti e due gli elenchi.',
+    ],
+    tables: ['specie', 'apprendimento', 'mosse'],
+  },
+  {
+    id: 'ex-131',
+    chapter: 'sottoquery-viste',
+    difficulty: 'medio',
+    keywords: ['SELECT', 'FROM', 'WHERE', 'LIKE', 'UNION'],
+    title: 'Specie o mossa?',
+    prompt:
+      'Per un gioco a squadre servono i nomi che iniziano con «Me», sia di specie sia di mosse. Mostra in un unico elenco ogni nome e, in una seconda colonna, il testo «specie» o «mossa» a seconda di che cosa indica.',
+    expectedQuery: `
+      SELECT nome, 'specie'
+      FROM specie
+      WHERE nome LIKE 'Me%'
+      UNION
+      SELECT nome, 'mossa'
+      FROM mosse
+      WHERE nome LIKE 'Me%'`,
+    hints: [
+      'I nomi vengono da due tabelle che non vanno collegate riga per riga: servono due SELECT, una dopo l’altra, riunite in un solo risultato.',
+      'UNION mette insieme i risultati di due SELECT con lo stesso numero di colonne. Un testo fra apici, scritto fra le colonne di SELECT, si ripete uguale in ogni riga.',
+    ],
+    tables: ['specie', 'mosse'],
+  },
+  {
+    id: 'ex-132',
+    chapter: 'sottoquery-viste',
+    difficulty: 'medio',
+    keywords: ['SELECT', 'FROM', 'JOIN', 'WHERE', 'UNION', 'AS', 'ORDER BY'],
+    title: 'I livelli importanti di Charmeleon',
+    prompt:
+      'Mostra in un’unica colonna i livelli a cui Charmeleon impara una mossa e il livello a cui si evolve in un’altra specie. Ogni livello deve comparire una volta sola, dal più basso al più alto.',
+    expectedQuery: `
+      SELECT apprendimento.livello AS livello
+      FROM apprendimento
+      JOIN specie ON apprendimento.specie_id = specie.id
+      WHERE specie.nome = 'Charmeleon'
+      UNION
+      SELECT evoluta.livello_evoluzione
+      FROM specie AS evoluta
+      JOIN specie AS origine ON evoluta.evolve_da_id = origine.id
+      WHERE origine.nome = 'Charmeleon'
+      ORDER BY livello`,
+    hints: [
+      'I livelli delle mosse sono nella tabella apprendimento. Quello dell’evoluzione è nella riga della specie che deriva da Charmeleon, in specie.',
+      'Riunisci le due SELECT con UNION, che elimina anche i livelli ripetuti. ORDER BY si scrive una volta sola, alla fine, e vale per l’intero risultato.',
+    ],
+    tables: ['apprendimento', 'specie'],
+  },
+  {
+    id: 'ex-133',
+    chapter: 'sottoquery-viste',
+    difficulty: 'medio',
+    keywords: ['SELECT', 'ROUND', 'AVG', 'FROM', 'COUNT', 'AS', 'GROUP BY'],
+    title: 'Quante mosse a testa',
+    prompt:
+      'Calcola quante mosse impara in media una specie salendo di livello, arrotondando il risultato a due decimali.',
+    expectedQuery: `
+      SELECT ROUND(AVG(numero_mosse), 2)
+      FROM (
+        SELECT COUNT(*) AS numero_mosse
+        FROM apprendimento
+        GROUP BY specie_id
+      ) AS conteggi`,
+    hints: [
+      'Servono due passaggi: prima il numero di mosse di ogni specie, poi la media di questi numeri. AVG(COUNT(*)) non è ammesso.',
+      'Una sottoquery può stare anche in FROM, dove si comporta come una tabella. Dai un alias al conteggio e usalo nella query esterna.',
+    ],
+    tables: ['apprendimento'],
+  },
+  {
+    id: 'ex-134',
+    chapter: 'sottoquery-viste',
+    difficulty: 'medio',
+    keywords: ['WITH', 'AS', 'SELECT', 'COUNT', 'FROM', 'GROUP BY', 'WHERE', 'AVG'],
+    title: 'Colori sopra la media',
+    prompt:
+      'Conta le specie di ogni colore e calcola la media di questi conteggi. Mostra i colori con un numero di specie superiore alla media, insieme al numero.',
+    expectedQuery: `
+      WITH conteggi AS (
+        SELECT colore, COUNT(*) AS numero_specie
+        FROM specie
+        GROUP BY colore
+      )
+      SELECT colore, numero_specie
+      FROM conteggi
+      WHERE numero_specie > (SELECT AVG(numero_specie) FROM conteggi)`,
+    hints: [
+      'I conteggi per colore servono due volte: per calcolare la media e per confrontarli con la media.',
+      'Con WITH puoi dare un nome al risultato di una SELECT e usarlo più volte nella query che segue, come se fosse una tabella.',
+    ],
+    tables: ['specie'],
+  },
+  {
+    id: 'ex-135',
+    chapter: 'sottoquery-viste',
+    difficulty: 'medio',
+    keywords: ['SELECT', 'FROM', 'AS', 'WHERE', 'MAX'],
+    title: 'Il più pesante di ogni colore',
+    prompt: 'Per ogni colore mostra il colore, il nome e il peso della specie più pesante.',
+    expectedQuery: `
+      SELECT specie.colore, specie.nome, specie.peso_kg
+      FROM specie
+      WHERE specie.peso_kg = (
+        SELECT MAX(altra.peso_kg)
+        FROM specie AS altra
+        WHERE altra.colore = specie.colore
+      )`,
+    hints: [
+      'Il peso massimo cambia da un colore all’altro: la sottoquery deve calcolarlo per il colore della specie che la query esterna sta esaminando.',
+      'Dai un alias alla copia di specie usata nella sottoquery e confronta il suo colore con quello della query esterna. Una sottoquery di questo tipo si chiama correlata.',
+    ],
+    tables: ['specie'],
+  },
+  {
+    id: 'ex-136',
+    chapter: 'sottoquery-viste',
+    difficulty: 'medio',
+    keywords: ['CREATE TEMP VIEW', 'AS', 'SELECT', 'FROM', 'WHERE', 'DROP VIEW'],
+    title: 'Una vista per i campioni',
+    prompt:
+      'Crea una vista temporanea chiamata valori_totali con il nome di ogni specie e la somma dei suoi sei valori di combattimento: punti salute, attacco, difesa, attacco speciale, difesa speciale e velocità. Interroga la vista per mostrare il nome e il totale delle specie che arrivano almeno a 600.',
+    expectedQuery: `
+      CREATE TEMP VIEW valori_totali AS
+        SELECT nome,
+               ps + attacco + difesa + attacco_speciale + difesa_speciale + velocita AS totale
+        FROM specie;
+      SELECT nome, totale
+      FROM valori_totali
+      WHERE totale >= 600;
+      DROP VIEW valori_totali`,
+    hints: [
+      'Una vista dà un nome a una SELECT e si interroga come una tabella. Quella temporanea si crea con CREATE TEMP VIEW, seguito dal nome, da AS e dalla SELECT.',
+      'Nella vista dai un alias alla somma: la query finale lo usa come una colonna qualunque. Separa le istruzioni con un punto e virgola.',
+    ],
+    tables: ['specie'],
+  },
+  {
+    id: 'ex-137',
+    chapter: 'sottoquery-viste',
+    difficulty: 'medio',
+    keywords: ['SELECT', 'ROUND', 'AVG', 'FROM', 'WHERE'],
+    title: 'Leggende veloci e leggende lente',
+    prompt:
+      'Per ogni specie leggendaria mostra il nome, la velocità e la differenza fra la sua velocità e la velocità media delle specie leggendarie, arrotondata a un decimale. La differenza è negativa per le specie più lente della media.',
+    expectedQuery: `
+      SELECT nome, velocita,
+             ROUND(velocita - (SELECT AVG(velocita) FROM specie WHERE leggendario = 1), 1)
+      FROM specie
+      WHERE leggendario = 1`,
+    hints: [
+      'Una sottoquery che restituisce un solo valore può comparire anche fra le colonne di SELECT, dentro un calcolo.',
+      'La media deve riguardare le sole specie leggendarie: il filtro va scritto sia nella sottoquery sia nella query esterna.',
+    ],
+    tables: ['specie'],
+  },
+  {
+    id: 'ex-138',
+    chapter: 'sottoquery-viste',
+    difficulty: 'medio',
+    keywords: ['SELECT', 'COUNT', 'FROM', 'JOIN', 'GROUP BY', 'HAVING', 'WHERE'],
+    title: 'Più mosse dell’Acqua',
+    prompt:
+      'Mostra il nome e il numero di mosse dei tipi che ne hanno in catalogo più di quante ne ha il tipo Acqua.',
+    expectedQuery: `
+      SELECT tipi.nome, COUNT(*)
+      FROM mosse
+      JOIN tipi ON mosse.tipo_id = tipi.id
+      GROUP BY tipi.id, tipi.nome
+      HAVING COUNT(*) > (
+        SELECT COUNT(*)
+        FROM mosse
+        JOIN tipi ON mosse.tipo_id = tipi.id
+        WHERE tipi.nome = 'Acqua'
+      )`,
+    hints: [
+      'Il numero di mosse di tipo Acqua lo calcola una sottoquery; quello di ogni altro tipo si ottiene con un raggruppamento.',
+      'Il confronto riguarda il conteggio di un gruppo, quindi va in HAVING. La sottoquery prende il posto del numero che scriveresti a destra del segno di maggiore.',
+    ],
+    tables: ['mosse', 'tipi'],
+  },
+  {
+    id: 'ex-139',
+    chapter: 'sottoquery-viste',
+    difficulty: 'difficile',
+    keywords: ['SELECT', 'FROM', 'AS', 'WHERE', 'AVG'],
+    title: 'Fuori scala per il proprio colore',
+    prompt:
+      'Mostra il nome, il colore e i punti salute delle specie che hanno più del doppio dei punti salute medi delle specie del loro stesso colore.',
+    expectedQuery: `
+      SELECT specie.nome, specie.colore, specie.ps
+      FROM specie
+      WHERE specie.ps > 2 * (
+        SELECT AVG(altra.ps)
+        FROM specie AS altra
+        WHERE altra.colore = specie.colore
+      )`,
+    hints: [
+      'Ogni specie va confrontata con la media del proprio colore, non con quella dell’intero catalogo: la sottoquery deve dipendere dalla riga esterna.',
+      'Usa un alias per la copia di specie nella sottoquery e filtrala con il colore della specie esterna. Moltiplica poi la media per 2.',
+    ],
+    tables: ['specie'],
+  },
+  {
+    id: 'ex-140',
+    chapter: 'sottoquery-viste',
+    difficulty: 'difficile',
+    keywords: ['SELECT', 'FROM', 'WHERE', 'NOT EXISTS', 'JOIN', 'AND', 'NOT IN'],
+    title: 'Fedeli al proprio tipo',
+    prompt:
+      'Mostra il nome delle specie che, salendo di livello, imparano soltanto mosse di uno dei propri tipi.',
+    expectedQuery: `
+      SELECT specie.nome
+      FROM specie
+      WHERE NOT EXISTS (
+        SELECT 1
+        FROM apprendimento
+        JOIN mosse ON apprendimento.mossa_id = mosse.id
+        WHERE apprendimento.specie_id = specie.id
+          AND mosse.tipo_id NOT IN (
+            SELECT specie_tipi.tipo_id
+            FROM specie_tipi
+            WHERE specie_tipi.specie_id = specie.id
+          )
+      )`,
+    hints: [
+      '«Imparano soltanto mosse dei propri tipi» equivale a «non esiste una mossa imparata che sia di un altro tipo»: cerca l’eccezione e scarta le specie che ce l’hanno.',
+      'Servono due sottoquery, una dentro l’altra. NOT EXISTS controlla le mosse imparate dalla specie; al suo interno NOT IN confronta il tipo della mossa con l’elenco dei tipi della stessa specie.',
+    ],
+    tables: ['specie', 'apprendimento', 'mosse', 'specie_tipi'],
+  },
+  {
+    id: 'ex-141',
+    chapter: 'sottoquery-viste',
+    difficulty: 'difficile',
+    keywords: ['WITH', 'AS', 'SELECT', 'COUNT', 'FROM', 'GROUP BY', 'JOIN'],
+    title: 'Specie e mosse, tipo per tipo',
+    prompt:
+      'Per ogni tipo mostra il nome, il numero di specie che lo hanno, come primo o come secondo tipo, e il numero di mosse di quel tipo.',
+    expectedQuery: `
+      WITH specie_per_tipo AS (
+        SELECT tipo_id, COUNT(*) AS numero_specie
+        FROM specie_tipi
+        GROUP BY tipo_id
+      ),
+      mosse_per_tipo AS (
+        SELECT tipo_id, COUNT(*) AS numero_mosse
+        FROM mosse
+        GROUP BY tipo_id
+      )
+      SELECT tipi.nome, specie_per_tipo.numero_specie, mosse_per_tipo.numero_mosse
+      FROM tipi
+      JOIN specie_per_tipo ON specie_per_tipo.tipo_id = tipi.id
+      JOIN mosse_per_tipo ON mosse_per_tipo.tipo_id = tipi.id`,
+    hints: [
+      'Se unisci tipi, specie_tipi e mosse in una sola query, ogni specie di un tipo si combina con ogni mossa dello stesso tipo e i conteggi si gonfiano.',
+      'Calcola i due conteggi separatamente, uno per tabella, ciascuno raggruppato per tipo_id. Con WITH puoi definire più risultati, separati da una virgola, e unirli alla fine.',
+    ],
+    tables: ['tipi', 'specie_tipi', 'mosse'],
+  },
+  {
+    id: 'ex-142',
+    chapter: 'sottoquery-viste',
+    difficulty: 'difficile',
+    keywords: ['WITH', 'AS', 'SELECT', 'MAX', 'FROM', 'JOIN', 'GROUP BY', 'AND'],
+    title: 'L’attacco più alto di ogni tipo',
+    prompt:
+      'Per ogni tipo mostra il nome del tipo, il nome della specie con l’attacco più alto fra quelle che lo hanno, come primo o come secondo tipo, e il valore dell’attacco. Se in un tipo più specie sono alla pari, mostrale tutte.',
+    expectedQuery: `
+      WITH attacco_massimo AS (
+        SELECT specie_tipi.tipo_id, MAX(specie.attacco) AS attacco
+        FROM specie
+        JOIN specie_tipi ON specie_tipi.specie_id = specie.id
+        GROUP BY specie_tipi.tipo_id
+      )
+      SELECT tipi.nome, specie.nome, specie.attacco
+      FROM attacco_massimo
+      JOIN tipi ON tipi.id = attacco_massimo.tipo_id
+      JOIN specie_tipi ON specie_tipi.tipo_id = attacco_massimo.tipo_id
+      JOIN specie ON specie.id = specie_tipi.specie_id
+        AND specie.attacco = attacco_massimo.attacco`,
+    hints: [
+      'Un raggruppamento per tipo dà il valore massimo, ma di ogni gruppo restituisce una riga sola e perde le specie alla pari. Il nome va cercato in un secondo passaggio.',
+      'Prepara con WITH l’attacco massimo di ogni tipo. Poi riparti dalle specie e dai loro tipi e tieni quelle il cui attacco è uguale al massimo del tipo.',
+    ],
+    tables: ['specie', 'specie_tipi', 'tipi'],
+  },
+  {
+    id: 'ex-143',
+    chapter: 'sottoquery-viste',
+    difficulty: 'difficile',
+    keywords: ['SELECT', 'COUNT', 'ROUND', 'AVG', 'FROM', 'GROUP BY', 'UNION'],
+    title: 'La riga del totale',
+    prompt:
+      'Prepara un riepilogo delle mosse. Per ogni categoria mostra il nome, il numero di mosse e i PP medi, arrotondati a un decimale. Aggiungi una riga con il testo «totale» al posto della categoria e gli stessi due valori calcolati su tutte le mosse.',
+    expectedQuery: `
+      SELECT categoria, COUNT(*), ROUND(AVG(pp), 1)
+      FROM mosse
+      GROUP BY categoria
+      UNION ALL
+      SELECT 'totale', COUNT(*), ROUND(AVG(pp), 1)
+      FROM mosse`,
+    hints: [
+      'Le righe delle categorie vengono da un raggruppamento, quella del totale da un’aggregazione su tutta la tabella: sono due SELECT distinte.',
+      'Le due SELECT devono avere lo stesso numero di colonne, nello stesso ordine. Nella seconda metti il testo fisso al posto della categoria, poi riuniscile con UNION ALL.',
+    ],
+    tables: ['mosse'],
+  },
+  {
+    id: 'ex-144',
+    chapter: 'sottoquery-viste',
+    difficulty: 'difficile',
+    keywords: ['CREATE TEMP VIEW', 'AS', 'SELECT', 'COUNT', 'FROM', 'JOIN', 'GROUP BY', 'WHERE', 'MAX', 'DROP VIEW'],
+    title: 'Il record di mosse in una vista',
+    prompt:
+      'Crea una vista temporanea chiamata mosse_per_specie con il nome di ogni specie e il numero di mosse che impara salendo di livello. Interroga la vista per mostrare il nome e il numero di mosse delle specie che ne imparano di più in assoluto, comprese quelle alla pari.',
+    expectedQuery: `
+      CREATE TEMP VIEW mosse_per_specie AS
+        SELECT specie.nome AS nome, COUNT(*) AS numero_mosse
+        FROM apprendimento
+        JOIN specie ON apprendimento.specie_id = specie.id
+        GROUP BY specie.id, specie.nome;
+      SELECT nome, numero_mosse
+      FROM mosse_per_specie
+      WHERE numero_mosse = (SELECT MAX(numero_mosse) FROM mosse_per_specie);
+      DROP VIEW mosse_per_specie`,
+    hints: [
+      'La vista contiene il raggruppamento, con una riga per specie. Dai un alias al conteggio, così la query finale può usarlo come una colonna.',
+      'Nella query finale la vista serve due volte: in una sottoquery per trovare il numero più alto e nella query esterna per cercare le specie che lo raggiungono.',
+    ],
+    tables: ['apprendimento', 'specie'],
+  },
+  {
+    id: 'ex-145',
+    chapter: 'sottoquery-viste',
+    difficulty: 'difficile',
+    keywords: ['SELECT', 'FROM', 'WHERE', 'AND', 'NOT EXISTS', 'NOT IN', 'AS'],
+    title: 'Evolversi senza dimenticare',
+    prompt:
+      'Considera le specie che si ottengono con un’evoluzione al livello 40 o più tardi. Mostra il nome di quelle che imparano, a qualunque livello, tutte le mosse imparate dalla specie da cui si evolvono.',
+    expectedQuery: `
+      SELECT evoluta.nome
+      FROM specie AS evoluta
+      WHERE evoluta.livello_evoluzione >= 40
+        AND NOT EXISTS (
+          SELECT 1
+          FROM apprendimento AS lezione
+          WHERE lezione.specie_id = evoluta.evolve_da_id
+            AND lezione.mossa_id NOT IN (
+              SELECT apprendimento.mossa_id
+              FROM apprendimento
+              WHERE apprendimento.specie_id = evoluta.id
+            )
+        )`,
+    hints: [
+      '«Impara tutte le mosse dell’altra» equivale a «non esiste una mossa dell’altra che non impara»: servono due negazioni, una dentro l’altra.',
+      'NOT EXISTS esamina le mosse della specie di partenza, che ha come numero evolve_da_id. Fra queste cerca con NOT IN quelle assenti dall’elenco delle mosse della specie evoluta.',
+    ],
+    tables: ['specie', 'apprendimento'],
+  },
+  {
+    id: 'ex-146',
+    chapter: 'sottoquery-viste',
+    difficulty: 'difficile',
+    keywords: ['SELECT', 'FROM', 'JOIN', 'WHERE', 'COUNT', 'AS', 'AND', 'ORDER BY', 'DESC'],
+    title: 'Il podio dei pesi',
+    prompt:
+      'Per ogni regione con specie in catalogo mostra le tre specie più pesanti introdotte nella sua generazione: il nome della regione, il nome della specie e il peso. Ordina per regione in ordine alfabetico e, dentro ogni regione, dalla specie più pesante alla più leggera.',
+    expectedQuery: `
+      SELECT generazioni.regione, specie.nome, specie.peso_kg
+      FROM specie
+      JOIN generazioni ON specie.generazione_id = generazioni.id
+      WHERE (
+        SELECT COUNT(*)
+        FROM specie AS altra
+        WHERE altra.generazione_id = specie.generazione_id
+          AND altra.peso_kg > specie.peso_kg
+      ) < 3
+      ORDER BY generazioni.regione, specie.peso_kg DESC`,
+    hints: [
+      'LIMIT 3 taglia l’intero risultato, non ciascuna regione. Una specie è fra le prime tre se nella sua generazione ce ne sono meno di tre più pesanti.',
+      'Conta le specie più pesanti con una sottoquery correlata, che confronta generazione e peso con quelli della riga esterna. Il conteggio va poi confrontato con 3 in WHERE.',
+    ],
+    tables: ['specie', 'generazioni'],
   },
 ];
 
