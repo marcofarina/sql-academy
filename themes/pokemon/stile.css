@@ -1,2 +1,326 @@
-/* Veste provvisoria: aggiungi qui le regole confinate al tema. */
-.theme[data-theme-id="pokemon"] { }
+/*
+ * Veste Pokémon (docs/design/pokemon.md, approvata in F25 di mondi-v1): schema
+ * chiaro «l’erba alta» e schema scuro «lo schermo al buio». Ogni selettore
+ * comincia con la radice del guscio del tema (vedi src/themes/contract.ts).
+ *
+ * Caratteri del tema, ridotti ai caratteri latini con pyftsubset: Caprasimo nel
+ * chiaro, Pixelify Sans (solo peso 600) nello scuro e sulla locandina, entrambi
+ * SIL OFL 1.1 con la licenza in fonts/. Prato, ciuffo e occhi sono i disegni
+ * SVG delle tavole, inclusi come data URI.
+ */
+
+@font-face {
+  font-family: 'Caprasimo';
+  src: url('./fonts/Caprasimo-Regular-latino.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Pixelify Sans';
+  src: url('./fonts/PixelifySans-SemiBold-latino.woff2') format('woff2');
+  font-weight: 600;
+  font-display: swap;
+}
+
+/* ---------------------------------------------------------------- comuni */
+
+.theme[data-theme-id='pokemon'] {
+  --font-body: 'Atkinson Hyperlegible Next', system-ui, sans-serif;
+  --font-mono: 'Atkinson Hyperlegible Mono', ui-monospace, monospace;
+  --display-tracking: 0;
+  --radius: 6px;
+}
+
+.theme[data-theme-id='pokemon'] main button,
+.theme[data-theme-id='pokemon'] main a.button {
+  padding: 0 18px;
+  border-radius: 6px;
+}
+
+.theme[data-theme-id='pokemon'] .site-bar {
+  background: transparent;
+  border-bottom: 0;
+}
+
+.theme[data-theme-id='pokemon'] .result figcaption {
+  font-family: var(--font-display);
+  font-weight: var(--display-weight);
+}
+
+/*
+ * Con il fuoco nell’editor lo stile di base di CodeMirror copre
+ * `--editor-selection` con un blu quasi nero: sullo schermo chiaro dello schema
+ * scuro il testo selezionato sarebbe illeggibile.
+ */
+.theme[data-theme-id='pokemon'] .sql-editor .cm-editor.cm-focused .cm-selectionLayer .cm-selectionBackground {
+  background: var(--editor-selection);
+}
+
+/* -------------------------------------------------- chiaro: l’erba alta */
+
+.theme[data-theme-id='pokemon'][data-scheme='chiaro'] {
+  --font-display: 'Caprasimo', serif;
+  --display-weight: 400;
+  --h1-size: 58px;
+  --theme-name-size: 29px;
+  --color-bg: #dcebb9;
+  --color-surface: #fbfcf2;
+  --color-surface-2: #edf3d9;
+  --color-border: #94ab6c;
+  --color-rule: #dde6c3;
+  --color-text: #1c2a12;
+  --color-muted: #43542f;
+  --color-accent: #5b2a8c;
+  --color-accent-hover: #441d6b;
+  --color-accent-text: #ffffff;
+  --color-accent-ink: #5b2a8c;
+  --color-link: #4f2480;
+  --color-link-hover: #331457;
+  --color-control-border: #5f7345;
+  --focus-color: #4f2480;
+  --color-null: #8c1f62;
+  --color-error: #8e1f18;
+  --color-error-bg: #fbe6df;
+  --color-error-border: #d58c7e;
+  --color-warning: #6b4300;
+  --color-warning-bg: #fff1c9;
+  --color-warning-border: #d3a63c;
+  --color-success: #1d5e37;
+  --color-success-bg: #e4f4df;
+  --color-success-border: #7fb387;
+  --editor-bg: #1d2e17;
+  --editor-text: #f1f6e2;
+  --editor-rule: #35492b;
+  --editor-selection: rgba(255, 217, 90, 0.28);
+  --code-gutter: #9db186;
+  --code-keyword: #ffd95a;
+  --code-number: #9fe0e8;
+  --code-punct: #c6d3b2;
+  --code-string: #f5b8e0;
+  --code-comment: #a5b594;
+  --sections-rule: transparent;
+
+  color-scheme: light;
+}
+
+.theme[data-theme-id='pokemon'][data-scheme='chiaro'] h1 {
+  line-height: 1.1;
+}
+
+.theme[data-theme-id='pokemon'][data-scheme='chiaro'] .schema-panel h2 {
+  font-size: 24px;
+}
+
+.theme[data-theme-id='pokemon'][data-scheme='chiaro'] .result figcaption {
+  font-size: 20px;
+}
+
+/* La barra finisce nell’erba, senza filetto */
+.theme[data-theme-id='pokemon'][data-scheme='chiaro'] .site-navigation {
+  background: #f6f9e6;
+}
+
+.theme[data-theme-id='pokemon'][data-scheme='chiaro'] .site-navigation::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 26px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 480 26'%3E%3Cpath fill='%23A9CB6B' d='M2 26Q1.2 17.9 -1.8 12.5Q5.2 19.2 7 26ZM9.7 26Q10 12.6 11.1 3.7Q14.8 14.8 14.8 26ZM17 26Q17.1 11.8 17.4 2.3Q22.8 14.2 23.3 26ZM29.6 26Q28.7 14 25 6.1Q36 16 38.5 26ZM40.7 26Q40.7 14.5 40.9 6.9Q47.7 16.4 48.4 26ZM47.1 26Q46.8 12.5 45.3 3.4Q51.5 14.7 52.7 26ZM57.2 26Q56.2 14.7 52.1 7.1Q60.5 16.6 62.8 26ZM65.1 26Q64.1 11.7 60.2 2.1Q68 14 70.2 26ZM75.5 26Q75.9 14.1 77.6 6.1Q81.5 16.1 81.3 26ZM82.8 26Q82.4 17 80.5 11.1Q89.1 18.5 90.7 26ZM89.2 26Q89.5 14.1 90.9 6.1Q94.4 16.1 94.3 26ZM94.6 26Q95 14.5 96.3 6.8Q100.3 16.4 100.3 26ZM100.9 26Q99.8 14.5 95.2 6.8Q107 16.4 109.9 26ZM112 26Q112.4 17.6 113.9 12Q118.3 19 118.2 26ZM123.3 26Q122.1 17.9 117.4 12.6Q127.4 19.3 130.1 26ZM133.5 26Q134.1 12.7 136.5 3.8Q141.4 14.9 141.1 26ZM142.9 26Q142.9 18.5 142.8 13.6Q150.9 19.8 151.8 26ZM155.4 26Q155.6 13.9 156.1 5.9Q163.7 15.9 164.3 26ZM165 26Q165.7 16.2 168.5 9.6Q171.9 17.8 171.3 26ZM175.9 26Q176.2 12.6 177.5 3.7Q182.6 14.9 182.7 26ZM183.5 26Q182.8 14.1 180.2 6.2Q189.5 16.1 191.5 26ZM189 26Q189.4 15.4 191.2 8.3Q197.3 17.2 197.4 26ZM200.5 26Q201.6 15.8 206 9Q210.4 17.5 209.4 26ZM210.2 26Q210.2 15 210.4 7.7Q214.8 16.9 215.3 26ZM216.6 26Q217.1 13.1 219.4 4.4Q224.7 15.2 224.5 26ZM229.1 26Q228.1 18.6 224.5 13.6Q233.3 19.8 235.6 26ZM239.7 26Q240.4 18.7 243.2 13.8Q248.4 19.9 248.1 26ZM249.1 26Q249.2 16 249.8 9.4Q254.4 17.7 254.7 26ZM258.9 26Q258 14.6 254.3 7Q264.3 16.5 266.7 26ZM270.3 26Q269.2 16.1 264.7 9.4Q274 17.7 276.5 26ZM276 26Q275.4 17.8 272.8 12.3Q279.4 19.1 281.1 26ZM287.9 26Q287.3 14.1 284.5 6.1Q291.5 16.1 293.2 26ZM296.7 26Q296.3 15.6 294.3 8.6Q303.7 17.3 305.5 26ZM303.6 26Q304.1 15.5 306.1 8.4Q311.1 17.2 310.9 26ZM315.2 26Q314.5 16.2 311.8 9.7Q320.2 17.8 322.1 26ZM321.4 26Q322.2 14.7 325.3 7.2Q328.8 16.6 328.1 26ZM329.7 26Q330.7 15.4 334.8 8.3Q338.6 17.1 337.6 26ZM338.7 26Q339.3 14.4 341.5 6.6Q345.7 16.3 345.4 26ZM344.1 26Q344.3 16.1 345.1 9.4Q351.5 17.7 351.9 26ZM352.8 26Q353.7 17.7 357.2 12.2Q361.6 19.1 360.8 26ZM364.2 26Q365.4 13.9 369.9 5.8Q371 15.9 369.6 26ZM374.3 26Q375.1 15.7 378.4 8.9Q380.9 17.4 380 26ZM386.4 26Q385.5 14.5 381.7 6.9Q392.7 16.4 395.3 26ZM393.2 26Q393.2 15.3 392.9 8.1Q398 17.1 398.6 26ZM399.6 26Q399.1 15.9 397.2 9.2Q405 17.6 406.5 26ZM405.4 26Q404.9 12.8 402.9 4.1Q412.3 15 414.1 26ZM416.1 26Q415.7 14.7 414.1 7.1Q420.5 16.6 421.8 26ZM428.6 26Q428.1 16.7 426.1 10.6Q433.2 18.3 434.7 26ZM440.9 26Q440.2 11.9 437.3 2.6Q445 14.3 446.9 26ZM450.6 26Q451.4 13.6 454.5 5.3Q457.4 15.7 456.6 26ZM459.6 26Q458.4 18.3 453.7 13.2Q462.2 19.6 464.8 26ZM468.5 26Q468.3 16.8 467.1 10.7Q474.5 18.3 475.7 26Z'/%3E%3Cpath fill='%23DCEBB9' d='M2 26Q1.8 19.9 1 15.8Q6.2 20.9 7 26ZM13 26Q12 20.6 7.7 17Q17.2 21.5 19.8 26ZM22.4 26Q21.8 19.3 19.3 14.9Q26.8 20.4 28.4 26ZM33.4 26Q34.5 17.8 39 12.4Q41.3 19.2 40 26ZM42.3 26Q41.5 18.8 38 14Q46 20 48.1 26ZM50.2 26Q50.9 18.9 53.8 14.2Q56.6 20.1 55.9 26ZM56 26Q56 20.4 55.9 16.7Q61.1 21.3 61.7 26ZM66.8 26Q66.4 20.2 64.9 16.3Q71.9 21.2 73.2 26ZM75.2 26Q74.8 18.4 73.1 13.3Q82.1 19.6 83.6 26ZM80.2 26Q81.3 19.3 85.5 14.9Q89 20.4 87.9 26ZM90.3 26Q91 19 93.5 14.3Q99 20.2 98.7 26ZM99.2 26Q99.1 17.6 98.5 12.1Q107 19 108.1 26ZM108.7 26Q109.6 18.6 113 13.7Q116.6 19.8 115.8 26ZM116.8 26Q116.4 20.4 114.8 16.6Q122.1 21.3 123.5 26ZM124.6 26Q125.8 17.6 130.2 11.9Q132.4 19 131.1 26ZM134.2 26Q133.2 18.3 129.4 13.2Q138.2 19.6 140.5 26ZM143.4 26Q143.2 18.4 142.4 13.3Q149.4 19.7 150.4 26ZM154.3 26Q155.2 21.8 158.8 18.9Q162.3 22.5 161.5 26ZM159.3 26Q159.8 17.9 161.8 12.5Q168 19.2 168 26ZM164.9 26Q165.4 17 167.4 11Q170.9 18.5 170.6 26ZM172.5 26Q172.7 17.6 173.5 12Q179.2 19 179.6 26ZM180.8 26Q180.8 16.7 180.9 10.4Q186.8 18.2 187.5 26ZM186.7 26Q187.3 18.8 189.8 14Q193.5 20 193 26ZM191.5 26Q191.3 19.5 190.7 15.2Q196.2 20.6 197.1 26ZM202.3 26Q201.9 19.3 200.3 14.8Q207.9 20.4 209.3 26ZM210.9 26Q210.7 19.3 209.9 14.9Q215.2 20.4 216 26ZM216.1 26Q215.3 19.3 212.1 14.8Q221.7 20.4 223.8 26ZM225.9 26Q226.9 21.1 230.9 17.8Q234 21.9 233 26ZM233.2 26Q232.2 20.8 228 17.3Q237.2 21.6 239.7 26ZM238.5 26Q239.6 18.6 243.9 13.6Q245.5 19.8 244.1 26ZM249.4 26Q249.9 16.7 251.8 10.6Q255.7 18.3 255.5 26ZM255.7 26Q255.4 16.3 254.1 9.8Q260.2 17.9 261.4 26ZM260.8 26Q260.9 16.7 261.4 10.6Q266.3 18.3 266.7 26ZM269.7 26Q268.8 17.1 264.9 11.2Q274.4 18.6 276.8 26ZM277.4 26Q277.6 21.5 278.5 18.4Q284.7 22.2 285.1 26ZM285 26Q284.5 16 282.5 9.3Q289.3 17.6 290.8 26ZM295.1 26Q293.9 19.3 289.2 14.8Q298.9 20.4 301.7 26ZM300.4 26Q300.7 16.8 301.8 10.7Q305.9 18.4 305.9 26ZM311.6 26Q312.7 18.8 317 14Q319.9 20 318.7 26ZM319.7 26Q318.7 17.9 314.8 12.5Q323.8 19.3 326.1 26ZM330.8 26Q330.6 16.3 329.8 9.8Q338 17.9 339.2 26ZM340.8 26Q340.3 17.8 338.4 12.3Q344.5 19.2 345.9 26ZM347.3 26Q348.2 19.8 351.9 15.7Q354.1 20.9 353.1 26ZM357.8 26Q358.2 20.9 360.1 17.5Q365.7 21.7 365.7 26ZM367.9 26Q367.6 17.5 366.8 11.8Q373 18.9 373.9 26ZM378.1 26Q377.5 21 374.9 17.6Q382.6 21.8 384.3 26ZM387.3 26Q387.6 18.1 388.7 12.8Q392.7 19.4 392.8 26ZM396 26Q396.1 20 396.4 16Q403 21 403.6 26ZM403 26Q403.5 16.6 405.5 10.3Q411.6 18.1 411.6 26ZM410.4 26Q409.6 17 406 11Q417 18.5 419.4 26ZM419.6 26Q418.7 18.7 415.2 13.8Q423.3 19.9 425.4 26ZM429.2 26Q428.4 21.7 425.4 18.8Q434 22.4 436 26ZM439.2 26Q439.6 16.3 441.2 9.9Q446.7 17.9 446.7 26ZM448.3 26Q448.7 18.7 450.4 13.9Q453.6 20 453.4 26ZM453.8 26Q453.2 16.6 451.1 10.4Q457.7 18.2 459.1 26ZM462.2 26Q462.7 16.8 465.1 10.7Q469 18.3 468.6 26ZM469.8 26Q470.8 19.7 474.8 15.4Q477.4 20.7 476.3 26ZM0 23H480V26H0Z'/%3E%3C/svg%3E") 0 0 / 480px 26px repeat-x;
+  pointer-events: none;
+}
+
+.theme[data-theme-id='pokemon'][data-scheme='chiaro'] .sections {
+  padding-bottom: 26px;
+  border-bottom: 0;
+}
+
+/* Il ciuffo passa davanti alle altre voci durante il viaggio, sotto il nome di quella attiva */
+.theme[data-theme-id='pokemon'][data-scheme='chiaro'] .sections a {
+  z-index: 1;
+}
+
+.theme[data-theme-id='pokemon'][data-scheme='chiaro'] .sections-indicator {
+  z-index: 2;
+}
+
+/* Il ciuffo: largo quanto la voce, deformato solo in larghezza */
+.theme[data-theme-id='pokemon'][data-scheme='chiaro'] .sections-indicator::before {
+  content: '';
+  position: absolute;
+  top: 30px;
+  right: 0;
+  left: 0;
+  height: 41px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 34' preserveAspectRatio='none'%3E%3Cpath fill='%232C6B35' d='M2 34Q1.2 27.7 -2.1 23.5Q6.9 28.8 9 34ZM7.7 34Q6.5 26.7 1.8 21.9Q11.9 27.9 14.7 34ZM13.4 34Q12.6 24.9 9.4 18.8Q18.3 26.4 20.4 34ZM19.1 34Q18.3 24.4 15.1 18Q24 26 26.1 34ZM24.8 34Q24.4 23.3 22.6 16.2Q30.3 25.1 31.8 34ZM30.5 34Q29.4 21.7 25.2 13.6Q35 23.8 37.5 34ZM36.2 34Q35.6 20.3 33.2 11.2Q41.4 22.6 43.2 34ZM41.9 34Q41.8 20 41.4 10.6Q48 22.3 48.9 34ZM47.6 34Q47.2 22.1 45.6 14.2Q53.2 24.1 54.6 34ZM53.3 34Q52.9 19.9 51.2 10.5Q58.9 22.3 60.3 34ZM59 34Q58.4 17.1 55.8 5.9Q64.2 19.9 66 34ZM64.7 34Q64.9 19.1 65.8 9.2Q71.4 21.6 71.7 34ZM70.4 34Q69.9 18.9 67.9 8.8Q75.8 21.4 77.4 34ZM76.1 34Q76.5 20.3 78.3 11.1Q83.2 22.6 83.1 34ZM81.8 34Q81.8 17.6 81.7 6.7Q88.1 20.3 88.8 34ZM87.5 34Q87.3 18.1 86.6 7.5Q93.5 20.8 94.5 34ZM93.2 34Q93.3 19.5 93.5 9.9Q99.6 21.9 100.2 34ZM98.9 34Q99.1 19.2 99.8 9.4Q105.5 21.7 105.9 34ZM104.6 34Q105.3 18.8 108 8.7Q112.1 21.4 111.6 34ZM110.3 34Q111.2 18.1 114.6 7.6Q118.1 20.8 117.3 34ZM116 34Q117.2 19.1 122.1 9.2Q124.4 21.6 123 34ZM121.7 34Q122.7 21.4 126.9 12.9Q129.8 23.5 128.7 34ZM127.4 34Q128.1 21.6 130.7 13.3Q134.8 23.6 134.4 34ZM133.1 34Q134.6 23.4 140.4 16.4Q142 25.2 140.1 34ZM138.8 34Q139.6 23.5 142.6 16.4Q146.4 25.2 145.8 34ZM144.5 34Q145.7 25.2 150.5 19.3Q152.9 26.6 151.5 34Z'/%3E%3Cpath fill='%234E9145' d='M4 34Q2.1 30 -5.7 27.3Q6.9 30.6 11 34ZM10.8 34Q9.2 29.6 2.8 26.6Q14.3 30.3 17.8 34ZM17.6 34Q16.8 28.3 13.5 24.6Q22.5 29.3 24.6 34ZM24.4 34Q23.8 27.5 21.3 23.2Q29.6 28.6 31.4 34ZM31.2 34Q29.8 27.3 24.4 22.8Q35.1 28.4 38.2 34ZM38 34Q37 27.5 32.8 23.2Q42.5 28.6 45 34ZM44.8 34Q44 26.7 41 21.8Q49.8 27.9 51.8 34ZM51.6 34Q51.5 24.8 51.1 18.7Q57.7 26.4 58.6 34ZM58.4 34Q58.4 25.8 58.3 20.3Q64.7 27.2 65.4 34ZM65.2 34Q64.9 24.1 63.9 17.5Q71 25.7 72.2 34ZM72 34Q71.7 25.5 70.7 19.8Q77.8 26.9 79 34ZM78.8 34Q78.4 25.9 76.8 20.6Q84.4 27.3 85.8 34ZM85.6 34Q85.7 24.8 85.9 18.7Q92 26.3 92.6 34ZM92.4 34Q92.3 25.7 91.9 20.1Q98.5 27.1 99.4 34ZM99.2 34Q99.9 25.2 102.9 19.4Q106.8 26.7 106.2 34ZM106 34Q106.4 26.2 108.2 21Q113.1 27.5 113 34ZM112.8 34Q113.5 27 116.2 22.4Q120.3 28.2 119.8 34ZM119.6 34Q120 27.5 121.7 23.1Q126.7 28.5 126.6 34ZM126.4 34Q127.1 26.8 130 22.1Q134 28 133.4 34ZM133.2 34Q134.2 28.1 138 24.2Q141.2 29.1 140.2 34ZM140 34Q141 28.9 144.8 25.5Q148 29.7 147 34ZM146.8 34Q148.3 29 154.4 25.7Q155.8 29.9 153.8 34Z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+}
+
+/* Gli occhi: centrati e mai deformati, battono ogni 7 s */
+.theme[data-theme-id='pokemon'][data-scheme='chiaro'] .sections-indicator::after {
+  top: 49px;
+  right: auto;
+  bottom: auto;
+  left: 50%;
+  width: 36px;
+  height: 15px;
+  margin-left: -18px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 11'%3E%3Cpath fill='%23FFE066' d='M1 2Q6 -1 11 4Q11 10 6 10Q1 9 1 2ZM25 2Q20 -1 15 4Q15 10 20 10Q25 9 25 2Z'/%3E%3Cpath fill='%231C2A12' d='M6.4 3.4a1.6 3 0 1 0 .1 0ZM19.4 3.4a1.6 3 0 1 0 .1 0Z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+  animation: pk-blink 7s infinite;
+}
+
+@keyframes pk-blink {
+  0%,
+  94%,
+  100% {
+    transform: scaleY(1);
+  }
+
+  97% {
+    transform: scaleY(0.08);
+  }
+}
+
+/* Movimento ridotto: occhi aperti e fermi */
+@media (prefers-reduced-motion: reduce) {
+  .theme[data-theme-id='pokemon'][data-scheme='chiaro'] .sections-indicator::after {
+    animation: none;
+  }
+}
+
+.theme[data-theme-id='pokemon'][data-scheme='chiaro'] .sql-editor {
+  border: 2px solid #1d2e17;
+}
+
+.theme[data-theme-id='pokemon'][data-scheme='chiaro'] main button:not(.primary):not([aria-pressed='true']),
+.theme[data-theme-id='pokemon'][data-scheme='chiaro'] main a.button:not(.primary) {
+  background: var(--color-surface);
+}
+
+/* -------------------------------------------- scuro: lo schermo al buio */
+
+.theme[data-theme-id='pokemon'][data-scheme='scuro'] {
+  --font-display: 'Pixelify Sans', sans-serif;
+  --display-weight: 600;
+  --h1-size: 64px;
+  --theme-name-size: 32px;
+  --color-bg: #20202b;
+  --color-surface: #2a2a38;
+  --color-surface-2: #343445;
+  --color-border: #525268;
+  --color-rule: #3a3a4c;
+  --color-text: #ececf2;
+  --color-muted: #b6b6c8;
+  --color-accent: #c2cf8d;
+  --color-accent-hover: #d5e0a6;
+  --color-accent-text: #1c2812;
+  --color-accent-ink: #c2cf8d;
+  --color-link: #c9d79a;
+  --color-link-hover: #e2ebc2;
+  --color-control-border: #84849c;
+  --focus-color: #c2cf8d;
+  --color-null: #e0b0f5;
+  --color-error: #ffb3ab;
+  --color-error-bg: #3a2026;
+  --color-error-border: #8f4a4e;
+  --color-warning: #ffd486;
+  --color-warning-bg: #352c1c;
+  --color-warning-border: #83693a;
+  --color-success: #b4e2bb;
+  --color-success-bg: #1f3329;
+  --color-success-border: #4b7a5c;
+  --editor-bg: #c2cf8d;
+  --editor-text: #1c2812;
+  --editor-rule: #9dac68;
+  --editor-selection: rgba(28, 40, 18, 0.24);
+  --code-gutter: #44542b;
+  --code-keyword: #14330f;
+  --code-number: #5a2a10;
+  --code-punct: #35441f;
+  --code-string: #4a1f52;
+  --code-comment: #44542b;
+  --sections-rule: var(--color-border);
+
+  color-scheme: dark;
+}
+
+/*
+ * La luce dello schermo, solo nelle pagine che hanno un editor. A 1280 px il
+ * centro cade a 420 px dal bordo sinistro; a larghezze maggiori segue la colonna
+ * dell’editor, che è centrata con la pagina.
+ */
+.theme[data-theme-id='pokemon'][data-scheme='scuro']:has(.sql-editor) {
+  background:
+    radial-gradient(ellipse 760px 380px at calc(50% - 220px) 380px, rgba(194, 207, 141, 0.2), transparent 72%),
+    var(--color-bg);
+}
+
+.theme[data-theme-id='pokemon'][data-scheme='scuro'] h1 {
+  line-height: 1.05;
+}
+
+.theme[data-theme-id='pokemon'][data-scheme='scuro'] .schema-panel h2 {
+  font-size: 28px;
+}
+
+.theme[data-theme-id='pokemon'][data-scheme='scuro'] .result figcaption {
+  font-size: 22px;
+}
+
+.theme[data-theme-id='pokemon'][data-scheme='scuro'] .site-navigation {
+  background: #191922;
+}
+
+.theme[data-theme-id='pokemon'][data-scheme='scuro'] .sections {
+  border-bottom: 0;
+}
+
+/* Una linea di quadratini sotto la voce attiva */
+.theme[data-theme-id='pokemon'][data-scheme='scuro'] .sections-indicator::after {
+  right: 12px;
+  left: 12px;
+  height: 4px;
+  background: repeating-linear-gradient(90deg, #c2cf8d 0 8px, transparent 8px 12px);
+}
+
+/* L’editor è lo schermo di una console, nella sua cornice */
+.theme[data-theme-id='pokemon'][data-scheme='scuro'] .sql-editor {
+  --focus-color: #ececf2;
+  border: 12px solid #3a3a4c;
+  border-radius: 12px 12px 12px 34px;
+  box-shadow: 0 0 44px -6px rgba(194, 207, 141, 0.45);
+}
+
+/* ---------------------------------------------------------------- schermi stretti */
+
+/* Una sola colonna: la luce sta al centro della pagina */
+@media (max-width: 52rem) {
+  .theme[data-theme-id='pokemon'][data-scheme='scuro']:has(.sql-editor) {
+    background:
+      radial-gradient(ellipse 760px 380px at 50% 380px, rgba(194, 207, 141, 0.2), transparent 72%),
+      var(--color-bg);
+  }
+}
+
+/* Il guscio riduce il titolo al 70 % e il nome del tema al 78 % */
+@media (max-width: 40rem) {
+  .theme[data-theme-id='pokemon'][data-scheme='chiaro'] {
+    --h1-size: 44px;
+    --theme-name-size: 30px;
+  }
+
+  .theme[data-theme-id='pokemon'][data-scheme='scuro'] {
+    --h1-size: 49px;
+    --theme-name-size: 33px;
+  }
+
+  /* Lo spazio per l’erba sta dentro la lista che scorre, altrimenti taglia il ciuffo */
+  .theme[data-theme-id='pokemon'][data-scheme='chiaro'] .sections {
+    padding-bottom: 0;
+  }
+
+  .theme[data-theme-id='pokemon'][data-scheme='chiaro'] .sections ul {
+    padding-bottom: 26px;
+  }
+}

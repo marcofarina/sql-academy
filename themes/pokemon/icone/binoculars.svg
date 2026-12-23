@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- RB Icons · binoculars -->
+  <path class="rb-secondary" fill="currentColor" opacity=".4" d="M64 176l32 -64h24h64h24l16 64v16v112v64h-32h-160h-32v-16l64 -176zM304 112h24h64h24l32 64l64 176v16h-32h-160h-32v-64v-112v-16l16 -64z"/>
+  <path class="rb-primary" fill="currentColor" d="M120 32h64c13.1 0 24 10.9 24 24v16v16v24h-24h-64h-24v-24v-16v-16c0 -13.1 10.9 -24 24 -24zM328 32h64c13.1 0 24 10.9 24 24v16v16v24h-24h-64h-24v-24v-16v-16c0 -13.1 10.9 -24 24 -24zM224 192h64v112h-64v-112zM0 400v-32h32h160h32v32v20v28c0 17.4 -14.6 32 -32 32h-160c-17.4 0 -32 -14.6 -32 -32v-28v-20zM288 368h32h160h32v32v20v28c0 17.4 -14.6 32 -32 32h-160c-17.4 0 -32 -14.6 -32 -32v-28v-20v-32z"/>
+</svg>

@@ -1,6 +1,6 @@
 # Veste Pokémon
 
-Specifica approvata da Marco il 2026-12-23, in F25 del piano `mondi-v1`. F28 la applica in `themes/pokemon/` senza ridecidere le scelte; ciò che resta aperto è in «Punti aperti per F28».
+Specifica approvata da Marco il 2026-12-23, in F25 del piano `mondi-v1`. F28 l’ha applicata in `themes/pokemon/`: le scelte sui punti aperti sono in «Applicazione in F28».
 
 - **Tavole:** Artifact «Design» [SQL Academy — veste Pokémon](https://claude.ai/artifact/7W8ffB6L9SmkCvm6MZVopv), privato. Pagina «Veste scelta»: sandbox con risultato a 1280 px (`V-chiaro-1280`, `V-scuro-1280`), sandbox con errore di SQLite a 375 px (`V-chiaro-375`, `V-scuro-375`), stati della sandbox (`V-stati-chiaro`, `V-stati-scuro`), locandina scelta (`V-locandina`) e confronto fra le due versioni con la sfera (`V-locandine`). Pagina «Proposte iniziali»: le due direzioni da cui nasce la veste.
 - **Contrasti:** `node docs/design/contrasto.mjs pokemon-chiaro` e `node docs/design/contrasto.mjs pokemon-scuro`.
@@ -149,15 +149,15 @@ Sostituisce la locandina «In arrivo» del mondo quando esce dalla bozza.
 
 ## Icone tematiche
 
-Nessuna creata in F25: nelle tavole sono segnaposto tratteggiati. Proposte di Claude per F28, con la skill `icone-rb` (prima il catalogo RB Icons, poi la creazione). Al 2026-12-23 la libreria non ha nessuna delle sei. Le scelte finali si confermano con Marco in F28.
+Nelle tavole sono segnaposto tratteggiati. Disegnate in F28 con la skill `icone-rb` e approvate da Marco il 2026-12-23.
 
-| Icona | Disegno | Uso proposto |
+| Icona | Disegno | Uso |
 | --- | --- | --- |
 | `tall-grass` | ciuffo d’erba a ventaglio | `emblem` dello schema chiaro: pulsante «Chiaro» e intestazione |
-| `handheld-console` | console portatile generica, schermo in alto e due pulsanti | `emblem` dello schema scuro: pulsante «Scuro» e intestazione |
+| `handheld-console` | console portatile generica, schermo in alto, croce direzionale e un pulsante tondo | `emblem` dello schema scuro: pulsante «Scuro» e intestazione |
 | `footprints` | due impronte di scarpa in cammino | `session`: pulsanti che avviano una sessione |
 | `egg` | uovo con qualche macchia | `reset`: «Azzera i progressi» (si ricomincia dall’uovo) |
-| `medal` | medaglia tonda con il nastro | `solved`: esercizio risolto |
+| `medal` | medaglia tonda con una stella e il nastro | `solved`: esercizio risolto |
 | `binoculars` | binocolo visto di fronte | `empty`: stati vuoti |
 
 Non vanno disegnati specie riconoscibili, sfere con il pulsante, medaglie delle palestre, simboli ufficiali dei tipi, il logo né un modello di console esistente. Le altre icone delle tavole sono RB già nel progetto.
@@ -222,13 +222,14 @@ Locandina: motto 5,84:1, livello 17,94:1, titolo e crediti 17,18:1, occhi sulla 
 | Locandina rossa a guscio con la lente | Marco: «le sfere pokemon sono mezze bianche e rosse, non gli somiglia molto» |
 | Locandina «la sfera nel prato» | Marco ha scelto la sfera da vicino |
 
-## Punti aperti per F28
+## Applicazione in F28
 
-- Icone tematiche e loro uso, da confermare con Marco (sezione «Icone tematiche»).
-- Caratteri da ridurre ai soli latini prima di metterli nel tema; Pixelify Sans è variabile e serve solo il peso 600.
-- Movimento ridotto per gli occhi, da scrivere e provare: le tavole non lo mostrano.
-- `prato.svg` pesa circa 5,5 KB, `ciuffo.svg` 2,4 KB: controllare il peso di `stile.css` se vanno incorporati.
-- Posizione del ciuffo e degli occhi durante lo scorrimento della pagina, con la barra che resta in alto, e durante il viaggio dell’indicatore.
-- Centro della luce dello schermo a larghezze intermedie e nelle sezioni senza editor.
-- Colore del cursore e testo selezionato nell’editor chiaro dello schema scuro.
-- Le altre quattro sezioni, senza tavole, da rivedere nei due schemi con le schermate.
+Veste applicata il 2026-12-23 in `themes/pokemon/`. Scelte sui punti che la specifica lasciava aperti:
+
+- **Icone tematiche:** le sei della tabella, disegnate e approvate da Marco con l’uso proposto (commit `3ce5e73` del repo `icone`).
+- **Caratteri:** ridotti ai caratteri latini, Caprasimo 20 KB e Pixelify Sans 8 KB (solo peso 600).
+- **Peso:** `stile.css` misura circa 17 KB con i tre disegni incorporati, come quello degli altri mondi.
+- **Movimento ridotto:** occhi aperti e fermi.
+- **Luce dello schermo:** solo nelle pagine che hanno un editor. Segue la colonna dell’editor oltre i 1280 px e sta al centro sotto gli 832 px. Non segue l’editor in verticale: con la guida aperta, o nella pagina di un esercizio, cade più in alto.
+- **Testo selezionato nell’editor:** la veste ridà forza a `--editor-selection`, che lo stile di base di CodeMirror copriva con un blu quasi nero, illeggibile sullo schermo chiaro.
+- **Filetto delle sezioni nello scuro:** assente, come nelle tavole.

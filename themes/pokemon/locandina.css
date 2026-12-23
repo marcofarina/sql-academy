@@ -1,2 +1,58 @@
-/* Locandina provvisoria: aggiungi qui le regole confinate al tema. */
-.poster[data-theme-id="pokemon"] { }
+/*
+ * Fronte della locandina di Pokémon sulla pagina iniziale (docs/design/pokemon.md,
+ * sezione «Locandina»): una sfera rossa e bianca vista da vicino, socchiusa, con
+ * due occhi nella fessura. Il disegno è l’SVG della tavola, incluso come data
+ * URI. Il fronte è uguale in ogni schema del sito. Ogni selettore comincia con
+ * la radice della locandina del tema (vedi src/themes/contract.ts).
+ */
+
+.poster[data-theme-id='pokemon'] {
+  --poster-band-1: #c4202f;
+  --poster-band-2: #1c1420;
+  --poster-band-split: 60%;
+}
+
+.poster[data-theme-id='pokemon'] .poster-front {
+  justify-content: flex-start;
+  padding: 18px 18px 16px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 230 345' shape-rendering='crispEdges'%3E%3Cpath fill='%23C4202F' d='M0 0h230v130h-230ZM5 130h220v5h-220ZM20 135h190v5h-190ZM35 140h160v5h-160ZM50 145h130v5h-130ZM80 150h70v5h-70Z'/%3E%3Cpath fill='%238E1420' d='M0 130h5v5h-5ZM225 130h5v5h-5ZM0 135h20v5h-20ZM210 135h20v5h-20ZM5 140h30v5h-30ZM195 140h30v5h-30ZM20 145h30v5h-30ZM180 145h30v5h-30ZM35 150h45v5h-45ZM150 150h45v5h-45ZM50 155h130v5h-130ZM80 160h70v5h-70Z'/%3E%3Cpath fill='%231C1420' d='M0 140h5v5h-5ZM225 140h5v5h-5ZM0 145h20v5h-20ZM210 145h20v5h-20ZM0 150h35v5h-35ZM195 150h35v5h-35ZM0 155h50v5h-50ZM180 155h50v5h-50ZM0 160h80v5h-80ZM150 160h80v5h-80ZM0 165h230v5h-230ZM0 170h75v5h-75ZM95 170h40v5h-40ZM155 170h75v5h-75ZM0 175h70v5h-70ZM80 175h10v15h-10ZM100 175h30v15h-30ZM140 175h10v15h-10ZM160 175h70v5h-70ZM5 180h65v5h-65ZM160 180h65v5h-65ZM20 185h50v5h-50ZM160 185h50v5h-50ZM35 190h40v5h-40ZM95 190h40v5h-40ZM155 190h40v5h-40ZM50 195h130v5h-130ZM80 200h70v5h-70Z'/%3E%3Cpath fill='%23FFE066' d='M75 170h20v5h-20ZM135 170h20v5h-20ZM70 175h10v15h-10ZM90 175h10v15h-10ZM130 175h10v15h-10ZM150 175h10v15h-10ZM75 190h20v5h-20ZM135 190h20v5h-20Z'/%3E%3Cpath fill='%23CFCBD6' d='M0 180h5v5h-5ZM225 180h5v5h-5ZM0 185h20v5h-20ZM210 185h20v5h-20ZM5 190h30v5h-30ZM195 190h30v5h-30ZM20 195h30v5h-30ZM180 195h30v5h-30ZM35 200h45v5h-45ZM150 200h45v5h-45ZM50 205h130v5h-130ZM80 210h70v5h-70Z'/%3E%3Cpath fill='%23FBFAF6' d='M0 190h5v5h-5ZM225 190h5v5h-5ZM0 195h20v5h-20ZM210 195h20v5h-20ZM0 200h35v5h-35ZM195 200h35v5h-35ZM0 205h50v5h-50ZM180 205h50v5h-50ZM0 210h80v5h-80ZM150 210h80v5h-80ZM0 215h230v130h-230Z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat, #c4202f;
+  color: #1c1420;
+}
+
+.poster[data-theme-id='pokemon'] .poster-motto {
+  max-width: 165px;
+  color: #ffffff;
+  font-size: 12px;
+  font-style: italic;
+  line-height: 1.35;
+}
+
+.poster[data-theme-id='pokemon'] .poster-level {
+  border-radius: 3px;
+  background: #ffffff;
+  color: #1c1420;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.poster[data-theme-id='pokemon'] .poster-front-title {
+  margin: auto 0 6px;
+  color: #1c1420;
+  font-family: 'Pixelify Sans', sans-serif;
+  font-size: 44px;
+  font-weight: 600;
+  line-height: 0.95;
+}
+
+.poster[data-theme-id='pokemon'] .theme-balance {
+  color: #1c1420;
+}
+
+.poster[data-theme-id='pokemon'] .poster-credits {
+  color: #1c1420;
+  font-family: 'Atkinson Hyperlegible Next', sans-serif;
+  font-size: 10.5px;
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1.35;
+}
