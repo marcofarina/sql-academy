@@ -63,6 +63,23 @@ export function InformativaPage() {
           Puoi cancellarli prima con «Azzera i progressi», con «Esci dallo zaino» o cancellando i dati del sito dal browser.
           I file già scaricati restano sui dispositivi in cui sono stati salvati.
         </p>
+        <h3>Mondi preparati dal docente</h3>
+        <p>
+          Il docente può preparare un database e degli esercizi per una verifica in Safe Exam Browser. Il mondo è incluso nel
+          link di avvio dentro il file .seb, nella parte dopo il simbolo #. Il sito usa quella parte del link nel browser e non la
+          invia al server. In una nuova sessione può servire la rete per caricare il sito.
+        </p>
+        <p>
+          Durante la prova la pagina tiene il mondo in memoria. Il link completo può restare nella cronologia del browser.
+          Il tentativo è salvato nel profilo di Safe Exam Browser in uso e può sparire quando chiudi l’app. La cancellazione
+          dei tentativi descritta sopra riguarda il profilo in cui usi il sito. Per rimuovere un indirizzo dalla cronologia,
+          usa i comandi del browser.
+        </p>
+        <p>
+          Il JSON del mondo resta al docente. Il file della prova che scarichi contiene il titolo e l’impronta del mondo,
+          un codice che permette al docente di riconoscere il JSON da usare per ricorreggere. Il file .seb e i file che
+          scarichi restano sul dispositivo finché non li rimuovi.
+        </p>
       </section>
 
       <section className="zaino-scheda" aria-labelledby="dati-zaino">

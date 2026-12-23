@@ -60,6 +60,11 @@ function Content({ section }: { section: Section }) {
       query e registro. Premi «Esporta CSV» per scaricare la tabella della verifica che stai visualizzando.
     </p>
     <p>
+      Se la verifica usa un mondo tuo, carica anche il JSON originale in «Correggi le prove». Il sito usa l’impronta del mondo
+      riportata nei file della prova per abbinarli al JSON. Le risposte restano in attesa di ricorrezione finché il sito non trova
+      il mondo corrispondente.
+    </p>
+    <p>
       Se durante la prova era disponibile «Verifica», la tabella della classe, il dettaglio dello studente, il CSV e i documenti
       Word riportano quante volte lo studente ha verificato ogni esercizio e se ha visto la tabella attesa.
       Se la prova è stata ripresa dopo la consegna, il conteggio comprende anche le verifiche dopo la ripresa.
@@ -74,12 +79,15 @@ function Content({ section }: { section: Section }) {
       con la prova corretta di ogni studente, uno per pagina; l’icona accanto al nome scarica il documento di un solo studente.
       Ogni documento riporta consegne, query, esiti, punti, voto indicativo e registro in sintesi, e lascia vuoti i campi «Voto» e
       «Giudizio» da compilare in Word. Le soluzioni compaiono solo se attivi «Soluzioni nei documenti .docx». Il sito crea i documenti
-      nel tuo browser e non li invia.
+      nel tuo browser e non li invia. Per il primo download Word tieni attiva la connessione. Il browser potrebbe dover ancora
+      scaricare il componente che genera i documenti.
     </p>
     <p>
       Con «Esporta per un LLM» scarichi un file Markdown con le risposte della verifica aperta, le soluzioni attese e i punti automatici.
-      I nomi sono nascosti all’inizio. Puoi usare il file per chiedere un secondo parere a uno strumento di IA. Se scegli di inviarlo
-      a un servizio esterno, controlla prima che cosa contiene e usa un servizio autorizzato dalla tua scuola. Lo stesso strumento
+      Puoi usare il file per chiedere un secondo parere a uno strumento di IA. Il sito nasconde i nomi per impostazione iniziale,
+      ma nel testo libero possono restare iniziali, soprannomi o altri dati che identificano una persona. In una verifica con un mondo
+      tuo, il Markdown contiene anche lo schema SQL del mondo. Prima di inviare il file controlla schema, consegne, query e messaggi
+      di errore, e usa un servizio autorizzato dalla tua scuola. Lo stesso strumento
       può proporre punti diversi in due correzioni. Verifica le proposte, decidi il voto e riporta a mano i punti che vuoi cambiare.
     </p>
     <h3>Punti parziali</h3>
@@ -154,6 +162,33 @@ function Content({ section }: { section: Section }) {
         Se hai impostato la password di firma, distribuisci il file .seb solo all’inizio della prova, perché il file contiene la chiave della firma.
       </li>
       <li>A fine prova gli studenti attendono che il file sia salvato, poi usano «Chiudi Safe Exam Browser» dal riepilogo. Dopo aver chiuso l’app potrebbero non ritrovare il riepilogo.</li>
+    </ol>
+    <h3>Usa un mondo tuo</h3>
+    <p>
+      Un mondo tuo è un file JSON con il database e gli esercizi della verifica. La classe lo apre solo in Safe Exam Browser.
+      Il file .seb trasporta il mondo nel link di avvio, così distribuisci un solo file e il sito non deve ospitare il mondo.
+      Al primo avvio tieni attiva la connessione per caricare il sito.
+    </p>
+    <ol>
+      <li>
+        In «Crea una verifica» scegli «Un mondo tuo» e premi «Copia il prompt». Incolla il prompt nel tuo strumento di IA e
+        completa la richiesta con argomento, classe e numero di esercizi. Chiedi solo dati inventati, senza nomi o altri dati
+        personali reali.
+      </li>
+      <li>
+        Carica il JSON ricevuto. Il sito controlla database ed esercizi nel tuo browser. Correggi gli errori per poter preparare
+        la prova e leggi gli avvisi anche se il sito accetta il file. Se usi «Copia i messaggi per l’agente», rileggi i messaggi
+        e rimuovi eventuali dati personali prima di condividerli.
+      </li>
+      <li>
+        Se estrai tutti gli esercizi disponibili di una difficoltà, il sito ti avvisa che tutti gli studenti riceveranno gli stessi
+        esercizi di quel gruppo. Se vuoi che l’estrazione possa variare, chiedi all’agente di aggiungere esercizi di quella
+        difficoltà compatibili con il filtro scelto.
+      </li>
+      <li>
+        Scarica il file .seb e distribuiscilo all’inizio della prova. Chi riesce a decifrarlo può leggere le soluzioni e, se
+        hai attivato la firma, anche la chiave di firma. Conserva il JSON originale per «Correggi le prove».
+      </li>
     </ol>
     <p>Se raccogli i file su Classroom, imposta la scadenza della consegna pochi minuti dopo la fine dell’ora: l’ora di consegna registrata da Google è il limite che lo studente non può spostare.</p>
   </>;

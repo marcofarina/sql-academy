@@ -80,7 +80,12 @@ export function ExamInstructions({ title, themeTitle, config, exercises, hasEr, 
     [hasEr ? 'entity-relationship' : 'table', <>
       {hasEr ? 'Puoi consultare la traccia, lo schema ER e il modello logico.' : 'Puoi consultare la traccia e il modello logico.'} Il resto del sito resta chiuso fino alla fine.
     </>],
-    ['terminal-window', <>Le query si salvano in questo browser mentre scrivi.{!seb && ' Se la pagina si chiude, riapri lo stesso link qui e riprendi da dove eri.'} Se cade la rete, non ricaricare la pagina: continua nella stessa scheda.</>],
+    ...(world ? [
+      ['shield-check', <>Il file .seb contiene il mondo della verifica nel link di avvio. Il mondo si carica in memoria in questa scheda e il sito non lo invia a un server. Il browser può conservare il link nella cronologia.</>],
+      ['terminal-window', <>Le query si salvano nel profilo di Safe Exam Browser che stai usando. Quando chiudi l’app potresti perdere l’accesso al tentativo. Se cade la rete, continua nella stessa scheda senza ricaricarla.</>],
+    ] as const : [
+      ['terminal-window', <>Le query si salvano in questo browser mentre scrivi.{!seb && ' Se la pagina si chiude, riapri lo stesso link qui e riprendi da dove eri.'} Se cade la rete, non ricaricare la pagina: continua nella stessa scheda.</>],
+    ] as const),
     ...(config.feedback === 'f' ? [] : [
       ['circle-check', <><strong>Verifica</strong> controlla se il risultato è corretto.{config.feedback === 't' && ' Se la verifica non dà un esito corretto, compare anche il risultato atteso, che resta visibile per quell’esercizio.'} Il docente vede quante volte hai premuto «Verifica» per ogni esercizio.</>],
     ] as const),
