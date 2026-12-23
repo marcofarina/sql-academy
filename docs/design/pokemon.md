@@ -231,5 +231,5 @@ Veste applicata il 2026-12-23 in `themes/pokemon/`. Scelte sui punti che la spec
 - **Peso:** `stile.css` misura circa 17 KB con i tre disegni incorporati, come quello degli altri mondi.
 - **Movimento ridotto:** occhi aperti e fermi.
 - **Luce dello schermo:** solo nelle pagine che hanno un editor. Segue la colonna dell’editor oltre i 1280 px e sta al centro sotto gli 832 px. Non segue l’editor in verticale: con la guida aperta, o nella pagina di un esercizio, cade più in alto.
-- **Testo selezionato nell’editor:** la veste ridà forza a `--editor-selection`, che lo stile di base di CodeMirror copriva con un blu quasi nero, illeggibile sullo schermo chiaro.
+- **Testo selezionato nell’editor:** con il fuoco nell’editor lo stile di base di CodeMirror copriva `--editor-selection` con un blu quasi nero, illeggibile sullo schermo chiaro. Corretto nel codice comune (`src/sandbox/SqlEditor.tsx`), per tutti i mondi.
 - **Filetto delle sezioni nello scuro:** assente, come nelle tavole.

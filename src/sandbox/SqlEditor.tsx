@@ -29,7 +29,9 @@ const editorTheme = EditorView.theme(
     '.cm-content': { caretColor: 'var(--editor-text)', padding: '14px 0' },
     '.cm-line': { padding: '0 14px' },
     '.cm-cursor, .cm-dropCursor': { borderLeftColor: 'var(--editor-text)' },
-    '&.cm-focused .cm-selectionBackground, .cm-selectionBackground, .cm-content ::selection': {
+    // Il primo selettore ripete quello di base di CodeMirror: uno più corto perderebbe, e con il fuoco
+    // nell’editor la selezione resterebbe blu quasi nera.
+    '&.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground, .cm-selectionBackground, .cm-content ::selection': {
       backgroundColor: 'var(--editor-selection)',
     },
     '.cm-gutters': {

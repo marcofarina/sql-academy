@@ -48,15 +48,6 @@
   font-weight: var(--display-weight);
 }
 
-/*
- * Con il fuoco nell’editor lo stile di base di CodeMirror copre
- * `--editor-selection` con un blu quasi nero: sullo schermo chiaro dello schema
- * scuro il testo selezionato sarebbe illeggibile.
- */
-.theme[data-theme-id='pokemon'] .sql-editor .cm-editor.cm-focused .cm-selectionLayer .cm-selectionBackground {
-  background: var(--editor-selection);
-}
-
 /* -------------------------------------------------- chiaro: l’erba alta */
 
 .theme[data-theme-id='pokemon'][data-scheme='chiaro'] {
