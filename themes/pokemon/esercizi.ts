@@ -1535,6 +1535,727 @@ const exercises: Exercise[] = [
     ],
     tables: ['mosse', 'apprendimento', 'specie'],
   },
+
+  // Aggregazioni
+  {
+    id: 'ex-081',
+    chapter: 'aggregazioni',
+    difficulty: 'facile',
+    keywords: ['SELECT', 'COUNT', 'FROM'],
+    title: 'Quante specie in catalogo',
+    prompt: 'Conta le specie registrate nel catalogo della ludoteca.',
+    expectedQuery: `
+      SELECT COUNT(*)
+      FROM specie`,
+    hints: [
+      'La tabella specie ha una riga per ogni specie: contare le specie significa contare le righe.',
+      'Una funzione di aggregazione riassume molte righe in un solo valore. Quella che conta le righe è COUNT, con un asterisco fra le parentesi.',
+    ],
+    tables: ['specie'],
+  },
+  {
+    id: 'ex-082',
+    chapter: 'aggregazioni',
+    difficulty: 'facile',
+    keywords: ['SELECT', 'COUNT', 'FROM', 'WHERE'],
+    title: 'Mosse che non colpiscono',
+    prompt: 'Conta le mosse di categoria «stato».',
+    expectedQuery: `
+      SELECT COUNT(*)
+      FROM mosse
+      WHERE categoria = 'stato'`,
+    hints: [
+      'Il conteggio riguarda soltanto una parte delle righe della tabella mosse.',
+      'WHERE sceglie le righe prima che COUNT le conti: scrivi il filtro sulla categoria come in una query senza aggregazioni.',
+    ],
+    tables: ['mosse'],
+  },
+  {
+    id: 'ex-083',
+    chapter: 'aggregazioni',
+    difficulty: 'facile',
+    keywords: ['SELECT', 'ROUND', 'AVG', 'FROM'],
+    title: 'L’altezza media',
+    prompt: 'Calcola l’altezza media delle specie in metri, arrotondata a due decimali.',
+    expectedQuery: `
+      SELECT ROUND(AVG(altezza_m), 2)
+      FROM specie`,
+    hints: [
+      'La funzione AVG calcola la media dei valori di una colonna numerica.',
+      'Una funzione può ricevere il risultato di un’altra: passa a ROUND la media come primo valore e il numero di decimali come secondo.',
+    ],
+    tables: ['specie'],
+  },
+  {
+    id: 'ex-084',
+    chapter: 'aggregazioni',
+    difficulty: 'facile',
+    keywords: ['SELECT', 'MIN', 'MAX', 'FROM'],
+    title: 'Dal più leggero al più pesante',
+    prompt: 'Mostra in una sola riga il peso minimo e il peso massimo registrati fra le specie.',
+    expectedQuery: `
+      SELECT MIN(peso_kg), MAX(peso_kg)
+      FROM specie`,
+    hints: [
+      'Il valore più piccolo e quello più grande di una colonna si ottengono con due funzioni di aggregazione diverse.',
+      'Le due funzioni sono MIN e MAX. Nella stessa SELECT ne puoi scrivere più d’una, separate da una virgola.',
+    ],
+    tables: ['specie'],
+  },
+  {
+    id: 'ex-085',
+    chapter: 'aggregazioni',
+    difficulty: 'facile',
+    keywords: ['SELECT', 'SUM', 'FROM', 'WHERE'],
+    title: 'Leggende sulla bilancia',
+    prompt: 'Calcola il peso complessivo in chilogrammi delle specie leggendarie, contando un esemplare per specie.',
+    expectedQuery: `
+      SELECT SUM(peso_kg)
+      FROM specie
+      WHERE leggendario = 1`,
+    hints: [
+      'La somma dei valori di una colonna si calcola con SUM. Il numero di righe, che si ottiene con COUNT, qui non serve.',
+      'Tieni con WHERE le sole specie leggendarie, riconoscibili dal valore 1, e somma la colonna peso_kg.',
+    ],
+    tables: ['specie'],
+  },
+  {
+    id: 'ex-086',
+    chapter: 'aggregazioni',
+    difficulty: 'facile',
+    keywords: ['SELECT', 'COUNT', 'FROM'],
+    title: 'Evoluzioni con un livello',
+    prompt: 'Conta le specie per cui è registrato un livello di evoluzione.',
+    expectedQuery: `
+      SELECT COUNT(livello_evoluzione)
+      FROM specie`,
+    hints: [
+      'In molte righe il livello di evoluzione è NULL: COUNT(*) conterebbe anche quelle.',
+      'Se fra le parentesi di COUNT scrivi il nome di una colonna, le righe in cui la colonna è NULL non vengono contate.',
+    ],
+    tables: ['specie'],
+  },
+  {
+    id: 'ex-087',
+    chapter: 'aggregazioni',
+    difficulty: 'facile',
+    keywords: ['SELECT', 'COUNT', 'DISTINCT', 'FROM'],
+    title: 'Quanti colori diversi',
+    prompt: 'Conta i colori diversi che compaiono fra le specie.',
+    expectedQuery: `
+      SELECT COUNT(DISTINCT colore)
+      FROM specie`,
+    hints: [
+      'Lo stesso colore compare in molte righe, ma va contato una volta sola.',
+      'DISTINCT si può scrivere anche dentro le parentesi di COUNT, prima del nome della colonna.',
+    ],
+    tables: ['specie'],
+  },
+  {
+    id: 'ex-088',
+    chapter: 'aggregazioni',
+    difficulty: 'facile',
+    keywords: ['SELECT', 'COUNT', 'FROM', 'GROUP BY'],
+    title: 'Un colore, tante specie',
+    prompt: 'Per ogni colore mostra il colore e il numero di specie che lo hanno.',
+    expectedQuery: `
+      SELECT colore, COUNT(*)
+      FROM specie
+      GROUP BY colore`,
+    hints: [
+      'Serve un conteggio separato per ciascun colore: le righe vanno prima divise in gruppi.',
+      'GROUP BY forma un gruppo per ogni valore della colonna indicata, e COUNT(*) conta le righe di ciascun gruppo.',
+    ],
+    tables: ['specie'],
+  },
+  {
+    id: 'ex-089',
+    chapter: 'aggregazioni',
+    difficulty: 'facile',
+    keywords: ['SELECT', 'SUM', 'FROM', 'GROUP BY'],
+    title: 'La riserva di PP',
+    prompt: 'Per ogni categoria di mosse mostra la categoria e la somma dei PP delle sue mosse.',
+    expectedQuery: `
+      SELECT categoria, SUM(pp)
+      FROM mosse
+      GROUP BY categoria`,
+    hints: [
+      'Il risultato ha una riga per categoria: le mosse vanno raggruppate su quella colonna.',
+      'Dopo GROUP BY ogni funzione di aggregazione lavora sul singolo gruppo. Qui serve quella che somma i valori.',
+    ],
+    tables: ['mosse'],
+  },
+  {
+    id: 'ex-090',
+    chapter: 'aggregazioni',
+    difficulty: 'facile',
+    keywords: ['SELECT', 'MAX', 'FROM', 'GROUP BY', 'ORDER BY'],
+    title: 'Il primato di ogni colore',
+    prompt:
+      'Per ogni colore mostra il colore e la velocità più alta raggiunta dalle sue specie, in ordine alfabetico di colore.',
+    expectedQuery: `
+      SELECT colore, MAX(velocita)
+      FROM specie
+      GROUP BY colore
+      ORDER BY colore`,
+    hints: [
+      'Dividi le specie in gruppi con lo stesso colore e cerca il valore massimo dentro ciascun gruppo.',
+      'ORDER BY si scrive dopo GROUP BY e ordina le righe del risultato, una per gruppo.',
+    ],
+    tables: ['specie'],
+  },
+  {
+    id: 'ex-091',
+    chapter: 'aggregazioni',
+    difficulty: 'facile',
+    keywords: ['SELECT', 'ROUND', 'AVG', 'FROM', 'GROUP BY'],
+    title: 'Mosse precise e meno precise',
+    prompt:
+      'Per ogni categoria di mosse mostra la categoria e la precisione media, arrotondata a un decimale. Le mosse senza una precisione registrata non entrano nella media.',
+    expectedQuery: `
+      SELECT categoria, ROUND(AVG(precisione), 1)
+      FROM mosse
+      GROUP BY categoria`,
+    hints: [
+      'Serve una media per ciascuna categoria: raggruppa le mosse prima di calcolarla.',
+      'AVG ignora da sola i valori NULL, quindi non occorre un filtro. Passa il suo risultato a ROUND.',
+    ],
+    tables: ['mosse'],
+  },
+  {
+    id: 'ex-092',
+    chapter: 'aggregazioni',
+    difficulty: 'facile',
+    keywords: ['SELECT', 'MIN', 'MAX', 'FROM'],
+    title: 'La prima e l’ultima uscita',
+    prompt:
+      'Mostra in una sola riga la data di uscita giapponese più antica e quella più recente fra le generazioni.',
+    expectedQuery: `
+      SELECT MIN(uscita_giappone), MAX(uscita_giappone)
+      FROM generazioni`,
+    hints: [
+      'Le date sono testi nella forma AAAA-MM-GG, che in ordine alfabetico sono anche in ordine cronologico.',
+      'MIN e MAX funzionano anche sui testi: la data più antica è la minima, la più recente è la massima.',
+    ],
+    tables: ['generazioni'],
+  },
+  {
+    id: 'ex-093',
+    chapter: 'aggregazioni',
+    difficulty: 'medio',
+    keywords: ['SELECT', 'ROUND', 'AVG', 'FROM', 'JOIN', 'GROUP BY'],
+    title: 'Pesi medi a confronto',
+    prompt:
+      'Per ogni regione con specie in catalogo mostra il nome della regione e il peso medio delle specie introdotte nella sua generazione, arrotondato a un decimale.',
+    expectedQuery: `
+      SELECT generazioni.regione, ROUND(AVG(specie.peso_kg), 1)
+      FROM specie
+      JOIN generazioni ON specie.generazione_id = generazioni.id
+      GROUP BY generazioni.id, generazioni.regione`,
+    hints: [
+      'Il peso è nella tabella specie, la regione nella tabella generazioni: prima unisci le due tabelle, poi raggruppa.',
+      'Dopo il JOIN ogni riga contiene una specie con la sua regione. Forma un gruppo per regione e calcola la media dei pesi.',
+    ],
+    tables: ['specie', 'generazioni'],
+  },
+  {
+    id: 'ex-094',
+    chapter: 'aggregazioni',
+    difficulty: 'medio',
+    keywords: ['SELECT', 'COUNT', 'FROM', 'JOIN', 'GROUP BY', 'ORDER BY', 'DESC'],
+    title: 'I tipi più comuni',
+    prompt:
+      'Per ogni tipo mostra il nome e il numero di specie che lo hanno, come primo o come secondo tipo, dal tipo più comune al più raro. A parità di numero, in ordine alfabetico di tipo.',
+    expectedQuery: `
+      SELECT tipi.nome, COUNT(*)
+      FROM tipi
+      JOIN specie_tipi ON specie_tipi.tipo_id = tipi.id
+      GROUP BY tipi.id, tipi.nome
+      ORDER BY COUNT(*) DESC, tipi.nome`,
+    hints: [
+      'Ogni riga di specie_tipi collega una specie a un suo tipo: per ogni tipo basta contare queste righe, senza usare la tabella specie.',
+      'In ORDER BY puoi scrivere la stessa funzione di aggregazione usata in SELECT, seguita da DESC, e poi il secondo criterio.',
+    ],
+    tables: ['tipi', 'specie_tipi'],
+  },
+  {
+    id: 'ex-095',
+    chapter: 'aggregazioni',
+    difficulty: 'medio',
+    keywords: ['SELECT', 'COUNT', 'FROM', 'JOIN', 'GROUP BY', 'HAVING'],
+    title: 'Tipi con molte mosse',
+    prompt: 'Mostra il nome dei tipi che hanno almeno 10 mosse nel catalogo, con il numero di mosse.',
+    expectedQuery: `
+      SELECT tipi.nome, COUNT(*)
+      FROM mosse
+      JOIN tipi ON mosse.tipo_id = tipi.id
+      GROUP BY tipi.id, tipi.nome
+      HAVING COUNT(*) >= 10`,
+    hints: [
+      'La condizione riguarda il numero di mosse di un gruppo, che si conosce solo dopo il raggruppamento.',
+      'WHERE filtra le righe prima che si formino i gruppi. Per scartare gruppi interi serve HAVING, scritto dopo GROUP BY.',
+    ],
+    tables: ['mosse', 'tipi'],
+  },
+  {
+    id: 'ex-096',
+    chapter: 'aggregazioni',
+    difficulty: 'medio',
+    keywords: ['SELECT', 'ROUND', 'AVG', 'FROM', 'JOIN', 'WHERE', 'IS NOT NULL', 'GROUP BY'],
+    title: 'Quanto picchia ogni tipo',
+    prompt:
+      'Per ogni tipo mostra il nome e la potenza media delle sue mosse, arrotondata a un decimale. Considera solo le mosse con una potenza registrata: i tipi che non ne hanno nessuna non devono comparire.',
+    expectedQuery: `
+      SELECT tipi.nome, ROUND(AVG(mosse.potenza), 1)
+      FROM mosse
+      JOIN tipi ON mosse.tipo_id = tipi.id
+      WHERE mosse.potenza IS NOT NULL
+      GROUP BY tipi.id, tipi.nome`,
+    hints: [
+      'AVG ignora i valori NULL, ma un tipo con sole potenze mancanti forma comunque un gruppo, con media NULL.',
+      'Scarta le mosse senza potenza prima del raggruppamento, con un WHERE fra il JOIN e GROUP BY.',
+    ],
+    tables: ['mosse', 'tipi'],
+  },
+  {
+    id: 'ex-097',
+    chapter: 'aggregazioni',
+    difficulty: 'medio',
+    keywords: ['SELECT', 'COUNT', 'FROM', 'JOIN', 'GROUP BY', 'HAVING', 'ORDER BY', 'DESC'],
+    title: 'Gli allievi migliori',
+    prompt:
+      'Mostra il nome delle specie che imparano almeno 14 mosse salendo di livello e il numero di mosse, dal più alto al più basso. A parità di numero, in ordine alfabetico di specie.',
+    expectedQuery: `
+      SELECT specie.nome, COUNT(*)
+      FROM apprendimento
+      JOIN specie ON apprendimento.specie_id = specie.id
+      GROUP BY specie.id, specie.nome
+      HAVING COUNT(*) >= 14
+      ORDER BY COUNT(*) DESC, specie.nome`,
+    hints: [
+      'Nella tabella apprendimento ogni riga è una mossa imparata da una specie: raggruppa per specie e conta le righe.',
+      'L’ordine delle clausole è GROUP BY, HAVING, ORDER BY. Il conteggio compare in SELECT, nella condizione e nell’ordinamento.',
+    ],
+    tables: ['apprendimento', 'specie'],
+  },
+  {
+    id: 'ex-098',
+    chapter: 'aggregazioni',
+    difficulty: 'medio',
+    keywords: ['SELECT', 'COUNT', 'FROM', 'JOIN', 'GROUP BY', 'ORDER BY', 'DESC', 'LIMIT'],
+    title: 'Le mosse più insegnate',
+    prompt:
+      'Mostra il nome delle cinque mosse imparate dal maggior numero di specie, con il numero di specie, in ordine decrescente di numero.',
+    expectedQuery: `
+      SELECT mosse.nome, COUNT(*)
+      FROM apprendimento
+      JOIN mosse ON apprendimento.mossa_id = mosse.id
+      GROUP BY mosse.id, mosse.nome
+      ORDER BY COUNT(*) DESC
+      LIMIT 5`,
+    hints: [
+      'Ogni specie compare al massimo una volta per ciascuna mossa: contare le righe di un gruppo equivale a contare le specie.',
+      'Raggruppa per mossa, ordina i gruppi per conteggio decrescente e tieni solo le prime righe.',
+    ],
+    tables: ['apprendimento', 'mosse'],
+  },
+  {
+    id: 'ex-099',
+    chapter: 'aggregazioni',
+    difficulty: 'medio',
+    keywords: ['SELECT', 'COUNT', 'FROM', 'WHERE', 'IS NOT NULL', 'GROUP BY', 'HAVING', 'ORDER BY', 'DESC'],
+    title: 'Livelli affollati',
+    prompt:
+      'Mostra i livelli di evoluzione comuni ad almeno quattro specie, con il numero di specie, dal livello più frequente al meno frequente. A parità di numero, dal livello più basso. Le specie senza un livello di evoluzione non vanno considerate.',
+    expectedQuery: `
+      SELECT livello_evoluzione, COUNT(*)
+      FROM specie
+      WHERE livello_evoluzione IS NOT NULL
+      GROUP BY livello_evoluzione
+      HAVING COUNT(*) >= 4
+      ORDER BY COUNT(*) DESC, livello_evoluzione`,
+    hints: [
+      'GROUP BY riunisce in un solo gruppo tutte le righe in cui la colonna è NULL: senza un filtro quel gruppo entra nel risultato.',
+      'Le condizioni sono di due tipi: quella sul valore mancante riguarda le singole righe e va in WHERE, quella sul conteggio riguarda i gruppi e va in HAVING.',
+    ],
+    tables: ['specie'],
+  },
+  {
+    id: 'ex-100',
+    chapter: 'aggregazioni',
+    difficulty: 'medio',
+    keywords: ['SELECT', 'COUNT', 'FROM', 'JOIN', 'GROUP BY', 'ORDER BY'],
+    title: 'Colori per regione',
+    prompt:
+      'Per ogni combinazione di regione e colore presente fra le specie mostra la regione, il colore e il numero di specie. Ordina per regione e poi per colore, entrambi in ordine alfabetico.',
+    expectedQuery: `
+      SELECT generazioni.regione, specie.colore, COUNT(*)
+      FROM specie
+      JOIN generazioni ON specie.generazione_id = generazioni.id
+      GROUP BY generazioni.regione, specie.colore
+      ORDER BY generazioni.regione, specie.colore`,
+    hints: [
+      'Un gruppo può dipendere da due colonne insieme: le specie blu di Kanto e quelle blu di Johto formano due gruppi distinti.',
+      'Scrivi le due colonne in GROUP BY, separate da una virgola, e le stesse due in SELECT e in ORDER BY.',
+    ],
+    tables: ['specie', 'generazioni'],
+  },
+  {
+    id: 'ex-101',
+    chapter: 'aggregazioni',
+    difficulty: 'medio',
+    keywords: ['SELECT', 'ROUND', 'AVG', 'JULIANDAY', 'FROM'],
+    title: 'L’attesa media',
+    prompt:
+      'Calcola quanti giorni sono passati in media fra l’uscita di una generazione in Giappone e la sua uscita in Europa. Arrotonda la media a un decimale.',
+    expectedQuery: `
+      SELECT ROUND(AVG(JULIANDAY(uscita_europa) - JULIANDAY(uscita_giappone)), 1)
+      FROM generazioni`,
+    hints: [
+      'Per ogni riga puoi calcolare i giorni di attesa come differenza fra due date convertite in numeri con JULIANDAY.',
+      'AVG accetta anche un’espressione: fra le sue parentesi puoi scrivere l’intera sottrazione. L’arrotondamento si applica alla fine, alla media.',
+    ],
+    tables: ['generazioni'],
+  },
+  {
+    id: 'ex-102',
+    chapter: 'aggregazioni',
+    difficulty: 'medio',
+    keywords: ['SELECT', 'COUNT', 'FROM', 'AS', 'JOIN', 'GROUP BY', 'HAVING'],
+    title: 'Strade che si dividono',
+    prompt:
+      'Mostra il nome delle specie da cui se ne possono ottenere almeno due diverse con una sola evoluzione, e il numero di specie che si ottengono.',
+    expectedQuery: `
+      SELECT origine.nome, COUNT(*)
+      FROM specie AS evoluta
+      JOIN specie AS origine ON evoluta.evolve_da_id = origine.id
+      GROUP BY origine.id, origine.nome
+      HAVING COUNT(*) >= 2`,
+    hints: [
+      'Unisci la tabella specie con sé stessa, con due alias: ottieni una riga per ogni evoluzione, con la specie di partenza e quella di arrivo.',
+      'Raggruppa per specie di partenza. Il numero di righe del gruppo è il numero di evoluzioni possibili, da controllare in HAVING.',
+    ],
+    tables: ['specie'],
+  },
+  {
+    id: 'ex-103',
+    chapter: 'aggregazioni',
+    difficulty: 'medio',
+    keywords: ['SELECT', 'ROUND', 'AVG', 'FROM', 'WHERE', 'GROUP BY', 'HAVING'],
+    title: 'Colori pesanti',
+    prompt:
+      'Senza considerare le specie leggendarie, mostra i colori le cui specie pesano in media più di 40 chilogrammi, con il peso medio arrotondato a un decimale.',
+    expectedQuery: `
+      SELECT colore, ROUND(AVG(peso_kg), 1)
+      FROM specie
+      WHERE leggendario = 0
+      GROUP BY colore
+      HAVING AVG(peso_kg) > 40`,
+    hints: [
+      'Le specie leggendarie vanno tolte prima di calcolare le medie, altrimenti le cambiano. Il limite di 40 chilogrammi si applica invece alla media del gruppo.',
+      'Ti servono sia WHERE sia HAVING: il primo si scrive prima di GROUP BY, il secondo dopo.',
+    ],
+    tables: ['specie'],
+  },
+  {
+    id: 'ex-104',
+    chapter: 'aggregazioni',
+    difficulty: 'medio',
+    keywords: ['SELECT', 'MAX', 'FROM', 'JOIN', 'GROUP BY'],
+    title: 'La difesa migliore di ogni tipo',
+    prompt: 'Per ogni tipo mostra il nome e il valore di difesa più alto fra le specie che lo hanno, come primo o come secondo tipo.',
+    expectedQuery: `
+      SELECT tipi.nome, MAX(specie.difesa)
+      FROM specie
+      JOIN specie_tipi ON specie_tipi.specie_id = specie.id
+      JOIN tipi ON specie_tipi.tipo_id = tipi.id
+      GROUP BY tipi.id, tipi.nome`,
+    hints: [
+      'La difesa è in specie e il nome del tipo in tipi: le due tabelle si collegano attraverso specie_tipi.',
+      'Dopo i due JOIN una specie con due tipi compare in due righe, quindi entra in entrambi i gruppi. Raggruppa per tipo e prendi il massimo.',
+    ],
+    tables: ['specie', 'specie_tipi', 'tipi'],
+  },
+  {
+    id: 'ex-105',
+    chapter: 'aggregazioni',
+    difficulty: 'medio',
+    keywords: ['SELECT', 'COUNT', 'FROM', 'JOIN', 'GROUP BY'],
+    title: 'Presenti e mancanti',
+    prompt:
+      'La percentuale di femmine manca per le specie senza sesso. Per ogni regione con specie in catalogo mostra il nome della regione, il numero totale di specie e il numero di specie senza sesso.',
+    expectedQuery: `
+      SELECT generazioni.regione, COUNT(*), COUNT(*) - COUNT(specie.percentuale_femmine)
+      FROM specie
+      JOIN generazioni ON specie.generazione_id = generazioni.id
+      GROUP BY generazioni.id, generazioni.regione`,
+    hints: [
+      'Un WHERE sulle specie senza sesso falserebbe il totale: i due conteggi devono partire dalle stesse righe.',
+      'COUNT(*) conta tutte le righe del gruppo, COUNT di una colonna salta quelle in cui è NULL. La differenza fra i due conteggi è il numero dei valori mancanti.',
+    ],
+    tables: ['specie', 'generazioni'],
+  },
+  {
+    id: 'ex-106',
+    chapter: 'aggregazioni',
+    difficulty: 'medio',
+    keywords: ['SELECT', 'MIN', 'MAX', 'FROM', 'JOIN', 'WHERE', 'GROUP BY'],
+    title: 'A che livello arrivano i draghi',
+    prompt:
+      'Per ogni mossa di tipo Drago che almeno una specie impara salendo di livello mostra il nome, il livello più basso e il livello più alto a cui viene imparata.',
+    expectedQuery: `
+      SELECT mosse.nome, MIN(apprendimento.livello), MAX(apprendimento.livello)
+      FROM apprendimento
+      JOIN mosse ON apprendimento.mossa_id = mosse.id
+      JOIN tipi ON mosse.tipo_id = tipi.id
+      WHERE tipi.nome = 'Drago'
+      GROUP BY mosse.id, mosse.nome`,
+    hints: [
+      'Il livello è nella tabella apprendimento, il nome della mossa in mosse e il nome del tipo in tipi.',
+      'Filtra il tipo con WHERE, poi forma un gruppo per mossa e calcola il minimo e il massimo del livello.',
+    ],
+    tables: ['apprendimento', 'mosse', 'tipi'],
+  },
+  {
+    id: 'ex-107',
+    chapter: 'aggregazioni',
+    difficulty: 'medio',
+    keywords: ['SELECT', 'COUNT', 'DISTINCT', 'FROM', 'JOIN', 'GROUP BY', 'ORDER BY', 'DESC'],
+    title: 'I tipi più variopinti',
+    prompt:
+      'Per ogni tipo mostra il nome e il numero di colori diversi fra le specie che lo hanno, dal numero più alto al più basso. A parità di numero, in ordine alfabetico di tipo.',
+    expectedQuery: `
+      SELECT tipi.nome, COUNT(DISTINCT specie.colore)
+      FROM specie
+      JOIN specie_tipi ON specie_tipi.specie_id = specie.id
+      JOIN tipi ON specie_tipi.tipo_id = tipi.id
+      GROUP BY tipi.id, tipi.nome
+      ORDER BY COUNT(DISTINCT specie.colore) DESC, tipi.nome`,
+    hints: [
+      'Se conti le righe di un gruppo ottieni le specie del tipo; due specie dello stesso colore vanno invece contate una volta sola.',
+      'Scrivi DISTINCT dentro le parentesi di COUNT, davanti alla colonna colore, e usa la stessa espressione in ORDER BY.',
+    ],
+    tables: ['specie', 'specie_tipi', 'tipi'],
+  },
+  {
+    id: 'ex-108',
+    chapter: 'aggregazioni',
+    difficulty: 'difficile',
+    keywords: ['SELECT', 'COUNT', 'FROM', 'LEFT JOIN', 'GROUP BY', 'ORDER BY'],
+    title: 'Lo stato del catalogo',
+    prompt:
+      'Per ogni generazione registrata mostra il numero della generazione, la regione e quante specie sono in catalogo, comprese le generazioni che non ne hanno ancora nessuna. Ordina per numero della generazione.',
+    expectedQuery: `
+      SELECT generazioni.id, generazioni.regione, COUNT(specie.id)
+      FROM generazioni
+      LEFT JOIN specie ON specie.generazione_id = generazioni.id
+      GROUP BY generazioni.id, generazioni.regione
+      ORDER BY generazioni.id`,
+    hints: [
+      'Con un JOIN semplice le generazioni senza specie spariscono: parti da generazioni e usa un LEFT JOIN.',
+      'Per una generazione vuota il LEFT JOIN produce comunque una riga, che COUNT(*) conterebbe. Conta invece una colonna di specie che in quella riga è NULL.',
+    ],
+    tables: ['generazioni', 'specie'],
+  },
+  {
+    id: 'ex-109',
+    chapter: 'aggregazioni',
+    difficulty: 'difficile',
+    keywords: ['SELECT', 'COUNT', 'FROM', 'LEFT JOIN', 'AND', 'GROUP BY'],
+    title: 'Mosse speciali, anche zero',
+    prompt:
+      'Per ogni tipo mostra il nome e il numero di mosse di categoria «speciale». I tipi che non ne hanno devono comparire con il valore 0.',
+    expectedQuery: `
+      SELECT tipi.nome, COUNT(mosse.id)
+      FROM tipi
+      LEFT JOIN mosse ON mosse.tipo_id = tipi.id
+        AND mosse.categoria = 'speciale'
+      GROUP BY tipi.id, tipi.nome`,
+    hints: [
+      'Un LEFT JOIN conserva tutti i tipi, ma un filtro sulla categoria scritto in WHERE elimina di nuovo quelli senza mosse speciali.',
+      'Sposta la condizione sulla categoria nell’ON del LEFT JOIN e conta una colonna di mosse, che è NULL quando non c’è corrispondenza.',
+    ],
+    tables: ['tipi', 'mosse'],
+  },
+  {
+    id: 'ex-110',
+    chapter: 'aggregazioni',
+    difficulty: 'difficile',
+    keywords: ['SELECT', 'CASE', 'AS', 'COUNT', 'FROM', 'GROUP BY'],
+    title: 'Quante specie per fascia di peso',
+    prompt:
+      'Dividi le specie in tre fasce di peso: «leggera» sotto i 10 chilogrammi, «media» da 10 chilogrammi compresi a 100 esclusi, «pesante» da 100 in su. Per ogni fascia mostra il nome e il numero di specie.',
+    expectedQuery: `
+      SELECT CASE
+               WHEN peso_kg < 10 THEN 'leggera'
+               WHEN peso_kg < 100 THEN 'media'
+               ELSE 'pesante'
+             END AS fascia,
+             COUNT(*)
+      FROM specie
+      GROUP BY fascia`,
+    hints: [
+      'La fascia non è una colonna del database: costruiscila con CASE, come se dovessi mostrarla accanto a ogni specie.',
+      'Si può raggruppare anche per un valore calcolato. In SQLite basta dargli un alias con AS e scrivere l’alias in GROUP BY.',
+    ],
+    tables: ['specie'],
+  },
+  {
+    id: 'ex-111',
+    chapter: 'aggregazioni',
+    difficulty: 'difficile',
+    keywords: ['SELECT', 'SUM', 'CASE', 'FROM', 'JOIN', 'GROUP BY'],
+    title: 'Tre categorie, tre colonne',
+    prompt:
+      'Per ogni tipo mostra in una sola riga il nome, il numero di mosse fisiche, il numero di mosse speciali e il numero di mosse di stato. Se di una categoria non ce ne sono, il valore deve essere 0.',
+    expectedQuery: `
+      SELECT tipi.nome,
+             SUM(CASE WHEN mosse.categoria = 'fisica' THEN 1 ELSE 0 END),
+             SUM(CASE WHEN mosse.categoria = 'speciale' THEN 1 ELSE 0 END),
+             SUM(CASE WHEN mosse.categoria = 'stato' THEN 1 ELSE 0 END)
+      FROM mosse
+      JOIN tipi ON mosse.tipo_id = tipi.id
+      GROUP BY tipi.id, tipi.nome`,
+    hints: [
+      'Raggruppando per tipo e categoria otterresti fino a tre righe per tipo. Qui il gruppo è il tipo, e ogni colonna conta solo una parte delle sue mosse.',
+      'Un CASE può valere 1 per le mosse della categoria cercata e 0 per le altre: la somma di questi valori è il conteggio. Scrivine uno per categoria.',
+    ],
+    tables: ['mosse', 'tipi'],
+  },
+  {
+    id: 'ex-112',
+    chapter: 'aggregazioni',
+    difficulty: 'difficile',
+    keywords: ['SELECT', 'COUNT', 'FROM', 'JOIN', 'LEFT JOIN', 'WHERE', 'GROUP BY', 'ORDER BY', 'DESC'],
+    title: 'Chi impara a volare',
+    prompt:
+      'Per ogni mossa di tipo Volante mostra il nome e il numero di specie che la imparano salendo di livello, comprese le mosse che nessuna specie impara. Ordina dal numero più alto al più basso e, a parità di numero, per nome della mossa.',
+    expectedQuery: `
+      SELECT mosse.nome, COUNT(apprendimento.specie_id)
+      FROM mosse
+      JOIN tipi ON mosse.tipo_id = tipi.id
+      LEFT JOIN apprendimento ON apprendimento.mossa_id = mosse.id
+      WHERE tipi.nome = 'Volante'
+      GROUP BY mosse.id, mosse.nome
+      ORDER BY COUNT(apprendimento.specie_id) DESC, mosse.nome`,
+    hints: [
+      'Ogni mossa ha un tipo, quindi per tipi basta un JOIN. Una mossa può invece non comparire mai in apprendimento.',
+      'Collega apprendimento con un LEFT JOIN e conta una sua colonna. Il filtro sul tipo può restare in WHERE, perché non riguarda la tabella di destra del LEFT JOIN.',
+    ],
+    tables: ['mosse', 'tipi', 'apprendimento'],
+  },
+  {
+    id: 'ex-113',
+    chapter: 'aggregazioni',
+    difficulty: 'difficile',
+    keywords: ['SELECT', 'COUNT', 'FROM', 'JOIN', 'WHERE', 'GROUP BY', 'HAVING'],
+    title: 'Specialisti di un tipo',
+    prompt:
+      'Mostra le specie che imparano almeno 7 mosse di uno stesso tipo, escluse le mosse di tipo Normale: il nome della specie, il nome del tipo delle mosse e il loro numero.',
+    expectedQuery: `
+      SELECT specie.nome, tipi.nome, COUNT(*)
+      FROM apprendimento
+      JOIN specie ON apprendimento.specie_id = specie.id
+      JOIN mosse ON apprendimento.mossa_id = mosse.id
+      JOIN tipi ON mosse.tipo_id = tipi.id
+      WHERE tipi.nome <> 'Normale'
+      GROUP BY specie.id, specie.nome, tipi.id, tipi.nome
+      HAVING COUNT(*) >= 7`,
+    hints: [
+      'Il tipo da considerare è quello della mossa, non quello della specie. Il conteggio va fatto per ogni coppia formata da specie e tipo di mossa.',
+      'Unisci apprendimento, specie, mosse e tipi, poi raggruppa insieme per specie e per tipo. Il tipo Normale si esclude in WHERE, il numero minimo si controlla in HAVING.',
+    ],
+    tables: ['apprendimento', 'specie', 'mosse', 'tipi'],
+  },
+  {
+    id: 'ex-114',
+    chapter: 'aggregazioni',
+    difficulty: 'difficile',
+    keywords: ['SELECT', 'ROUND', 'SUM', 'COUNT', 'FROM', 'GROUP BY', 'HAVING'],
+    title: 'Il colore delle leggende',
+    prompt:
+      'Per ogni colore con almeno una specie leggendaria mostra il colore e la percentuale di specie leggendarie sul totale delle specie di quel colore, arrotondata a un decimale.',
+    expectedQuery: `
+      SELECT colore, ROUND(100.0 * SUM(leggendario) / COUNT(*), 1)
+      FROM specie
+      GROUP BY colore
+      HAVING SUM(leggendario) > 0`,
+    hints: [
+      'La colonna leggendario contiene solo 1 e 0: la sua somma in un gruppo è il numero di specie leggendarie. Un WHERE toglierebbe dal totale tutte le altre.',
+      'La percentuale è la somma moltiplicata per 100 e divisa per il numero di righe del gruppo. Usa 100.0, altrimenti la divisione fra interi scarta i decimali. La condizione sul gruppo va in HAVING.',
+    ],
+    tables: ['specie'],
+  },
+  {
+    id: 'ex-115',
+    chapter: 'aggregazioni',
+    difficulty: 'difficile',
+    keywords: ['SELECT', 'COUNT', 'FROM', 'AS', 'JOIN', 'AND', 'GROUP BY', 'HAVING', 'ORDER BY', 'DESC'],
+    title: 'Le coppie di tipi più frequenti',
+    prompt:
+      'Per le specie con due tipi considera la coppia formata dal primo e dal secondo tipo, in quest’ordine. Mostra il primo tipo, il secondo tipo e il numero di specie delle coppie comuni ad almeno quattro specie, dalla coppia più frequente. A parità di numero, ordina per primo tipo e poi per secondo tipo.',
+    expectedQuery: `
+      SELECT primo.nome, secondo.nome, COUNT(*)
+      FROM specie_tipi AS legame_primo
+      JOIN specie_tipi AS legame_secondo ON legame_secondo.specie_id = legame_primo.specie_id
+        AND legame_primo.posizione = 1
+        AND legame_secondo.posizione = 2
+      JOIN tipi AS primo ON legame_primo.tipo_id = primo.id
+      JOIN tipi AS secondo ON legame_secondo.tipo_id = secondo.id
+      GROUP BY primo.id, primo.nome, secondo.id, secondo.nome
+      HAVING COUNT(*) >= 4
+      ORDER BY COUNT(*) DESC, primo.nome, secondo.nome`,
+    hints: [
+      'I due tipi di una specie sono in due righe di specie_tipi, una con posizione 1 e una con posizione 2: per averli affiancati unisci la tabella con sé stessa.',
+      'Collega le due copie con lo stesso specie_id, poi ciascuna a una propria copia di tipi per ottenere il nome. Infine raggruppa per la coppia di tipi.',
+    ],
+    tables: ['specie_tipi', 'tipi'],
+  },
+  {
+    id: 'ex-116',
+    chapter: 'aggregazioni',
+    difficulty: 'difficile',
+    keywords: ['SELECT', 'ROUND', 'AVG', 'AS', 'FROM', 'JOIN', 'WHERE', 'GROUP BY', 'HAVING', 'COUNT', 'ORDER BY', 'DESC'],
+    title: 'Evolversi e accelerare',
+    prompt:
+      'Il guadagno di velocità di un’evoluzione è la velocità della specie che si ottiene meno quella della specie di partenza. Raggruppa le evoluzioni per primo tipo della specie che si ottiene e considera solo i tipi con almeno cinque evoluzioni. Mostra il nome del tipo e il guadagno medio, arrotondato a due decimali, dal più alto al più basso.',
+    expectedQuery: `
+      SELECT tipi.nome, ROUND(AVG(evoluta.velocita - origine.velocita), 2) AS guadagno_medio
+      FROM specie AS evoluta
+      JOIN specie AS origine ON evoluta.evolve_da_id = origine.id
+      JOIN specie_tipi ON specie_tipi.specie_id = evoluta.id
+      JOIN tipi ON specie_tipi.tipo_id = tipi.id
+      WHERE specie_tipi.posizione = 1
+      GROUP BY tipi.id, tipi.nome
+      HAVING COUNT(*) >= 5
+      ORDER BY guadagno_medio DESC`,
+    hints: [
+      'Due copie della tabella specie affiancano la velocità prima e dopo l’evoluzione. Il tipo si raggiunge dalla copia che rappresenta la specie ottenuta.',
+      'Filtra la posizione del tipo in WHERE, così ogni evoluzione compare una volta sola. AVG può ricevere la differenza fra le due velocità, HAVING controlla il numero di evoluzioni del gruppo.',
+    ],
+    tables: ['specie', 'specie_tipi', 'tipi'],
+  },
+  {
+    id: 'ex-117',
+    chapter: 'aggregazioni',
+    difficulty: 'difficile',
+    keywords: ['SELECT', 'COUNT', 'DISTINCT', 'FROM', 'JOIN', 'GROUP BY', 'HAVING'],
+    title: 'Allievi versatili',
+    prompt:
+      'Mostra il nome delle specie che, salendo di livello, imparano mosse di almeno 7 tipi diversi, con il numero totale di mosse che imparano e il numero di tipi diversi di queste mosse.',
+    expectedQuery: `
+      SELECT specie.nome, COUNT(*), COUNT(DISTINCT mosse.tipo_id)
+      FROM apprendimento
+      JOIN specie ON apprendimento.specie_id = specie.id
+      JOIN mosse ON apprendimento.mossa_id = mosse.id
+      GROUP BY specie.id, specie.nome
+      HAVING COUNT(DISTINCT mosse.tipo_id) >= 7`,
+    hints: [
+      'Il gruppo è la specie. Sulle stesse righe servono due conteggi: le mosse e i loro tipi senza ripetizioni.',
+      'Il nome del tipo non è richiesto: basta contare i valori diversi di mosse.tipo_id con DISTINCT, sia in SELECT sia in HAVING.',
+    ],
+    tables: ['apprendimento', 'specie', 'mosse'],
+  },
 ];
 
 export default exercises;
