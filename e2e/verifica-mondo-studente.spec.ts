@@ -217,7 +217,8 @@ test.describe('in SEB', () => {
     await page.goto('/#/classifica');
     await page.getByRole('button', { name: 'Partecipa' }).click();
     await expect.poll(() => scores.length).toBeGreaterThan(0);
-    await expect.poll(() => page.evaluate(() => window.__zaino!.stato().inSospeso)).toBe(false);
+    // Lo zaino salva 5 s dopo la modifica: i 5 s di attesa predefiniti non bastano su una macchina lenta.
+    await expect.poll(() => page.evaluate(() => window.__zaino!.stato().inSospeso), { timeout: 15_000 }).toBe(false);
     const hash = hashFor(sampleWorld, '1.f.0.n.f.60.1');
     await page.goto('/' + hash);
     await start(page);
