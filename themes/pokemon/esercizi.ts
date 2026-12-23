@@ -776,6 +776,765 @@ const exercises: Exercise[] = [
     ],
     tables: ['specie'],
   },
+
+  // Join
+  {
+    id: 'ex-043',
+    chapter: 'join',
+    difficulty: 'facile',
+    keywords: ['SELECT', 'FROM', 'JOIN'],
+    title: 'Ogni specie nella sua regione',
+    prompt: 'Mostra il nome di ogni specie insieme alla regione della generazione che l’ha introdotta.',
+    expectedQuery: `
+      SELECT specie.nome, generazioni.regione
+      FROM specie
+      JOIN generazioni ON specie.generazione_id = generazioni.id`,
+    hints: [
+      'La regione è nella tabella generazioni; la tabella specie contiene solo il numero della generazione, in generazione_id.',
+      'Unisci le due tabelle con JOIN e scrivi dopo ON la condizione che collega la chiave esterna generazione_id alla chiave primaria di generazioni.',
+    ],
+    tables: ['specie', 'generazioni'],
+  },
+  {
+    id: 'ex-044',
+    chapter: 'join',
+    difficulty: 'facile',
+    keywords: ['SELECT', 'FROM', 'JOIN'],
+    title: 'Il tipo di ogni mossa',
+    prompt: 'Mostra il nome di ogni mossa insieme al nome del suo tipo.',
+    expectedQuery: `
+      SELECT mosse.nome, tipi.nome
+      FROM mosse
+      JOIN tipi ON mosse.tipo_id = tipi.id`,
+    hints: [
+      'La tabella mosse contiene solo l’identificativo del tipo: il nome è nella tabella tipi.',
+      'Le due colonne da mostrare si chiamano entrambe nome: scrivi davanti a ciascuna il nome della tabella e un punto.',
+    ],
+    tables: ['mosse', 'tipi'],
+  },
+  {
+    id: 'ex-045',
+    chapter: 'join',
+    difficulty: 'facile',
+    keywords: ['SELECT', 'FROM', 'JOIN', 'WHERE'],
+    title: 'Mosse di Fuoco',
+    prompt: 'Mostra il nome e la potenza delle mosse di tipo Fuoco.',
+    expectedQuery: `
+      SELECT mosse.nome, mosse.potenza
+      FROM mosse
+      JOIN tipi ON mosse.tipo_id = tipi.id
+      WHERE tipi.nome = 'Fuoco'`,
+    hints: [
+      'Il nome del tipo è nella tabella tipi: collegala a mosse, anche se non ne mostri nessuna colonna.',
+      'Dopo il JOIN puoi filtrare con WHERE su una colonna qualunque delle due tabelle, quindi anche su tipi.nome.',
+    ],
+    tables: ['mosse', 'tipi'],
+  },
+  {
+    id: 'ex-046',
+    chapter: 'join',
+    difficulty: 'facile',
+    keywords: ['SELECT', 'FROM', 'JOIN', 'WHERE', 'AND'],
+    title: 'Leggende di Kanto',
+    prompt: 'Mostra il nome delle specie leggendarie introdotte nella generazione della regione Kanto.',
+    expectedQuery: `
+      SELECT specie.nome
+      FROM specie
+      JOIN generazioni ON specie.generazione_id = generazioni.id
+      WHERE generazioni.regione = 'Kanto'
+        AND specie.leggendario = 1`,
+    hints: [
+      'Le condizioni sono due e riguardano tabelle diverse: la regione è in generazioni, il campo leggendario in specie.',
+      'Unisci le due tabelle, poi collega le due condizioni con AND in un solo WHERE.',
+    ],
+    tables: ['specie', 'generazioni'],
+  },
+  {
+    id: 'ex-047',
+    chapter: 'join',
+    difficulty: 'facile',
+    keywords: ['SELECT', 'FROM', 'JOIN', 'WHERE', 'AND'],
+    title: 'Cinque volte e poi basta',
+    prompt: 'Mostra il nome delle mosse di categoria «speciale» con 5 PP, ciascuna con il nome del suo tipo.',
+    expectedQuery: `
+      SELECT mosse.nome, tipi.nome
+      FROM mosse
+      JOIN tipi ON mosse.tipo_id = tipi.id
+      WHERE mosse.categoria = 'speciale'
+        AND mosse.pp = 5`,
+    hints: [
+      'Categoria e PP sono nella tabella mosse. Il JOIN serve solo a ottenere il nome del tipo.',
+      'Collega mosse.tipo_id alla chiave primaria di tipi, poi scrivi i due filtri in WHERE.',
+    ],
+    tables: ['mosse', 'tipi'],
+  },
+  {
+    id: 'ex-048',
+    chapter: 'join',
+    difficulty: 'facile',
+    keywords: ['SELECT', 'FROM', 'JOIN', 'WHERE'],
+    title: 'Il debutto delle leggendarie',
+    prompt:
+      'Mostra il nome di ogni specie leggendaria con la data di uscita in Giappone della generazione che l’ha introdotta.',
+    expectedQuery: `
+      SELECT specie.nome, generazioni.uscita_giappone
+      FROM specie
+      JOIN generazioni ON specie.generazione_id = generazioni.id
+      WHERE specie.leggendario = 1`,
+    hints: [
+      'Le date di uscita sono nella tabella generazioni, collegata a specie da generazione_id.',
+      'Nel risultato la stessa data si ripete per tutte le specie della stessa generazione.',
+    ],
+    tables: ['specie', 'generazioni'],
+  },
+  {
+    id: 'ex-049',
+    chapter: 'join',
+    difficulty: 'facile',
+    keywords: ['SELECT', 'FROM', 'JOIN', 'WHERE', 'AND', 'ORDER BY'],
+    title: 'Gialli di Johto',
+    prompt:
+      'Mostra il numero del Pokédex e il nome delle specie di colore giallo introdotte nella generazione della regione Johto, in ordine di numero.',
+    expectedQuery: `
+      SELECT specie.id, specie.nome
+      FROM specie
+      JOIN generazioni ON specie.generazione_id = generazioni.id
+      WHERE generazioni.regione = 'Johto'
+        AND specie.colore = 'giallo'
+      ORDER BY specie.id`,
+    hints: [
+      'Il colore è in specie, la regione in generazioni: ti servono entrambe le tabelle.',
+      'Tutte e due le tabelle hanno una colonna id. Se scrivi solo id, SQLite segnala un nome ambiguo: aggiungi il nome della tabella.',
+    ],
+    tables: ['specie', 'generazioni'],
+  },
+  {
+    id: 'ex-050',
+    chapter: 'join',
+    difficulty: 'facile',
+    keywords: ['SELECT', 'FROM', 'JOIN', 'WHERE', 'AND'],
+    title: 'La forza della mente',
+    prompt: 'Mostra il nome e i PP delle mosse di tipo Psico che appartengono alla categoria «stato».',
+    expectedQuery: `
+      SELECT mosse.nome, mosse.pp
+      FROM mosse
+      JOIN tipi ON mosse.tipo_id = tipi.id
+      WHERE tipi.nome = 'Psico'
+        AND mosse.categoria = 'stato'`,
+    hints: [
+      'Il tipo si riconosce dal nome, che è nella tabella tipi. La categoria è già nella tabella mosse.',
+      'Unisci le due tabelle e scrivi in WHERE una condizione su ciascuna.',
+    ],
+    tables: ['mosse', 'tipi'],
+  },
+  {
+    id: 'ex-051',
+    chapter: 'join',
+    difficulty: 'facile',
+    keywords: ['SELECT', 'FROM', 'JOIN', 'WHERE'],
+    title: 'Dove è nato Snorlax',
+    prompt: 'Mostra la regione e i videogiochi della generazione che ha introdotto Snorlax.',
+    expectedQuery: `
+      SELECT generazioni.regione, generazioni.videogiochi
+      FROM generazioni
+      JOIN specie ON specie.generazione_id = generazioni.id
+      WHERE specie.nome = 'Snorlax'`,
+    hints: [
+      'I dati da mostrare sono in generazioni, ma il filtro riguarda il nome di una specie.',
+      'La condizione dopo ON è la stessa qualunque sia la tabella scritta per prima: la chiave esterna generazione_id è sempre in specie.',
+    ],
+    tables: ['generazioni', 'specie'],
+  },
+  {
+    id: 'ex-052',
+    chapter: 'join',
+    difficulty: 'facile',
+    keywords: ['SELECT', 'FROM', 'JOIN', 'WHERE'],
+    title: 'Oltre il livello 80',
+    prompt:
+      'Alcune specie imparano una mossa soltanto al livello 80 o più tardi. Mostra il nome della specie e il livello, una riga per ogni mossa imparata.',
+    expectedQuery: `
+      SELECT specie.nome, apprendimento.livello
+      FROM apprendimento
+      JOIN specie ON apprendimento.specie_id = specie.id
+      WHERE apprendimento.livello >= 80`,
+    hints: [
+      'La tabella apprendimento ha una riga per ogni mossa imparata da una specie, con il livello.',
+      'Il nome della specie si ottiene collegando apprendimento.specie_id alla chiave primaria di specie. Il nome della mossa non è richiesto, quindi la tabella mosse non serve.',
+    ],
+    tables: ['apprendimento', 'specie'],
+  },
+  {
+    id: 'ex-053',
+    chapter: 'join',
+    difficulty: 'facile',
+    keywords: ['SELECT', 'FROM', 'JOIN', 'WHERE'],
+    title: 'Chi ha due tipi',
+    prompt: 'Mostra il nome delle specie che hanno un secondo tipo.',
+    expectedQuery: `
+      SELECT specie.nome
+      FROM specie
+      JOIN specie_tipi ON specie_tipi.specie_id = specie.id
+      WHERE specie_tipi.posizione = 2`,
+    hints: [
+      'La tabella specie_tipi ha una riga per ogni tipo di ogni specie. La colonna posizione distingue il primo tipo dal secondo.',
+      'Una specie con un solo tipo ha soltanto la riga con posizione 1.',
+    ],
+    tables: ['specie', 'specie_tipi'],
+  },
+  {
+    id: 'ex-054',
+    chapter: 'join',
+    difficulty: 'facile',
+    keywords: ['SELECT', 'FROM', 'JOIN', 'WHERE', 'AND', 'IS NULL'],
+    title: 'Colpi di Lotta senza potenza',
+    prompt: 'Mostra il nome e la categoria delle mosse di tipo Lotta che non hanno una potenza registrata.',
+    expectedQuery: `
+      SELECT mosse.nome, mosse.categoria
+      FROM mosse
+      JOIN tipi ON mosse.tipo_id = tipi.id
+      WHERE tipi.nome = 'Lotta'
+        AND mosse.potenza IS NULL`,
+    hints: [
+      'Collega le mosse ai tipi per filtrare in base al nome del tipo.',
+      'Una potenza non registrata è NULL, e per cercarla non puoi usare il segno di uguale.',
+    ],
+    tables: ['mosse', 'tipi'],
+  },
+  {
+    id: 'ex-055',
+    chapter: 'join',
+    difficulty: 'facile',
+    keywords: ['SELECT', 'FROM', 'JOIN', 'WHERE', 'ORDER BY', 'DESC'],
+    title: 'Una salute di ferro',
+    prompt:
+      'Per le specie con almeno 120 punti salute mostra il nome, i punti salute e la regione della generazione che le ha introdotte. Ordina dal valore più alto di punti salute al più basso e, a parità, per nome.',
+    expectedQuery: `
+      SELECT specie.nome, specie.ps, generazioni.regione
+      FROM specie
+      JOIN generazioni ON specie.generazione_id = generazioni.id
+      WHERE specie.ps >= 120
+      ORDER BY specie.ps DESC, specie.nome`,
+    hints: [
+      'La regione è l’unica colonna che non si trova in specie: aggiungi la tabella generazioni con un JOIN.',
+      'L’ordine delle clausole è FROM, JOIN, WHERE, ORDER BY. Il secondo criterio di ordinamento risolve i casi di parità.',
+    ],
+    tables: ['specie', 'generazioni'],
+  },
+  {
+    id: 'ex-056',
+    chapter: 'join',
+    difficulty: 'medio',
+    keywords: ['SELECT', 'FROM', 'JOIN', 'WHERE'],
+    title: 'I tipi delle leggendarie',
+    prompt:
+      'Mostra il nome di ogni specie leggendaria con il nome di ogni suo tipo e la posizione, cioè se è il primo o il secondo. Una specie con due tipi occupa due righe.',
+    expectedQuery: `
+      SELECT specie.nome, tipi.nome, specie_tipi.posizione
+      FROM specie
+      JOIN specie_tipi ON specie_tipi.specie_id = specie.id
+      JOIN tipi ON specie_tipi.tipo_id = tipi.id
+      WHERE specie.leggendario = 1`,
+    hints: [
+      'Specie e tipi non sono collegati direttamente: la tabella specie_tipi contiene le due chiavi esterne.',
+      'Servono due JOIN, uno da specie a specie_tipi e uno da specie_tipi a tipi.',
+    ],
+    tables: ['specie', 'specie_tipi', 'tipi'],
+  },
+  {
+    id: 'ex-057',
+    chapter: 'join',
+    difficulty: 'medio',
+    keywords: ['SELECT', 'FROM', 'JOIN', 'WHERE', 'AND'],
+    title: 'Il primo tipo dei rosa',
+    prompt: 'Mostra il nome delle specie di colore rosa, ciascuna con il nome del suo primo tipo.',
+    expectedQuery: `
+      SELECT specie.nome, tipi.nome
+      FROM specie
+      JOIN specie_tipi ON specie_tipi.specie_id = specie.id
+      JOIN tipi ON specie_tipi.tipo_id = tipi.id
+      WHERE specie.colore = 'rosa'
+        AND specie_tipi.posizione = 1`,
+    hints: [
+      'Per passare dalla specie al nome del tipo devi attraversare la tabella specie_tipi.',
+      'Senza un filtro sulla posizione, le specie con due tipi compaiono due volte.',
+    ],
+    tables: ['specie', 'specie_tipi', 'tipi'],
+  },
+  {
+    id: 'ex-058',
+    chapter: 'join',
+    difficulty: 'medio',
+    keywords: ['SELECT', 'FROM', 'JOIN', 'WHERE'],
+    title: 'Pochi spettri',
+    prompt:
+      'Le specie di tipo Spettro sono le meno numerose del catalogo, insieme a quelle di tipo Drago. Mostra il nome delle specie di tipo Spettro e la posizione di questo tipo, primo o secondo.',
+    expectedQuery: `
+      SELECT specie.nome, specie_tipi.posizione
+      FROM specie
+      JOIN specie_tipi ON specie_tipi.specie_id = specie.id
+      JOIN tipi ON specie_tipi.tipo_id = tipi.id
+      WHERE tipi.nome = 'Spettro'`,
+    hints: [
+      'Il nome del tipo è in tipi, la posizione in specie_tipi, il nome della specie in specie.',
+      'Unisci le tre tabelle passando per specie_tipi, poi filtra sul nome del tipo.',
+    ],
+    tables: ['specie', 'specie_tipi', 'tipi'],
+  },
+  {
+    id: 'ex-059',
+    chapter: 'join',
+    difficulty: 'medio',
+    keywords: ['SELECT', 'FROM', 'JOIN', 'WHERE', 'ORDER BY'],
+    title: 'Che cosa impara Eevee',
+    prompt:
+      'Mostra il nome delle mosse che Eevee impara salendo di livello, con il livello, dal più basso al più alto. A parità di livello, in ordine alfabetico di mossa.',
+    expectedQuery: `
+      SELECT mosse.nome, apprendimento.livello
+      FROM apprendimento
+      JOIN specie ON apprendimento.specie_id = specie.id
+      JOIN mosse ON apprendimento.mossa_id = mosse.id
+      WHERE specie.nome = 'Eevee'
+      ORDER BY apprendimento.livello, mosse.nome`,
+    hints: [
+      'La tabella apprendimento collega ogni specie alle sue mosse e contiene il livello.',
+      'Parti da apprendimento e aggiungi due JOIN: uno verso specie, per filtrare Eevee, e uno verso mosse, per il nome della mossa.',
+    ],
+    tables: ['apprendimento', 'specie', 'mosse'],
+  },
+  {
+    id: 'ex-060',
+    chapter: 'join',
+    difficulty: 'medio',
+    keywords: ['SELECT', 'FROM', 'JOIN', 'WHERE', 'ORDER BY'],
+    title: 'A scuola di Lanciafiamme',
+    prompt:
+      'Mostra il nome delle specie che imparano la mossa Lanciafiamme e il livello a cui la imparano, dal più basso al più alto. A parità di livello, in ordine alfabetico di specie.',
+    expectedQuery: `
+      SELECT specie.nome, apprendimento.livello
+      FROM apprendimento
+      JOIN specie ON apprendimento.specie_id = specie.id
+      JOIN mosse ON apprendimento.mossa_id = mosse.id
+      WHERE mosse.nome = 'Lanciafiamme'
+      ORDER BY apprendimento.livello, specie.nome`,
+    hints: [
+      'Conosci la mossa e cerchi le specie: il collegamento fra le due è nella tabella apprendimento.',
+      'Il filtro va su mosse.nome, mentre le colonne da mostrare vengono da specie e da apprendimento.',
+    ],
+    tables: ['apprendimento', 'specie', 'mosse'],
+  },
+  {
+    id: 'ex-061',
+    chapter: 'join',
+    difficulty: 'medio',
+    keywords: ['SELECT', 'FROM', 'JOIN', 'WHERE', 'AND'],
+    title: 'Pikachu non attacca soltanto',
+    prompt: 'Mostra il nome delle mosse di categoria «stato» che Pikachu impara salendo di livello, con il livello.',
+    expectedQuery: `
+      SELECT mosse.nome, apprendimento.livello
+      FROM apprendimento
+      JOIN specie ON apprendimento.specie_id = specie.id
+      JOIN mosse ON apprendimento.mossa_id = mosse.id
+      WHERE specie.nome = 'Pikachu'
+        AND mosse.categoria = 'stato'`,
+    hints: [
+      'Ti servono tre tabelle: specie per trovare Pikachu, mosse per la categoria e apprendimento per collegarle.',
+      'Un filtro riguarda il nome della specie, l’altro la categoria della mossa: scrivi sempre il nome della tabella davanti alla colonna.',
+    ],
+    tables: ['apprendimento', 'specie', 'mosse'],
+  },
+  {
+    id: 'ex-062',
+    chapter: 'join',
+    difficulty: 'medio',
+    keywords: ['SELECT', 'FROM', 'LEFT JOIN', 'WHERE', 'IS NULL'],
+    title: 'Regioni ancora vuote',
+    prompt:
+      'La ludoteca ha registrato tutte le generazioni, ma non le specie di ciascuna. Mostra la regione delle generazioni che non hanno nessuna specie nel catalogo.',
+    expectedQuery: `
+      SELECT generazioni.regione
+      FROM generazioni
+      LEFT JOIN specie ON specie.generazione_id = generazioni.id
+      WHERE specie.id IS NULL`,
+    hints: [
+      'Un JOIN semplice scarta le generazioni senza specie, che sono proprio quelle richieste. Un LEFT JOIN conserva tutte le righe della tabella di sinistra.',
+      'Quando una generazione non ha specie, il LEFT JOIN riempie di NULL le colonne di specie: puoi riconoscerla controllando la chiave primaria.',
+    ],
+    tables: ['generazioni', 'specie'],
+  },
+  {
+    id: 'ex-063',
+    chapter: 'join',
+    difficulty: 'medio',
+    keywords: ['SELECT', 'FROM', 'LEFT JOIN', 'WHERE', 'IS NULL'],
+    title: 'Mosse che nessuno impara',
+    prompt: 'Mostra il nome e la categoria delle mosse che nessuna specie impara salendo di livello.',
+    expectedQuery: `
+      SELECT mosse.nome, mosse.categoria
+      FROM mosse
+      LEFT JOIN apprendimento ON apprendimento.mossa_id = mosse.id
+      WHERE apprendimento.mossa_id IS NULL`,
+    hints: [
+      'Cerchi le mosse che non compaiono mai nella tabella apprendimento: devono restare nel risultato anche senza una riga corrispondente.',
+      'Metti mosse a sinistra del LEFT JOIN, poi tieni le righe in cui la parte di apprendimento è rimasta vuota.',
+    ],
+    tables: ['mosse', 'apprendimento'],
+  },
+  {
+    id: 'ex-064',
+    chapter: 'join',
+    difficulty: 'medio',
+    keywords: ['SELECT', 'FROM', 'AS', 'JOIN'],
+    title: 'Prima e dopo l’evoluzione',
+    prompt:
+      'Mostra il nome di ogni specie che si evolve da un’altra, insieme al nome della specie da cui si evolve. Le specie che non derivano da nessun’altra non compaiono.',
+    expectedQuery: `
+      SELECT evoluta.nome, origine.nome
+      FROM specie AS evoluta
+      JOIN specie AS origine ON evoluta.evolve_da_id = origine.id`,
+    hints: [
+      'I due nomi sono nella stessa tabella, ma in righe diverse: devi unire specie con sé stessa.',
+      'Scrivi specie due volte e dai a ciascuna copia un alias diverso con AS, per esempio evoluta e origine. La chiave esterna evolve_da_id della prima corrisponde alla chiave primaria della seconda.',
+    ],
+    tables: ['specie'],
+  },
+  {
+    id: 'ex-065',
+    chapter: 'join',
+    difficulty: 'medio',
+    keywords: ['SELECT', 'FROM', 'AS', 'JOIN', 'WHERE'],
+    title: 'Le strade di Eevee',
+    prompt: 'Mostra il numero del Pokédex, il nome e il colore delle specie che si evolvono da Eevee.',
+    expectedQuery: `
+      SELECT evoluta.id, evoluta.nome, evoluta.colore
+      FROM specie AS evoluta
+      JOIN specie AS origine ON evoluta.evolve_da_id = origine.id
+      WHERE origine.nome = 'Eevee'`,
+    hints: [
+      'Ogni evoluzione contiene in evolve_da_id il numero della specie di partenza. Per riconoscere Eevee dal nome serve una seconda copia della tabella specie.',
+      'Assegna due alias alla tabella specie: filtra sul nome della copia che fa da origine e mostra le colonne dell’altra.',
+    ],
+    tables: ['specie'],
+  },
+  {
+    id: 'ex-066',
+    chapter: 'join',
+    difficulty: 'medio',
+    keywords: ['SELECT', 'FROM', 'AS', 'JOIN', 'WHERE', 'ORDER BY'],
+    title: 'Crescere in fretta',
+    prompt:
+      'Mostra le evoluzioni che avvengono entro il livello 15 compreso: il nome della specie di partenza, il nome di quella che si ottiene e il livello. Ordina per livello e, a parità di livello, per nome della specie di partenza.',
+    expectedQuery: `
+      SELECT origine.nome, evoluta.nome, evoluta.livello_evoluzione
+      FROM specie AS evoluta
+      JOIN specie AS origine ON evoluta.evolve_da_id = origine.id
+      WHERE evoluta.livello_evoluzione <= 15
+      ORDER BY evoluta.livello_evoluzione, origine.nome`,
+    hints: [
+      'Ti servono due copie della tabella specie, una per la specie di partenza e una per quella che si ottiene.',
+      'Il livello di evoluzione è registrato nella riga della specie che si ottiene: usa quella copia sia nel filtro sia nell’ordinamento.',
+    ],
+    tables: ['specie'],
+  },
+  {
+    id: 'ex-067',
+    chapter: 'join',
+    difficulty: 'medio',
+    keywords: ['SELECT', 'FROM', 'JOIN', 'WHERE', 'AND'],
+    title: 'Veleni di Johto',
+    prompt:
+      'Mostra il nome delle specie introdotte nella generazione della regione Johto che hanno Veleno fra i loro tipi, come primo o come secondo.',
+    expectedQuery: `
+      SELECT specie.nome
+      FROM specie
+      JOIN generazioni ON specie.generazione_id = generazioni.id
+      JOIN specie_tipi ON specie_tipi.specie_id = specie.id
+      JOIN tipi ON specie_tipi.tipo_id = tipi.id
+      WHERE generazioni.regione = 'Johto'
+        AND tipi.nome = 'Veleno'`,
+    hints: [
+      'Le tabelle coinvolte sono quattro. La specie è collegata direttamente alla generazione, ma raggiunge il tipo solo attraverso specie_tipi.',
+      'Scrivi i tre JOIN uno dopo l’altro, ciascuno con la sua condizione. La posizione del tipo non serve, perché vanno bene entrambe.',
+    ],
+    tables: ['specie', 'generazioni', 'specie_tipi', 'tipi'],
+  },
+  {
+    id: 'ex-068',
+    chapter: 'join',
+    difficulty: 'medio',
+    keywords: ['SELECT', 'FROM', 'JOIN', 'WHERE', 'AND'],
+    title: 'Le lezioni più difficili',
+    prompt:
+      'Mostra il nome della specie, il nome della mossa e il livello per le mosse con potenza di almeno 120 imparate al livello 60 o più tardi.',
+    expectedQuery: `
+      SELECT specie.nome, mosse.nome, apprendimento.livello
+      FROM apprendimento
+      JOIN specie ON apprendimento.specie_id = specie.id
+      JOIN mosse ON apprendimento.mossa_id = mosse.id
+      WHERE mosse.potenza >= 120
+        AND apprendimento.livello >= 60`,
+    hints: [
+      'La potenza appartiene alla mossa, il livello alla coppia formata da specie e mossa.',
+      'Unisci le tre tabelle partendo da apprendimento, poi scrivi i due filtri in WHERE.',
+    ],
+    tables: ['apprendimento', 'specie', 'mosse'],
+  },
+  {
+    id: 'ex-069',
+    chapter: 'join',
+    difficulty: 'medio',
+    keywords: ['SELECT', 'DISTINCT', 'FROM', 'JOIN', 'WHERE'],
+    title: 'Allievi dei draghi',
+    prompt:
+      'Mostra il nome delle specie che imparano almeno una mossa di tipo Drago, ciascuna una volta sola anche se ne impara più d’una.',
+    expectedQuery: `
+      SELECT DISTINCT specie.nome
+      FROM apprendimento
+      JOIN specie ON apprendimento.specie_id = specie.id
+      JOIN mosse ON apprendimento.mossa_id = mosse.id
+      JOIN tipi ON mosse.tipo_id = tipi.id
+      WHERE tipi.nome = 'Drago'`,
+    hints: [
+      'Il tipo richiesto è quello della mossa, non quello della specie: la tabella specie_tipi non serve.',
+      'Dopo i JOIN una specie compare una volta per ogni mossa di tipo Drago che impara. Elimina le ripetizioni con DISTINCT.',
+    ],
+    tables: ['apprendimento', 'specie', 'mosse', 'tipi'],
+  },
+  {
+    id: 'ex-070',
+    chapter: 'join',
+    difficulty: 'medio',
+    keywords: ['SELECT', 'DISTINCT', 'FROM', 'JOIN', 'WHERE', 'ORDER BY'],
+    title: 'I colori del fuoco',
+    prompt:
+      'Mostra i colori delle specie che hanno Fuoco fra i loro tipi, ciascuno una volta sola, in ordine alfabetico.',
+    expectedQuery: `
+      SELECT DISTINCT specie.colore
+      FROM specie
+      JOIN specie_tipi ON specie_tipi.specie_id = specie.id
+      JOIN tipi ON specie_tipi.tipo_id = tipi.id
+      WHERE tipi.nome = 'Fuoco'
+      ORDER BY specie.colore`,
+    hints: [
+      'Collega le specie ai loro tipi passando per specie_tipi, poi tieni solo il tipo Fuoco.',
+      'Molte specie di tipo Fuoco hanno lo stesso colore: serve la parola chiave che elimina le righe uguali.',
+    ],
+    tables: ['specie', 'specie_tipi', 'tipi'],
+  },
+  {
+    id: 'ex-071',
+    chapter: 'join',
+    difficulty: 'medio',
+    keywords: ['SELECT', 'FROM', 'JOIN', 'WHERE', 'AND', 'ORDER BY', 'DESC'],
+    title: 'Duri come la roccia',
+    prompt:
+      'Mostra il nome e la difesa delle specie che hanno Roccia fra i loro tipi e una difesa di almeno 100, dalla difesa più alta alla più bassa. A parità di difesa, in ordine alfabetico di nome.',
+    expectedQuery: `
+      SELECT specie.nome, specie.difesa
+      FROM specie
+      JOIN specie_tipi ON specie_tipi.specie_id = specie.id
+      JOIN tipi ON specie_tipi.tipo_id = tipi.id
+      WHERE tipi.nome = 'Roccia'
+        AND specie.difesa >= 100
+      ORDER BY specie.difesa DESC, specie.nome`,
+    hints: [
+      'Il nome del tipo si raggiunge con due JOIN, attraverso la tabella specie_tipi.',
+      'Scrivi i due filtri in WHERE, poi i due criteri in ORDER BY: solo il primo è decrescente.',
+    ],
+    tables: ['specie', 'specie_tipi', 'tipi'],
+  },
+  {
+    id: 'ex-072',
+    chapter: 'join',
+    difficulty: 'difficile',
+    keywords: ['SELECT', 'FROM', 'LEFT JOIN', 'AND', 'WHERE'],
+    title: 'Il secondo tipo, se c’è',
+    prompt:
+      'Mostra il nome di tutte le specie leggendarie, ciascuna una volta sola, con il nome del secondo tipo. Se la specie ha un solo tipo, la seconda colonna deve essere NULL.',
+    expectedQuery: `
+      SELECT specie.nome, tipi.nome
+      FROM specie
+      LEFT JOIN specie_tipi ON specie_tipi.specie_id = specie.id
+        AND specie_tipi.posizione = 2
+      LEFT JOIN tipi ON specie_tipi.tipo_id = tipi.id
+      WHERE specie.leggendario = 1`,
+    hints: [
+      'Le specie con un solo tipo devono restare nel risultato, quindi i due collegamenti vanno fatti con LEFT JOIN.',
+      'Se filtri posizione = 2 in WHERE, le righe riempite di NULL vengono scartate. Sposta la condizione nell’ON del primo LEFT JOIN.',
+    ],
+    tables: ['specie', 'specie_tipi', 'tipi'],
+  },
+  {
+    id: 'ex-073',
+    chapter: 'join',
+    difficulty: 'difficile',
+    keywords: ['SELECT', 'FROM', 'AS', 'JOIN', 'WHERE'],
+    title: 'Famiglie fra due generazioni',
+    prompt:
+      'Alcune specie si evolvono da una specie introdotta in una generazione diversa. Mostra il nome della specie di partenza e il nome di quella che si ottiene.',
+    expectedQuery: `
+      SELECT origine.nome, evoluta.nome
+      FROM specie AS evoluta
+      JOIN specie AS origine ON evoluta.evolve_da_id = origine.id
+      WHERE evoluta.generazione_id <> origine.generazione_id`,
+    hints: [
+      'Unisci la tabella specie con sé stessa attraverso evolve_da_id, usando due alias.',
+      'Le due copie hanno ciascuna la propria generazione_id: dopo il JOIN puoi confrontarle fra loro in WHERE.',
+    ],
+    tables: ['specie'],
+  },
+  {
+    id: 'ex-074',
+    chapter: 'join',
+    difficulty: 'difficile',
+    keywords: ['SELECT', 'FROM', 'JOIN', 'WHERE', 'AND'],
+    title: 'Colpi bui a Johto',
+    prompt:
+      'Considera le specie introdotte nella generazione della regione Johto e le mosse fisiche di tipo Buio con potenza di almeno 60. Mostra il nome della specie, il nome della mossa e il livello a cui la specie la impara.',
+    expectedQuery: `
+      SELECT specie.nome, mosse.nome, apprendimento.livello
+      FROM apprendimento
+      JOIN specie ON apprendimento.specie_id = specie.id
+      JOIN generazioni ON specie.generazione_id = generazioni.id
+      JOIN mosse ON apprendimento.mossa_id = mosse.id
+      JOIN tipi ON mosse.tipo_id = tipi.id
+      WHERE generazioni.regione = 'Johto'
+        AND tipi.nome = 'Buio'
+        AND mosse.categoria = 'fisica'
+        AND mosse.potenza >= 60`,
+    hints: [
+      'Parti da apprendimento, che collega specie e mosse. Da specie si raggiunge generazioni, da mosse si raggiunge tipi: in tutto cinque tabelle.',
+      'Scrivi un JOIN alla volta e controlla il risultato prima di aggiungere il successivo. I quattro filtri vanno tutti in WHERE.',
+    ],
+    tables: ['apprendimento', 'specie', 'generazioni', 'mosse', 'tipi'],
+  },
+  {
+    id: 'ex-075',
+    chapter: 'join',
+    difficulty: 'difficile',
+    keywords: ['SELECT', 'FROM', 'AS', 'JOIN'],
+    title: 'Evoluzioni in tre stadi',
+    prompt:
+      'In alcune famiglie una specie si evolve in una seconda, che a sua volta si evolve in una terza. Per ogni catena di questo tipo mostra i tre nomi, dal primo stadio all’ultimo.',
+    expectedQuery: `
+      SELECT primo.nome, secondo.nome, terzo.nome
+      FROM specie AS primo
+      JOIN specie AS secondo ON secondo.evolve_da_id = primo.id
+      JOIN specie AS terzo ON terzo.evolve_da_id = secondo.id`,
+    hints: [
+      'I tre nomi vengono da tre righe diverse della tabella specie: servono tre copie della tabella, ciascuna con il proprio alias.',
+      'Ogni JOIN collega uno stadio al precedente: evolve_da_id della seconda specie indica la prima, evolve_da_id della terza indica la seconda.',
+    ],
+    tables: ['specie'],
+  },
+  {
+    id: 'ex-076',
+    chapter: 'join',
+    difficulty: 'difficile',
+    keywords: ['SELECT', 'FROM', 'JOIN', 'AS', 'WHERE', 'AND'],
+    title: 'Fra il mare e il cielo',
+    prompt: 'Mostra il nome delle specie che hanno sia il tipo Acqua sia il tipo Volante, in qualunque ordine.',
+    expectedQuery: `
+      SELECT specie.nome
+      FROM specie
+      JOIN specie_tipi AS legame_acqua ON legame_acqua.specie_id = specie.id
+      JOIN tipi AS acqua ON legame_acqua.tipo_id = acqua.id
+      JOIN specie_tipi AS legame_volante ON legame_volante.specie_id = specie.id
+      JOIN tipi AS volante ON legame_volante.tipo_id = volante.id
+      WHERE acqua.nome = 'Acqua'
+        AND volante.nome = 'Volante'`,
+    hints: [
+      'In una stessa riga tipi.nome non può valere sia Acqua sia Volante, e OR trova anche le specie con uno solo dei due tipi.',
+      'Unisci due volte la coppia di tabelle specie_tipi e tipi, con alias diversi: una coppia serve per il tipo Acqua, l’altra per il tipo Volante.',
+    ],
+    tables: ['specie', 'specie_tipi', 'tipi'],
+  },
+  {
+    id: 'ex-077',
+    chapter: 'join',
+    difficulty: 'difficile',
+    keywords: ['SELECT', 'FROM', 'JOIN', 'AND', 'WHERE'],
+    title: 'Mosse del proprio tipo',
+    prompt:
+      'Mostra il nome della specie, il nome della mossa e il livello per le mosse imparate al livello 60 o più tardi che sono di uno dei tipi della specie.',
+    expectedQuery: `
+      SELECT specie.nome, mosse.nome, apprendimento.livello
+      FROM apprendimento
+      JOIN specie ON apprendimento.specie_id = specie.id
+      JOIN mosse ON apprendimento.mossa_id = mosse.id
+      JOIN specie_tipi ON specie_tipi.specie_id = specie.id
+        AND specie_tipi.tipo_id = mosse.tipo_id
+      WHERE apprendimento.livello >= 60`,
+    hints: [
+      'I tipi della specie sono in specie_tipi, il tipo della mossa in mosse.tipo_id. Il nome del tipo non è richiesto, quindi la tabella tipi non serve.',
+      'La riga di specie_tipi da collegare deve soddisfare due condizioni insieme: riguardare quella specie e avere lo stesso tipo della mossa.',
+    ],
+    tables: ['apprendimento', 'specie', 'mosse', 'specie_tipi'],
+  },
+  {
+    id: 'ex-078',
+    chapter: 'join',
+    difficulty: 'difficile',
+    keywords: ['SELECT', 'FROM', 'AS', 'LEFT JOIN', 'WHERE', 'AND', 'IS NULL'],
+    title: 'Senza famiglia',
+    prompt:
+      'Mostra il nome delle specie non leggendarie che nel catalogo non hanno legami di evoluzione: non si evolvono da nessuna specie e nessuna specie si evolve da loro.',
+    expectedQuery: `
+      SELECT specie.nome
+      FROM specie
+      LEFT JOIN specie AS evoluta ON evoluta.evolve_da_id = specie.id
+      WHERE specie.evolve_da_id IS NULL
+        AND evoluta.id IS NULL
+        AND specie.leggendario = 0`,
+    hints: [
+      'La prima condizione si legge nella riga della specie, in evolve_da_id. Per la seconda devi cercare, in una seconda copia della tabella, le righe che si evolvono da quella specie.',
+      'Con un LEFT JOIN verso la seconda copia, le specie senza evoluzioni restano nel risultato con NULL in tutte le colonne di quella copia.',
+    ],
+    tables: ['specie'],
+  },
+  {
+    id: 'ex-079',
+    chapter: 'join',
+    difficulty: 'difficile',
+    keywords: ['SELECT', 'FROM', 'LEFT JOIN', 'AND', 'WHERE', 'IS NULL'],
+    title: 'Tipi senza mosse speciali',
+    prompt: 'Ogni tipo ha almeno una mossa nel catalogo. Mostra il nome dei tipi che non ne hanno nessuna di categoria «speciale».',
+    expectedQuery: `
+      SELECT tipi.nome
+      FROM tipi
+      LEFT JOIN mosse ON mosse.tipo_id = tipi.id
+        AND mosse.categoria = 'speciale'
+      WHERE mosse.id IS NULL`,
+    hints: [
+      'Il filtro mosse.categoria <> \'speciale\' non risponde alla domanda: trova i tipi che hanno anche mosse di altre categorie.',
+      'Collega a ogni tipo soltanto le sue mosse speciali, scrivendo la condizione sulla categoria nell’ON di un LEFT JOIN. Poi cerca i tipi rimasti senza corrispondenza.',
+    ],
+    tables: ['tipi', 'mosse'],
+  },
+  {
+    id: 'ex-080',
+    chapter: 'join',
+    difficulty: 'difficile',
+    keywords: ['SELECT', 'FROM', 'AS', 'JOIN', 'WHERE', 'AND', 'ORDER BY'],
+    title: 'Lezioni a confronto',
+    prompt:
+      'Squirtle e Blastoise imparano alcune mosse uguali, a volte a livelli diversi. Mostra il nome di ogni mossa che imparano entrambi, il livello a cui la impara Squirtle e quello a cui la impara Blastoise, in ordine alfabetico di mossa.',
+    expectedQuery: `
+      SELECT mosse.nome, lezione_squirtle.livello, lezione_blastoise.livello
+      FROM mosse
+      JOIN apprendimento AS lezione_squirtle ON lezione_squirtle.mossa_id = mosse.id
+      JOIN specie AS squirtle ON lezione_squirtle.specie_id = squirtle.id
+      JOIN apprendimento AS lezione_blastoise ON lezione_blastoise.mossa_id = mosse.id
+      JOIN specie AS blastoise ON lezione_blastoise.specie_id = blastoise.id
+      WHERE squirtle.nome = 'Squirtle'
+        AND blastoise.nome = 'Blastoise'
+      ORDER BY mosse.nome`,
+    hints: [
+      'I due livelli sono in due righe diverse della tabella apprendimento, che hanno in comune la mossa.',
+      'Unisci due volte apprendimento e specie alla stessa mossa, con alias diversi: una coppia per Squirtle, l’altra per Blastoise.',
+    ],
+    tables: ['mosse', 'apprendimento', 'specie'],
+  },
 ];
 
 export default exercises;
